@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using SharpPrivHound.Interfaces;
+using SharpPrivHound.Utils;
+
+namespace SharpPrivHound.Engine
+{
+    public class PrivHoundEngine
+    {
+        private readonly GraphBuilder _graph;
+        private readonly List<ICollector> _collectors;
+
+        public PrivHoundEngine(string hostname)
+        {
+            _graph = new GraphBuilder(hostname);
+            _collectors = new List<ICollector>();
+        }
+
+        public void RegisterCollector(ICollector collector)
+        {
+            _collectors.Add(collector);
+        }
+
+        public void Run(IEnumerable<string> skipChecks)
+        {
+            InitializeCoreNodes();
+
+            var skipSet = new HashSet<string>(skipChecks, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var collector in _collectors)
+            {
+                if (skipSet.Contains(collector.Name))
+                {
+                    Logger.Status($"Skipping {collector.Name}", "warn");
+                    continue;
+                }
+
+                try
+                {
+                    collector.Execute(_graph);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Status($"Error in {collector.Name}: {ex.Message}", "error");
+                }
+            }
+        }
+
+        public void Export(string path)
+        {
+            ExportHelpers.ExportOpenGraphJson(_graph, path);
+
+            Logger.Summary("\n  === COLLECTION COMPLETE ===", ConsoleColor.Green);
+            Logger.Status($"Nodes: {_graph.Nodes.Count} | Edges: {_graph.Edges.Count} | Findings: {_graph.Findings.Count}", "info");
+            Logger.Summary($"\n  Output: {path}", ConsoleColor.Green);
+        }
+
+        private void InitializeCoreNodes()
+        {
+            Logger.Status("Creating core nodes...");
+
+            string currentDomain = Environment.UserDomainName;
+            string currentUsername = Environment.UserName;
+            
+            // Current User
+            string currentUserId = _graph.NewId("user", currentUsername);
+            _graph.AddNode(currentUserId, new[] { "PHUser" }, new Dictionary<string, object>
+            {
+                { "name", $"{currentDomain}\\{currentUsername}@{_graph.Hostname}".ToUpper() },
+                { "username", currentUsername },
+                { "domain", currentDomain },
+                { "hostname", _graph.Hostname }
+            });
+
+            // SYSTEM
+            string systemNodeId = _graph.NewId("target", "SYSTEM");
+            _graph.AddNode(systemNodeId, new[] { "PHPrivTarget" }, new Dictionary<string, object>
+            {
+                { "name", $"NT AUTHORITY\\SYSTEM@{_graph.Hostname}".ToUpper() },
+                { "hostname", _graph.Hostname },
+                { "account", "NT AUTHORITY\\SYSTEM" }
+            });
+
+            // Local Admin
+            string adminNodeId = _graph.NewId("target", "LocalAdmin");
+            _graph.AddNode(adminNodeId, new[] { "PHPrivTarget" }, new Dictionary<string, object>
+            {
+                { "name", $"LOCAL ADMINISTRATOR@{_graph.Hostname}".ToUpper() },
+                { "hostname", _graph.Hostname },
+                { "account", "BUILTIN\\Administrators" }
+            });
+
+            // Computer
+            string computerNodeId = _graph.NewId("computer", _graph.Hostname);
+            _graph.AddNode(computerNodeId, new[] { "PHEndpoint" }, new Dictionary<string, object>
+            {
+                { "name", _graph.Hostname },
+                { "hostname", _graph.Hostname },
+                { "os_version", Environment.OSVersion.Version.ToString() }
+            });
+
+            _graph.AddEdge(computerNodeId, systemNodeId, "PHHosts");
+            _graph.AddEdge(computerNodeId, adminNodeId, "PHHosts");
+            _graph.AddEdge(currentUserId, computerNodeId, "PHHasSessionOn");
+        }
+    }
+}

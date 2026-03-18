@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using SharpPrivHound.Models;
+
+namespace SharpPrivHound.Utils
+{
+    public class GraphBuilder
+    {
+        public string Hostname { get; }
+        public List<Node> Nodes { get; } = new();
+        public List<Edge> Edges { get; } = new();
+        public List<Finding> Findings { get; } = new();
+
+        private HashSet<string> _nodeIds = new();
+        private HashSet<string> _edgeIds = new();
+
+        public List<Dictionary<string, string>> ExtractedCreds { get; } = new();
+        public List<Dictionary<string, string>> ValidatedCreds { get; } = new();
+
+        public GraphBuilder(string hostname)
+        {
+            Hostname = hostname.ToUpper();
+        }
+
+        public string NewId(string type, string name)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes($"{Hostname}|{type}|{name}");
+                byte[] hash = sha256.ComputeHash(bytes);
+                string hex = BitConverter.ToString(hash).Replace("-", "");
+                return hex.Substring(0, 32).ToUpper();
+            }
+        }
+
+        public string AddNode(string id, string[] kinds, Dictionary<string, object> properties)
+        {
+            if (_nodeIds.Contains(id)) return id;
+
+            _nodeIds.Add(id);
+
+            if (properties.ContainsKey("name") && properties["name"] is string nameProps)
+            {
+                properties["name"] = nameProps.ToUpper();
+            }
+            properties["objectid"] = id;
+
+            // Remove nulls
+            var keysToRemove = new List<string>();
+            foreach (var kvp in properties)
+            {
+                if (kvp.Value == null) keysToRemove.Add(kvp.Key);
+            }
+            foreach (var k in keysToRemove) properties.Remove(k);
+
+            Nodes.Add(new Node(id, kinds) { Properties = properties });
+            return id;
+        }
+
+        public void AddEdge(string startId, string endId, string kind, Dictionary<string, object>? properties = null)
+        {
+            string edgeKey = $"{startId}|{endId}|{kind}";
+            if (_edgeIds.Contains(edgeKey)) return;
+
+            _edgeIds.Add(edgeKey);
+
+            properties ??= new Dictionary<string, object>();
+
+            // Remove nulls
+            var keysToRemove = new List<string>();
+            foreach (var kvp in properties)
+            {
+                if (kvp.Value == null) keysToRemove.Add(kvp.Key);
+            }
+            foreach (var k in keysToRemove) properties.Remove(k);
+
+            var edge = new Edge(startId, endId, kind) { Properties = properties };
+            Edges.Add(edge);
+        }
+
+        public void AddFinding(string check, string severity, string description, string abuseInfo)
+        {
+            Findings.Add(new Finding(check, severity, description, abuseInfo));
+        }
+    }
+}
