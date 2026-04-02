@@ -1,90 +1,190 @@
 # SharpPrivHound
 
-**SharpPrivHound** is a C# port of the complete local privilege escalation collector `PrivHound.ps1` (v1.4.0) designed for BloodHound OpenGraph. It rapidly enumerates local privilege escalation vectors on Windows systems, identifies multi-hop attack paths, and produces structured OpenGraph JSON output that can be directly imported into BloodHound.
+**Local Privilege Escalation, as a Graph.**
 
-By modeling relationships instead of basic text findings, SharpPrivHound makes it easy to visualize and exploit privilege chains like: 
-`Windows PowerShell History → Stored Credential → Valid Local Login → Writable Service Executable → SYSTEM`
+> [!NOTE]
+> This repository is a native C# port of the original [PrivHound](https://github.com/dazzyddos/PrivHound) by dazzyddos. The screenshots and graphical assets used in this documentation are also from the original repository.
 
----
-
-## 🚀 Key Features
-
-* **BloodHound OpenGraph Ready**: All output is pre-formatted as valid OpenGraph JSON.
-* **Multi-hop Path Discovery**: Discovers cross-user privilege escalation via credential extraction + validation (P/Invoke).
-* **29+ Local PE Checks**: Extensively covers configurations and exploits (Unquoted Service Paths, File permissions, Token Privileges, UAC Bypasses, etc.).
-* **Deduplicated Output**: Automatically deduplicates identical nodes and edges.
-* **Zero Dependencies**: Native C# application relying exclusively on the Windows API and P/Invoke (`advapi32.dll`, `kernel32.dll`).
+A native C# BloodHound OpenGraph collector that models Windows local privilege escalation as interconnected attack paths, not a wall of text.
 
 ---
 
-## 🛠️ Usage
+## The Problem
 
-Use SharpPrivHound.exe directly on your target:
+For a long time, BloodHound has proven that attackers think in graphs, transforming Active Directory misconfigurations from static checklists into explorable attack paths. Yet when it comes to local privilege escalation, the industry is still stuck in 2015: run a tool, read a wall of text, and manually connect the dots.
 
-```powershell
-.\SharpPrivHound.exe [-OutputPath <path>] [-OutputFormat <format>] [-SkipChecks <checks>] [-NoCredTest]
+WinPEAS, PowerUp, and Seatbelt are excellent at finding individual misconfigurations, but they cannot answer mult-hop questions like:
+
+- *"Does this writable Program Files directory actually lead to SYSTEM because a service runs a binary from it?"*
+- *"Does this PowerShell history file contain credentials that are valid for a local admin?"*
+- *"Can I read another user's profile, find their stored credentials, log in as them, and exploit a service they have write access to?"*
+
+These tools report findings in isolation. In reality, privilege escalation is a **multi-step chain** where one finding feeds into another. SharpPrivHound changes this by modeling local privilege escalation as a graph.
+
+## The Solution
+
+**SharpPrivHound** is a high-performance C# port of `PrivHound.ps1`. Built on BloodHound's OpenGraph framework, it enumerates **29 categories** of Windows privilege escalation vectors—from weak service permissions and COM hijacking to WebClient relay—and outputs them as interconnected nodes and edges.
+
+As a native binary, it offers several advantages over the PowerShell original:
+- **Zero Dependencies**: Relying exclusively on Windows API and P/Invoke.
+- **Improved Performance**: Faster enumeration and credential validation.
+- **Stealth**: Avoids PowerShell's heavy logging (Script Block Logging, AMSI) where possible.
+
+The result: multi-hop escalation chains become **visible**, **queryable with Cypher**, and **overlayable on top of existing Active Directory attack paths**.
+
+> **Example:** Current user can read the profile of `UserA`. `UserA`'s profile contains credentials for `UserB`. `UserB` has write permission to a service binary running as `SYSTEM`. SharpPrivHound connects these dots automatically.
+
+```
+CurrentUser ─PHCanAccessProfile─→ UserA's Profile
+  ─PHProfileContains─→ .git-credentials ─PHContainsCreds─→ ...
+    ─PHCanLoginAs─→ UserB ─PHCanWriteBinary─→ VulnService ─PHRunsAs─→ SYSTEM
 ```
 
-### Parameters
-
-* `-OutputPath <string>`  
-  Designates the output JSON file.  
-  *Default: `.\privhound_<HOST>_<timestamp>.json`*
-
-* `-OutputFormat <string>`  
-  Options: `All`, `BloodHound`, or `BloodHound-customnodes`. Use `BloodHound-customnodes` to generate the custom icons definition file.  
-  *Default: `All`*
-
-* `-SkipChecks <string[]>`  
-  Comma-separated list of check numbers or names to skip during execution.
-
-* `-NoCredTest <switch>`  
-  If specified, bypasses LogonUser credential validation checks (skips creating `PHCanLoginAs` edges).
+![](./assets/privesc2.png)
 
 ---
 
-## 🔍 Built-in Collectors
+## What It Checks
 
-The C# port includes full coverage for the following 29 enumeration modules from PrivHound:
-
-1. **Weak Service Permissions** (`ServiceCollector`)
-2. **Unquoted Service Paths** (`ServiceCollector`)
-3. **DLL Hijacking via PATH** (`ServiceCollector`)
-4. **AlwaysInstallElevated** (`RegistryCollector`)
-5. **Token Privileges** (`TokenPrivilegeCollector`)
-6. **Scheduled Tasks** (`TaskCollector`)
-7. **Autorun Executables** (`RegistryCollector`)
-8. **Service Registry Keys** (`RegistryCollector`)
-9. **Stored Credentials** (`CredentialCollector`)
-10. **GPP Cached Passwords** (`CredentialCollector`)
-11. **Unattended Install Files** (`CredentialCollector`)
-12. **PowerShell History & Transcription** (`CredentialCollector`)
-13. **Sensitive Files** (`FileSystemCollector`)
-14. **UAC Bypass** (`RegistryCollector`)
-15. **Writable Program Directories** (`FileSystemCollector`)
-16. **Cross-User Profiles** (`FileSystemCollector`)
-17. **Credential Login Paths** (`LoginPathCollector`)
-18. **Cross-User Priv Escalation** (`CrossUserPrivilegeCollector`)
-19. **JIT Admin Tools** (`JITAndMiscCollector`)
-20. **Print Spooler (Nightmare)** (`JITAndMiscCollector`)
-21. **WSUS HTTP Config** (`RegistryCollector`)
-22. **SCCM/MECM NAA Credentials** (`JITAndMiscCollector`)
-23. **COM Object Hijacking** (`COMHijackingCollector`)
-24. **Named Pipe Permissions** (`AdvancedTechCollector`)
-25. **Cached Credentials** (`CachedCredsCollector`)
-26. **WMI Event Subscriptions** (`AdvancedTechCollector`)
-27. **WebClient Relay** (`AdvancedTechCollector`)
-28. **Service Recovery Actions** (`ServiceCollector`)
-29. **Shadow Copy Sensitive Files** (`FileSystemCollector`)
+| # | Check | Technique | MITRE |
+|---|-------|-----------|-------|
+| 1 | **Weak Service Permissions** | Modifiable services running as SYSTEM | T1574.011 |
+| 2 | **Writable Service Binaries** | Replace service .exe with payload | T1574.010 |
+| 3 | **Unquoted Service Paths** | Path hijacking via writable intermediate dirs | T1574.009 |
+| 4 | **DLL Hijacking (PATH)** | Writable directories in system PATH | T1574.001 |
+| 5 | **AlwaysInstallElevated** | Install malicious MSI as SYSTEM | T1548.002 |
+| 6 | **Token Privileges** | SeImpersonate, SeDebug, SeBackup, etc. | T1134.001 |
+| 7 | **Scheduled Tasks** | Writable binaries for SYSTEM tasks | T1053.005 |
+| 8 | **Autorun Executables** | Writable binaries in Run/RunOnce keys | T1547.001 |
+| 9 | **Registry Service Keys** | Writable service ImagePath in HKLM | T1574.011 |
+| 10 | **Stored Credentials** | Credential Manager, AutoLogon passwords | T1552.001 |
+| 11 | **GPP Cached Passwords** | Group Policy Preferences cpassword | T1552.006 |
+| 12 | **Unattended Install Files** | Credentials in unattend/sysprep XML | T1552.001 |
+| 13 | **PowerShell History** | PSReadLine history and transcripts | T1552.001 |
+| 14 | **Sensitive Files** | SAM backups, .kdbx, .rdg, git-credentials | T1552.001 |
+| 15 | **UAC Bypass Options** | UAC misconfig or admin-not-elevated | T1548.002 |
+| 16 | **Writable Program Dirs** | Writable dirs in Program Files | T1574.010 |
+| 17 | **Cross-User Profiles** | Readable profiles with sensitive files | T1552.001 |
+| 18 | **Credential Login Paths** | Validate extracted creds against local users | T1078.003 |
+| 19 | **Cross-User Privesc** | Analyze what discovered users can access | T1078.003 |
+| 20 | **JIT Admin Tools** | MakeMeAdmin, CyberArk EPM, Admin By Request | T1548 |
+| 21 | **Print Spooler (Nightmare)** | Vulnerable Point and Print configuration | T1068 |
+| 22 | **WSUS HTTP (non-SSL)** | WSUS MITM for SYSTEM code execution | T1557 |
+| 23 | **SCCM/MECM NAA Creds** | Network Access Account DPAPI extraction | T1552.001 |
+| 24 | **COM Object Hijacking** | HKCU CLSID hijack for SYSTEM DLL load | T1546.015 |
+| 25 | **Named Pipe Permissions** | Permissive SYSTEM pipe ACLs → impersonation | T1134.001 |
+| 26 | **Cached Credentials** | WiFi, WinSCP, FileZilla, PuTTY creds | T1552.001 |
+| 27 | **WMI Event Subscriptions** | Writable WMI consumer binaries/scripts | T1546.003 |
+| 28 | **WebClient Relay** | NTLM relay via WebClient to DC LDAP → SYSTEM | T1187 |
+| 29 | **Service Recovery Actions** | Writable failure recovery command binaries | T1574.010 |
+| 30 | **Shadow Copy Files** | SAM/SYSTEM hives accessible in VSS snapshots | T1003.002 |
 
 ---
 
-## 📦 Compilation & Setup
+## Multi-Hop Attack Paths
 
-1. Open `SharpPrivHound.sln` in Visual Studio or build with command-line MSBuild.
-2. Build in **Release** mode to minimize size and optimize for the target system.
-3. Import the output `privhound_<HOST>_<timestamp>.json` directly into the BloodHound GUI.
-4. Ensure you also upload the `privhound_customnodes.json` configuration file (`-OutputFormat BloodHound-customnodes`) if using the 29 custom node icons.
+This is what separates SharpPrivHound from traditional tools. Instead of listing findings in isolation, it connects them into exploitable chains:
+
+| Chain | Path |
+|-------|------|
+| **Credential pipeline** | `User → PSHistory → PHContainsCreds → PHCanLoginAs → LocalUser → Admin` |
+| **Writable dir → service** | `User → WritableProgramDir → PHHostsBinaryFor → Service → SYSTEM` |
+| **Cross-user profile** | `User → Profile → SensitiveFile → PHCanLoginAs → LocalUser → Admin` |
+| **SeBackup sub-chain** | `User → SeBackup → PHCanReadProtected → SAM → PHCanExtractHashes → Admin` |
+| **COM hijack** | `User → COMHijack → PHExecutesAs → SYSTEM` |
+| **Named pipe** | `User → NamedPipe → PHRunsAs → SYSTEM` |
+
+---
+
+## Quick Start
+
+### 1. Run SharpPrivHound on target
+
+```powershell
+# Basic collection (outputs JSON)
+.\SharpPrivHound.exe
+
+# Custom output path and skip specific checks
+.\SharpPrivHound.exe -OutputPath C:\Temp\out.json -SkipChecks "ScheduledTasks","Autoruns"
+
+# Skip credential validation (no logon attempts)
+.\SharpPrivHound.exe -NoCredTest
+```
+
+### 2. Register custom node icons (once per BH instance)
+
+Custom icons give your nodes distinct visuals instead of the default "?" icon.
+
+```powershell
+# Generate the icon definition file
+.\SharpPrivHound.exe -OutputFormat BloodHound-customnodes
+# → Outputs privhound_customnodes.json
+
+# Upload to BloodHound CE (using provided script or manual)
+# See Project Structure for helper scripts
+```
+
+### 3. Upload and Query
+
+- Navigate to **Administration → File Ingest** in BloodHound.
+- Drag and drop the generated `.json` file.
+- Use the **Cypher tab** to query the graph:
+
+```cypher
+// All privesc paths to SYSTEM
+MATCH p=(u:PHUser)-[*1..5]->(t:PHPrivTarget)
+WHERE t.account = "NT AUTHORITY\\SYSTEM"
+RETURN p
+
+// Full SharpPrivHound graph
+MATCH p=()-[r]->() WHERE type(r) STARTS WITH "PH"
+RETURN p
+```
+
+---
+
+
+## Sample Output
+
+![](./assets/privesc1.png)
+
+![](./assets/privesc3.png)
+
+![](./assets/privesc4.png)
+
+---
+
+## Project Structure
+
+```
+SharpPrivHound/
+├── Collectors/        # Implementation of the 29+ check modules
+├── Engine/            # Core graph building and execution logic
+├── Models/            # OpenGraph node and edge definitions
+├── Utils/             # Win32 API wrappers and helper functions
+├── SharpPrivHound.sln  # Visual Studio Solution
+└── README.md
+```
+
+## Extending SharpPrivHound
+
+To add a new check, create a class implementing the `ICollector` interface:
+
+```csharp
+public class MyNewCollector : ICollector
+{
+    public void Collect(GraphBuilder gb)
+    {
+        // 1. Logic to find misconfiguration
+        // 2. Add nodes
+        var nodeId = gb.AddNode("PHNewVector", new Dictionary<string, object> { ... });
+        
+        // 3. Add edges
+        gb.AddEdge(gb.CurrentUserId, nodeId, "PHCanExploit");
+        gb.AddEdge(nodeId, gb.SystemNodeId, "PHEscalatesTo");
+    }
+}
+```
 
 ---
 
