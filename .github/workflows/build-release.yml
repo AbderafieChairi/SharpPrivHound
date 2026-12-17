@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+env:
+  CATALOG_DATE: "20261215"
+
 jobs:
   build:
     runs-on: windows-latest
@@ -15,6 +18,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test catalog tooling
+        run: python -m unittest build_lists/test_update_windows_version_defs.py
+
+      - name: Validate checked-in compact catalog
+        run: python build_lists/validate_windows_version_defs.py build_lists/windows_version_exploits.json.gz --max-gzip-bytes 50000
+
+      - name: Generate and validate a fresh compact catalog
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP "windows_version_exploits.json.gz"
+          python build_lists/update_windows_version_defs.py `
+            --output $output `
+            --generated-date $env:CATALOG_DATE `
+            --nvd-start-year 2024 `
+            --nvd-end-year 2026 `
+            --max-output-bytes 50000
+          python build_lists/validate_windows_version_defs.py $output --max-gzip-bytes 50000
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -27,11 +52,20 @@ jobs:
       - name: Build (Release)
         run: dotnet build SharpPrivHound.csproj -c Release --no-restore -nologo
 
+      - name: Publish artifact hash
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash bin/Release/SharpPriv.exe -Algorithm SHA256).Hash.ToLower()
+          $hash | Set-Content -NoNewline bin/Release/SharpPriv.exe.sha256
+          "SharpPriv.exe  $hash" | Write-Host
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: SharpPriv-exe
-          path: bin/Release/SharpPriv.exe
+          path: |
+            bin/Release/SharpPriv.exe
+            bin/Release/SharpPriv.exe.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release (v0.0.1)
@@ -42,8 +76,10 @@ jobs:
           body: |
             Automated build of SharpPrivHound from commit ${{ github.sha }}.
 
-            **Asset:** `SharpPriv.exe` — single self-contained .NET Framework 4.5 executable.
-          files: bin/Release/SharpPriv.exe
+            **Asset:** `SharpPriv.exe` — single self-contained .NET Framework 4.6.1 executable.
+          files: |
+            bin/Release/SharpPriv.exe
+            bin/Release/SharpPriv.exe.sha256
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Linq;
 using SharpPrivHound.Models;
 
 namespace SharpPrivHound.Utils
@@ -19,6 +20,23 @@ namespace SharpPrivHound.Utils
 
         public List<Dictionary<string, string>> ExtractedCreds { get; } = new();
         public List<Dictionary<string, string>> ValidatedCreds { get; } = new();
+        public List<Diagnostic> Diagnostics { get; } = new();
+
+        public void AddDiagnostic(string collector, string operation, string code,
+            string severity, string message, string path = null,
+            Exception exception = null)
+        {
+            Diagnostics.Add(new Diagnostic
+            {
+                Collector = string.IsNullOrWhiteSpace(collector) ? "Unknown" : collector,
+                Operation = string.IsNullOrWhiteSpace(operation) ? "Unknown" : operation,
+                Code = string.IsNullOrWhiteSpace(code) ? "UNEXPECTED_ERROR" : code,
+                Severity = string.IsNullOrWhiteSpace(severity) ? "ERROR" : severity.ToUpperInvariant(),
+                Message = message ?? "No diagnostic message provided",
+                Path = path,
+                ExceptionType = exception?.GetType().FullName
+            });
+        }
 
         public void BeginCollector()
         {

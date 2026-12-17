@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Newtonsoft.Json;
 
 namespace SharpPrivHound.Utils
 {
@@ -29,17 +28,19 @@ namespace SharpPrivHound.Utils
 
                 if (string.IsNullOrWhiteSpace(output)) return users;
 
-                if (output.Trim().StartsWith("{"))
+                object parsed = SimpleJsonParser.Parse(output);
+                List<object> items = SimpleJsonParser.AsArray(parsed);
+                if (items == null) items = new List<object> { parsed };
+                foreach (object item in items)
                 {
-                    var u = JsonConvert.DeserializeObject<PSUser>(output);
-                    if (u != null) users.Add(new LocalUser { Name = u.Name, SID = u.SID });
-                }
-                else
-                {
-                    var list = JsonConvert.DeserializeObject<List<PSUser>>(output);
-                    if (list != null)
-                        foreach (var u in list)
-                            users.Add(new LocalUser { Name = u.Name, SID = u.SID });
+                    Dictionary<string, object> map = SimpleJsonParser.AsObject(item);
+                    if (map == null) continue;
+                    string name = SimpleJsonParser.AsString(
+                        SimpleJsonParser.Get(map, "Name"));
+                    string sid = SimpleJsonParser.AsString(
+                        SimpleJsonParser.Get(map, "SID"));
+                    if (!string.IsNullOrEmpty(name))
+                        users.Add(new LocalUser { Name = name, SID = sid });
                 }
 
                 var adminNames = GetAdminMembers();

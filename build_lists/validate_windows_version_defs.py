@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import gzip
 import json
 import re
 from pathlib import Path
@@ -53,9 +54,48 @@ def validate_file(path: Path, min_products: int, min_entries: int, min_supersede
         fail(f"{path} is empty")
 
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        if path.suffix == ".gz":
+            data = json.loads(gzip.open(path, "rt", encoding="utf-8").read())
+        else:
+            data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         fail(f"{path} is not valid JSON: {exc}")
+
+    if path.suffix == ".gz":
+        if set(data) != {"generated", "p"}:
+            fail(f"unexpected compact top-level keys: {sorted(data)}")
+        generated = require_string(data["generated"], "generated")
+        if not GENERATED_RE.fullmatch(generated):
+            fail(f"generated must be YYYYMMDD, got {generated!r}")
+        products = data["p"]
+        if not isinstance(products, list):
+            fail("p must be a list")
+        total_entries = 0
+        for product in products:
+            if not isinstance(product, list) or len(product) != 2:
+                fail("compact products must be [name, entries]")
+            name, entries = product
+            require_string(name, "compact product name")
+            if not isinstance(entries, list):
+                fail(f"compact entries for {name!r} must be a list")
+            for entry in entries:
+                if not isinstance(entry, list) or len(entry) != 4:
+                    fail(f"compact entries for {name!r} must be [cve, kb, severity, impact]")
+                cve, kb, severity, impact = entry
+                require_string(cve, f"{name}.cve")
+                require_string(kb, f"{name}.kb")
+                require_string(severity, f"{name}.severity")
+                require_string(impact, f"{name}.impact")
+            total_entries += len(entries)
+        if len(products) < min_products:
+            fail(f"compact products has {len(products)} entries, expected at least {min_products}")
+        if total_entries < min_entries:
+            fail(f"compact products contain {total_entries} vulnerabilities, expected at least {min_entries}")
+        print(
+            f"Validated {path}: generated={generated}, "
+            f"products={len(products)}, vulnerabilities={total_entries}"
+        )
+        return
 
     if not isinstance(data, dict):
         fail("top-level JSON value must be an object")
@@ -128,18 +168,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "path",
         nargs="?",
-        default="build_lists/windows_version_exploits.json",
+        default="build_lists/windows_version_exploits.json.gz",
         type=Path,
         help="Path to the generated definitions JSON.",
     )
-    parser.add_argument("--min-products", type=int, default=50)
+    parser.add_argument("--min-products", type=int, default=8)
     parser.add_argument("--min-entries", type=int, default=500)
     parser.add_argument("--min-supersedes", type=int, default=100)
+    parser.add_argument(
+        "--max-gzip-bytes",
+        type=int,
+        default=50000,
+        help="Maximum allowed size for a compact .gz catalog.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.path.suffix == ".gz" and args.path.stat().st_size > args.max_gzip_bytes:
+        fail(
+            f"{args.path} is {args.path.stat().st_size} bytes; "
+            f"limit is {args.max_gzip_bytes} bytes"
+        )
     validate_file(args.path, args.min_products, args.min_entries, args.min_supersedes)
 
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -56,18 +57,34 @@ namespace SharpPrivHound.Engine
                 }
                 catch (Exception ex)
                 {
-                    Logger.Status($"Error in {collector.Name}: {ex.Message}", "error");
+                    string code = Logger.ClassifyException(ex);
+                    Logger.CollectorDiagnostic(collector.Name, "Execute", ex);
+                    _graph.AddDiagnostic(collector.Name, "Execute", code,
+                        code == "ACCESS_DENIED" ? "WARN" : "ERROR",
+                        Logger.SafeExceptionMessage(ex), exception: ex);
                 }
             }
         }
 
         public void Export(string path)
         {
-            ExportHelpers.ExportOpenGraphJson(_graph, path);
-
-            Logger.Summary("\n  === COLLECTION COMPLETE ===", ConsoleColor.Green);
-            Logger.Status($"Nodes: {_graph.Nodes.Count} | Edges: {_graph.Edges.Count} | Findings: {_graph.Findings.Count}", "info");
-            Logger.Summary($"\n  Output: {path}", ConsoleColor.Green);
+            try
+            {
+                ExportHelpers.ExportOpenGraphJson(_graph, path);
+                Logger.Summary("\n  === COLLECTION COMPLETE ===", ConsoleColor.Green);
+                Logger.Status($"Nodes: {_graph.Nodes.Count} | Edges: {_graph.Edges.Count} | Findings: {_graph.Findings.Count}", "info");
+                Logger.Summary($"\n  Output: {path}", ConsoleColor.Green);
+            }
+            catch (Exception ex)
+            {
+                string code = Logger.ClassifyException(ex);
+                if (ex is InvalidDataException)
+                    code = "GRAPH_VALIDATION_FAILED";
+                Logger.CollectorDiagnostic("Export", "ValidateAndWrite", ex, path);
+                _graph.AddDiagnostic("Export", "ValidateAndWrite", code,
+                    "ERROR", Logger.SafeExceptionMessage(ex), path, ex);
+                Logger.Error($"Export aborted: {code}");
+            }
         }
 
         private void InitializeCoreNodes()

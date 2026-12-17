@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Security;
+using System.ComponentModel;
 
 namespace SharpPrivHound.Utils
 {
@@ -49,6 +52,52 @@ namespace SharpPrivHound.Utils
             Console.ForegroundColor = finding ? ConsoleColor.Green : ConsoleColor.Gray;
             Console.WriteLine(finding ? $"  [+] {message}" : $"  [-] {message}");
             Console.ResetColor();
+        }
+
+        public static void CollectorDiagnostic(string collector, string operation,
+            Exception exception, string path = null)
+        {
+            string code = ClassifyException(exception);
+            string severity = code == "ACCESS_DENIED" ? "WARN" : "ERROR";
+            string detail = $"{collector}: {operation} failed [{code}]";
+            if (!string.IsNullOrEmpty(path))
+                detail += $" at {path}";
+            detail += $" ({exception.GetType().Name}: {SafeExceptionMessage(exception)})";
+            Status(detail, severity == "WARN" ? "warn" : "error");
+        }
+
+        public static string ClassifyException(Exception exception)
+        {
+            if (exception is UnauthorizedAccessException ||
+                exception is SecurityException)
+                return "ACCESS_DENIED";
+            if (exception is IOException ||
+                exception is DirectoryNotFoundException ||
+                exception is FileNotFoundException)
+            {
+                if (exception is IOException io &&
+                    io.HResult == unchecked((int)0x80070005))
+                    return "ACCESS_DENIED";
+                return "RESOURCE_NOT_FOUND";
+            }
+            if (exception is NotSupportedException ||
+                exception is PlatformNotSupportedException ||
+                exception is DllNotFoundException ||
+                exception is EntryPointNotFoundException)
+                return "FEATURE_UNAVAILABLE";
+            if (exception is TimeoutException)
+                return "TIMEOUT";
+            if (exception is ArgumentException)
+                return "INVALID_ARGUMENT";
+            return "UNEXPECTED_ERROR";
+        }
+
+        public static string SafeExceptionMessage(Exception exception)
+        {
+            if (exception == null) return "Unknown error";
+            string message = exception.Message?.Trim();
+            if (string.IsNullOrEmpty(message)) return exception.GetType().Name;
+            return message.Replace('\r', ' ').Replace('\n', ' ');
         }
     }
 }

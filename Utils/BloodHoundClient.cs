@@ -5,8 +5,6 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace SharpPrivHound.Utils
 {
@@ -99,11 +97,24 @@ namespace SharpPrivHound.Utils
             response.EnsureSuccessStatusCode();
 
             string content = await response.Content.ReadAsStringAsync();
-            var json = JObject.Parse(content);
-            
-            // Expected structure: { "data": [ { "kindName": "PHUser", ... }, ... ] }
-            var nodes = json["data"]?.Select(n => n["kindName"]?.ToString()).Where(n => !string.IsNullOrEmpty(n)).ToList();
-            return nodes ?? new List<string>();
+            Dictionary<string, object> json =
+                SimpleJsonParser.AsObject(SimpleJsonParser.Parse(content));
+            List<object> data = SimpleJsonParser.AsArray(
+                SimpleJsonParser.Get(json, "data"));
+            var nodes = new List<string>();
+            if (data != null)
+            {
+                foreach (object item in data)
+                {
+                    Dictionary<string, object> node =
+                        SimpleJsonParser.AsObject(item);
+                    if (node == null) continue;
+                    string kindName = SimpleJsonParser.AsString(
+                        SimpleJsonParser.Get(node, "kindName"));
+                    if (!string.IsNullOrEmpty(kindName)) nodes.Add(kindName);
+                }
+            }
+            return nodes;
         }
 
         private async Task DeleteCustomNode(string kindName)
@@ -117,8 +128,11 @@ namespace SharpPrivHound.Utils
 
         private async Task UploadCustomNodes(Dictionary<string, object> localNodes)
         {
-            var payload = new { custom_types = localNodes };
-            string json = JsonConvert.SerializeObject(payload);
+            var payload = new Dictionary<string, object>
+            {
+                { "custom_types", localNodes }
+            };
+            string json = SimpleJsonParser.Serialize(payload);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             var response = await _client.PostAsync($"{_baseUrl}/api/v2/custom-nodes", content);
@@ -131,15 +145,41 @@ namespace SharpPrivHound.Utils
             response.EnsureSuccessStatusCode();
 
             string content = await response.Content.ReadAsStringAsync();
-            var json = JObject.Parse(content);
-            
-            var queries = json["data"]?.ToObject<List<SharpPrivHound.Models.SavedQuery>>();
-            return queries ?? new List<SharpPrivHound.Models.SavedQuery>();
+            Dictionary<string, object> json =
+                SimpleJsonParser.AsObject(SimpleJsonParser.Parse(content));
+            List<object> data = SimpleJsonParser.AsArray(
+                SimpleJsonParser.Get(json, "data"));
+            var queries = new List<SharpPrivHound.Models.SavedQuery>();
+            if (data != null)
+            {
+                foreach (object item in data)
+                {
+                    Dictionary<string, object> map =
+                        SimpleJsonParser.AsObject(item);
+                    if (map == null) continue;
+                    queries.Add(new SharpPrivHound.Models.SavedQuery
+                    {
+                        Name = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(map, "name")),
+                        Query = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(map, "query")),
+                        Description = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(map, "description"))
+                    });
+                }
+            }
+            return queries;
         }
 
         private async Task CreateSavedQuery(SharpPrivHound.Models.SavedQuery query)
         {
-            string json = JsonConvert.SerializeObject(query);
+            var payload = new Dictionary<string, object>
+            {
+                { "name", query.Name },
+                { "query", query.Query },
+                { "description", query.Description }
+            };
+            string json = SimpleJsonParser.Serialize(payload);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             var response = await _client.PostAsync($"{_baseUrl}/api/v2/saved-queries", content);

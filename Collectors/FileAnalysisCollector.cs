@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
-using YamlDotNet.Serialization;
 
 namespace SharpPrivHound.Collectors
 {
@@ -24,109 +23,61 @@ namespace SharpPrivHound.Collectors
 
         private sealed class SensitiveConfig
         {
-            [YamlMember(Alias = "search")]
             public List<SensitiveSearch> Search { get; set; }
         }
 
         private sealed class SensitiveSearch
         {
-            [YamlMember(Alias = "name")]
             public string Name { get; set; }
-
-            [YamlMember(Alias = "value")]
             public SensitiveSearchValue Value { get; set; }
         }
 
         private sealed class SensitiveSearchValue
         {
-            [YamlMember(Alias = "disable")]
             public List<string> Disable { get; set; }
-
-            [YamlMember(Alias = "files")]
             public List<SensitiveFileEntry> Files { get; set; }
         }
 
         private sealed class SensitiveFileEntry
         {
-            [YamlMember(Alias = "name")]
             public string Name { get; set; }
-
-            [YamlMember(Alias = "value")]
             public SensitiveFileValue Value { get; set; }
         }
 
         private sealed class SensitiveFileValue
         {
-            [YamlMember(Alias = "disable")]
             public List<string> Disable { get; set; }
-
-            [YamlMember(Alias = "type")]
             public string Type { get; set; }
-
-            [YamlMember(Alias = "check_extra_path")]
             public string CheckExtraPath { get; set; }
-
-            [YamlMember(Alias = "files")]
             public List<SensitiveFileEntry> Files { get; set; }
-
-            [YamlMember(Alias = "bad_regex")]
             public string BadRegex { get; set; }
-
-            [YamlMember(Alias = "very_bad_regex")]
             public string VeryBadRegex { get; set; }
-
-            [YamlMember(Alias = "good_regex")]
             public string GoodRegex { get; set; }
-
-            [YamlMember(Alias = "line_grep")]
             public string LineGrep { get; set; }
-
-            [YamlMember(Alias = "only_bad_lines")]
             public bool? OnlyBadLines { get; set; }
-
-            [YamlMember(Alias = "remove_empty_lines")]
             public bool? RemoveEmptyLines { get; set; }
-
-            [YamlMember(Alias = "remove_regex")]
             public string RemoveRegex { get; set; }
-
-            [YamlMember(Alias = "remove_path")]
             public string RemovePath { get; set; }
-
-            [YamlMember(Alias = "just_list_file")]
             public bool? JustListFile { get; set; }
         }
 
         private sealed class RegexConfig
         {
-            [YamlMember(Alias = "regular_expresions")]
             public List<RegexCategory> Categories { get; set; }
         }
 
         private sealed class RegexCategory
         {
-            [YamlMember(Alias = "name")]
             public string Name { get; set; }
-
-            [YamlMember(Alias = "regexes")]
             public List<RegexEntry> Regexes { get; set; }
         }
 
         private sealed class RegexEntry
         {
-            [YamlMember(Alias = "name")]
             public string Name { get; set; }
-
-            [YamlMember(Alias = "regex")]
             public string Pattern { get; set; }
-
-            [YamlMember(Alias = "caseinsensitive")]
             public bool CaseInsensitive { get; set; }
-
-            [YamlMember(Alias = "falsePositives")]
             public bool FalsePositives { get; set; }
-
-            [YamlMember(Alias = "extra_grep")]
             public string ExtraGrep { get; set; }
         }
 
@@ -181,13 +132,6 @@ namespace SharpPrivHound.Collectors
             return null;
         }
 
-        private static IDeserializer CreateDeserializer()
-        {
-            return new DeserializerBuilder()
-                .IgnoreUnmatchedProperties()
-                .Build();
-        }
-
         private List<CatalogPattern> LoadCatalogPatterns()
         {
             var patterns = new List<CatalogPattern>();
@@ -196,17 +140,28 @@ namespace SharpPrivHound.Collectors
 
             try
             {
-                SensitiveConfig config = CreateDeserializer().Deserialize<SensitiveConfig>(yaml);
-                if (config?.Search == null) return patterns;
+                object parsed = SimpleYamlParser.Parse(yaml);
+                Dictionary<string, object> root = SimpleYamlParser.AsMap(parsed);
+                List<object> searches = SimpleYamlParser.AsList(
+                    SimpleYamlParser.GetValue(root, "search"));
+                if (searches == null) return patterns;
 
-                foreach (SensitiveSearch search in config.Search)
+                foreach (object item in searches)
                 {
-                    if (search?.Value == null) continue;
-                    if (search.Value.Disable != null &&
-                        search.Value.Disable.Exists(v => v.Equals("winpeas", StringComparison.OrdinalIgnoreCase)))
+                    Dictionary<string, object> search = SimpleYamlParser.AsMap(item);
+                    if (search == null) continue;
+                    string name = SimpleYamlParser.AsString(
+                        SimpleYamlParser.GetValue(search, "name"));
+                    Dictionary<string, object> value = SimpleYamlParser.AsMap(
+                        SimpleYamlParser.GetValue(search, "value"));
+                    if (value == null) continue;
+                    List<string> disable = GetStringList(value, "disable");
+                    if (disable.Exists(v => v.Equals("winpeas", StringComparison.OrdinalIgnoreCase)))
                         continue;
 
-                    FlattenCatalogFiles(search.Name, search.Value.Files, patterns);
+                    List<SensitiveFileEntry> entries = ParseSensitiveEntries(
+                        SimpleYamlParser.GetValue(value, "files"));
+                    FlattenCatalogFiles(name, entries, patterns);
                 }
             }
             catch (Exception ex)
@@ -215,6 +170,87 @@ namespace SharpPrivHound.Collectors
             }
 
             return patterns;
+        }
+
+        private static List<string> GetStringList(IDictionary<string, object> map,
+            string key)
+        {
+            var result = new List<string>();
+            object value = SimpleYamlParser.GetValue(map, key);
+            List<object> items = SimpleYamlParser.AsList(value);
+            if (items != null)
+            {
+                foreach (object item in items)
+                {
+                    string text = SimpleYamlParser.AsString(item);
+                    if (!string.IsNullOrEmpty(text)) result.Add(text);
+                }
+            }
+            else
+            {
+                string text = SimpleYamlParser.AsString(value);
+                if (!string.IsNullOrEmpty(text)) result.Add(text);
+            }
+            return result;
+        }
+
+        private static List<SensitiveFileEntry> ParseSensitiveEntries(object value)
+        {
+            var entries = new List<SensitiveFileEntry>();
+            List<object> items = SimpleYamlParser.AsList(value);
+            if (items == null) return entries;
+
+            foreach (object item in items)
+            {
+                Dictionary<string, object> map = SimpleYamlParser.AsMap(item);
+                if (map == null) continue;
+                var entry = new SensitiveFileEntry
+                {
+                    Name = SimpleYamlParser.AsString(
+                        SimpleYamlParser.GetValue(map, "name"))
+                };
+                Dictionary<string, object> entryValue = SimpleYamlParser.AsMap(
+                    SimpleYamlParser.GetValue(map, "value"));
+                if (entryValue != null)
+                {
+                    var parsedValue = new SensitiveFileValue
+                    {
+                        Disable = GetStringList(entryValue, "disable"),
+                        Type = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "type")),
+                        CheckExtraPath = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "check_extra_path")),
+                        BadRegex = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "bad_regex")),
+                        VeryBadRegex = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "very_bad_regex")),
+                        GoodRegex = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "good_regex")),
+                        LineGrep = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "line_grep")),
+                        RemoveRegex = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "remove_regex")),
+                        RemovePath = SimpleYamlParser.AsString(
+                            SimpleYamlParser.GetValue(entryValue, "remove_path")),
+                        Files = ParseSensitiveEntries(
+                            SimpleYamlParser.GetValue(entryValue, "files")),
+                        OnlyBadLines = GetNullableBool(entryValue, "only_bad_lines"),
+                        RemoveEmptyLines = GetNullableBool(entryValue, "remove_empty_lines"),
+                        JustListFile = GetNullableBool(entryValue, "just_list_file")
+                    };
+                    entry.Value = parsedValue;
+                }
+                entries.Add(entry);
+            }
+            return entries;
+        }
+
+        private static bool? GetNullableBool(IDictionary<string, object> map,
+            string key)
+        {
+            object value = SimpleYamlParser.GetValue(map, key);
+            if (value is bool boolean) return boolean;
+            return null;
         }
 
         private static void FlattenCatalogFiles(string category, IEnumerable<SensitiveFileEntry> entries,
@@ -275,19 +311,46 @@ namespace SharpPrivHound.Collectors
 
             try
             {
-                RegexConfig config = CreateDeserializer().Deserialize<RegexConfig>(yaml);
-                if (config?.Categories == null) return entries;
+                object parsed = SimpleYamlParser.Parse(yaml);
+                Dictionary<string, object> root = SimpleYamlParser.AsMap(parsed);
+                List<object> categories = SimpleYamlParser.AsList(
+                    SimpleYamlParser.GetValue(root, "regular_expresions"));
+                if (categories == null) return entries;
 
-                foreach (RegexCategory category in config.Categories)
+                foreach (object categoryItem in categories)
                 {
-                    if (category?.Regexes == null) continue;
-                    foreach (RegexEntry entry in category.Regexes)
+                    Dictionary<string, object> category =
+                        SimpleYamlParser.AsMap(categoryItem);
+                    if (category == null) continue;
+                    string categoryName = SimpleYamlParser.AsString(
+                        SimpleYamlParser.GetValue(category, "name")) ?? "Uncategorized";
+                    List<object> regexes = SimpleYamlParser.AsList(
+                        SimpleYamlParser.GetValue(category, "regexes"));
+                    if (regexes == null) continue;
+
+                    foreach (object regexItem in regexes)
                     {
+                        Dictionary<string, object> regex =
+                            SimpleYamlParser.AsMap(regexItem);
+                        if (regex == null) continue;
+                        var entry = new RegexEntry
+                        {
+                            Name = SimpleYamlParser.AsString(
+                                SimpleYamlParser.GetValue(regex, "name")),
+                            Pattern = SimpleYamlParser.AsString(
+                                SimpleYamlParser.GetValue(regex, "regex")),
+                            CaseInsensitive = SimpleYamlParser.AsBool(
+                                SimpleYamlParser.GetValue(regex, "caseinsensitive")),
+                            FalsePositives = SimpleYamlParser.AsBool(
+                                SimpleYamlParser.GetValue(regex, "falsePositives")),
+                            ExtraGrep = SimpleYamlParser.AsString(
+                                SimpleYamlParser.GetValue(regex, "extra_grep"))
+                        };
                         if (entry == null || entry.FalsePositives ||
                             string.IsNullOrWhiteSpace(entry.Pattern))
                             continue;
 
-                        entry.Name = (category.Name ?? "Uncategorized") + "/" + (entry.Name ?? "Unknown");
+                        entry.Name = categoryName + "/" + (entry.Name ?? "Unknown");
                         entries.Add(entry);
                     }
                 }
