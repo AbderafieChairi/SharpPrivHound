@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import gzip
 import json
 import logging
 import os
@@ -111,7 +112,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output",
-        default=str(Path("build_lists") / "windows_version_exploits.json"),
+        default=str(Path("build_lists") / "windows_version_exploits.json.gz"),
     )
     parser.add_argument(
         "--msrc-max-workers",
@@ -153,6 +154,17 @@ def parse_args() -> argparse.Namespace:
         "--verbose",
         action="store_true",
         help="Enable debug logging.",
+    )
+    parser.add_argument(
+        "--generated-date",
+        default=None,
+        help="Pinned YYYYMMDD catalog date for reproducible generation.",
+    )
+    parser.add_argument(
+        "--max-output-bytes",
+        type=int,
+        default=50000,
+        help="Maximum allowed size for a compact .gz catalog.",
     )
     return parser.parse_args()
 
@@ -730,14 +742,63 @@ def main() -> None:
         len(exploit_cves),
     )
 
-    generated = datetime.now(timezone.utc).strftime("%Y%m%d")
+    generated = args.generated_date
+    if generated is None:
+        generated = datetime.now(timezone.utc).strftime("%Y%m%d")
+    if not re.fullmatch(r"\d{8}", generated):
+        raise RuntimeError(
+            f"--generated-date must use YYYYMMDD, got {generated!r}"
+        )
     data = build_definitions(bulletin_entries + msrc_entries, exploit_cves, generated)
     add_server_2022_fixed_build_indicator(
         data, download_json(CVE_2024_30088_RECORD_URL, timeout=args.timeout, retries=args.retries)
     )
     validate_output(data)
 
-    output_path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
+    if output_path.suffix == ".gz":
+        groups = (
+            "Windows 11",
+            "Windows 10",
+            "Windows Server 2025",
+            "Windows Server 2022",
+            "Windows Server 2019",
+            "Windows Server 2016",
+            "Windows 8.1",
+            "Windows 7",
+        )
+        compact_products = []
+        for group in groups:
+            seen = {}
+            for product_name, entries in data["products"].items():
+                if group.lower() not in product_name.lower():
+                    continue
+                for entry in entries:
+                    key = (entry.get("cve", ""), entry.get("kb", ""))
+                    if key != ("", ""):
+                        seen.setdefault(key, entry)
+            if seen:
+                compact_products.append([
+                    group,
+                    [
+                        [
+                            entry.get("cve", ""),
+                            entry.get("kb", ""),
+                            entry.get("severity", ""),
+                            entry.get("impact", ""),
+                        ]
+                        for entry in seen.values()
+                    ],
+                ])
+        compact = {"generated": data["generated"], "p": compact_products}
+        payload = json.dumps(compact, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+        output_path.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+        if output_path.stat().st_size > args.max_output_bytes:
+            raise RuntimeError(
+                f"Generated catalog is {output_path.stat().st_size} bytes; "
+                f"limit is {args.max_output_bytes} bytes"
+            )
+    else:
+        output_path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
     total_products = len(data["products"])
     total_entries = sum(len(items) for items in data["products"].values())

@@ -1,0 +1,39 @@
+site_name: SharpPrivHound
+site_description: Local privilege escalation as a BloodHound OpenGraph
+repo_name: Abderafiechairi/SharpPrivHound
+repo_url: https://github.com/Abderafiechairi/SharpPrivHound
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Quick Start: getting-started.md
+      - Command-Line Usage: usage.md
+  - Architecture:
+      - Overview: architecture.md
+      - Collectors: collectors.md
+      - Output Format: output.md
+  - Development:
+      - Building: building.md
+      - Catalog Maintenance: catalog.md
+      - Contributing: contributing.md
+  - Security:
+      - Threat Model and Limits: security.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences

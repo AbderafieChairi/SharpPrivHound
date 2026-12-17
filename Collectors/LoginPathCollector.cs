@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Principal;
-using Newtonsoft.Json;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -147,19 +146,21 @@ namespace SharpPrivHound.Collectors
 
                 if (string.IsNullOrEmpty(output)) return users;
 
-                // Handle single object vs array
-                if (output.Trim().StartsWith("{"))
+                object parsed = SimpleJsonParser.Parse(output);
+                List<object> items = SimpleJsonParser.AsArray(parsed);
+                if (items == null) items = new List<object> { parsed };
+                foreach (object item in items)
                 {
-                    var u = JsonConvert.DeserializeObject<PSUser>(output);
-                    if (u != null) users.Add(MapUser(u));
-                }
-                else
-                {
-                    var list = JsonConvert.DeserializeObject<List<PSUser>>(output);
-                    if (list != null)
+                    Dictionary<string, object> map = SimpleJsonParser.AsObject(item);
+                    if (map == null) continue;
+                    var user = new PSUser
                     {
-                        foreach (var u in list) users.Add(MapUser(u));
-                    }
+                        Name = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(map, "Name")),
+                        SID = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(map, "SID"))
+                    };
+                    if (!string.IsNullOrEmpty(user.Name)) users.Add(MapUser(user));
                 }
 
                 // Identify admins

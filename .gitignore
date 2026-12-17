@@ -36,3 +36,6 @@ bld/
 
 # SharpPrivHound dynamic output files
 privhound_*.json
+
+# MkDocs generated site
+site/

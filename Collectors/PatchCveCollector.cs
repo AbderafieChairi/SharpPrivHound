@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Management;
 using System.Reflection;
 using Microsoft.Win32;
-using Newtonsoft.Json.Linq;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -28,11 +28,13 @@ namespace SharpPrivHound.Collectors
             int count = 0;
             try
             {
-                string json = ReadEmbeddedResource("windows_version_exploits.json");
+                string json = ReadEmbeddedResource("windows_version_exploits.json.gz");
                 if (string.IsNullOrEmpty(json)) return 0;
 
-                JObject definitions = JObject.Parse(json);
-                JObject products = definitions["products"] as JObject;
+                Dictionary<string, object> definitions =
+                    SimpleJsonParser.AsObject(SimpleJsonParser.Parse(json));
+                List<object> products = SimpleJsonParser.AsArray(
+                    SimpleJsonParser.Get(definitions, "p"));
                 if (products == null) return 0;
 
                 string caption = GetOsCaption();
@@ -53,26 +55,31 @@ namespace SharpPrivHound.Collectors
                     });
                 graph.AddEdge(currentUserId, buildNode, "PHCanObserveOSBuild");
 
-                foreach (KeyValuePair<string, JToken> product in products)
+                foreach (object productItem in products)
                 {
-                    if (!IsCandidateProduct(product.Key, caption)) continue;
-                    JArray entries = product.Value as JArray;
+                    List<object> product = SimpleJsonParser.AsArray(productItem);
+                    if (product.Count < 2) continue;
+                    string productName = SimpleJsonParser.AsString(product[0]);
+                    if (!IsCandidateProduct(productName, caption)) continue;
+                    List<object> entries = SimpleJsonParser.AsArray(product[1]);
                     if (entries == null) continue;
 
-                    foreach (JObject entry in entries)
+                    foreach (object entryItem in entries)
                     {
+                        List<object> entry = SimpleJsonParser.AsArray(entryItem);
                         if (count >= 500) return count;
-                        string cve = entry.Value<string>("cve");
-                        string kb = entry.Value<string>("kb");
-                        string severity = entry.Value<string>("severity");
-                        string impact = entry.Value<string>("impact");
+                        if (entry.Count < 4) continue;
+                        string cve = SimpleJsonParser.AsString(entry[0]);
+                        string kb = SimpleJsonParser.AsString(entry[1]);
+                        string severity = SimpleJsonParser.AsString(entry[2]);
+                        string impact = SimpleJsonParser.AsString(entry[3]);
                         if (string.IsNullOrEmpty(cve) && string.IsNullOrEmpty(kb)) continue;
                         if (!string.IsNullOrEmpty(kb) &&
                             hotfixes.Contains("KB" + kb))
                             continue;
 
                         string cveNode = graph.NewId("cve",
-                            $"{cve}|{kb}|{product.Key}");
+                            $"{cve}|{kb}|{productName}");
                         graph.AddNode(cveNode, new[] { "PHWindowsCVE" },
                             new Dictionary<string, object>
                             {
@@ -81,20 +88,20 @@ namespace SharpPrivHound.Collectors
                                 { "kb", kb == null ? null : "KB" + kb },
                                 { "severity", severity },
                                 { "impact", impact },
-                                { "product", product.Key },
+                                { "product", productName },
                                 { "installed_kb", false },
                                 { "hostname", graph.Hostname }
                             });
                         graph.AddEdge(buildNode, cveNode, "PHHasCandidateCVE",
                             new Dictionary<string, object>
                             {
-                                { "product_match", product.Key },
+                                { "product_match", productName },
                                 { "confidence", "candidate" }
                             });
 
                         string findingSeverity = NormalizeSeverity(severity);
                         graph.AddFinding("WindowsCveCandidate", findingSeverity,
-                            $"Candidate {cve ?? ("KB" + kb)} for {product.Key}",
+                            $"Candidate {cve ?? ("KB" + kb)} for {productName}",
                             $"Verify KB{kb ?? "unknown"} applicability and installed superseding updates.");
                         count++;
                     }
@@ -197,8 +204,16 @@ namespace SharpPrivHound.Collectors
                 if (name.EndsWith("." + fileName, StringComparison.OrdinalIgnoreCase))
                 {
                     using (Stream stream = assembly.GetManifestResourceStream(name))
-                    using (var reader = new StreamReader(stream))
-                        return reader.ReadToEnd();
+                    {
+                        if (fileName.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (var gzip = new GZipStream(stream, CompressionMode.Decompress))
+                            using (var reader = new StreamReader(gzip))
+                                return reader.ReadToEnd();
+                        }
+                        using (var reader = new StreamReader(stream))
+                            return reader.ReadToEnd();
+                    }
                 }
             }
             return null;

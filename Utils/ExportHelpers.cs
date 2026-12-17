@@ -1,7 +1,9 @@
-using Newtonsoft.Json;
 using System.IO;
 using System.Collections.Generic;
 using System.IO.Compression;
+using System;
+using System.Linq;
+using SharpPrivHound.Models;
 
 namespace SharpPrivHound.Utils
 {
@@ -9,24 +11,138 @@ namespace SharpPrivHound.Utils
     {
         public static void ExportOpenGraphJson(GraphBuilder graph, string path)
         {
+            ValidateGraph(graph);
             // Reverted to match original PrivHound.ps1 format for generic ingestion support
-            var payload = new
+            var nodes = new List<object>();
+            foreach (Node node in graph.Nodes)
             {
-                metadata = new
+                nodes.Add(new Dictionary<string, object>
                 {
-                    source_kind = ""
-                },
-                graph = new
+                    { "id", node.Id },
+                    { "kinds", node.Kinds },
+                    { "properties", node.Properties }
+                });
+            }
+            var edges = new List<object>();
+            foreach (Edge edge in graph.Edges)
+            {
+                edges.Add(new Dictionary<string, object>
                 {
-                    nodes = graph.Nodes,
-                    edges = graph.Edges
-                },
-                extracted_credentials = graph.ExtractedCreds,
-                validated_credentials = graph.ValidatedCreds
+                    { "start", new Dictionary<string, object>
+                        { { "value", edge.Start.Value }, { "match_by", edge.Start.MatchBy } } },
+                    { "end", new Dictionary<string, object>
+                        { { "value", edge.End.Value }, { "match_by", edge.End.MatchBy } } },
+                    { "kind", edge.Kind },
+                    { "properties", edge.Properties }
+                });
+            }
+            var findings = new List<object>();
+            foreach (Finding finding in graph.Findings)
+            {
+                findings.Add(new Dictionary<string, object>
+                {
+                    { "check", finding.Check },
+                    { "severity", finding.Severity },
+                    { "description", finding.Description },
+                    { "abuse_info", finding.AbuseInfo }
+                });
+            }
+            var diagnostics = new List<object>();
+            foreach (Diagnostic diagnostic in graph.Diagnostics)
+            {
+                diagnostics.Add(new Dictionary<string, object>
+                {
+                    { "collector", diagnostic.Collector },
+                    { "operation", diagnostic.Operation },
+                    { "code", diagnostic.Code },
+                    { "severity", diagnostic.Severity },
+                    { "message", diagnostic.Message },
+                    { "path", diagnostic.Path },
+                    { "exception_type", diagnostic.ExceptionType }
+                });
+            }
+            var payload = new Dictionary<string, object>
+            {
+                { "metadata", new Dictionary<string, object> { { "source_kind", "" } } },
+                { "graph", new Dictionary<string, object>
+                    { { "nodes", nodes }, { "edges", edges } } },
+                { "extracted_credentials", graph.ExtractedCreds },
+                { "validated_credentials", graph.ValidatedCreds },
+                { "findings", findings },
+                { "diagnostics", diagnostics }
             };
 
-            string json = JsonConvert.SerializeObject(payload, Formatting.Indented);
+            string json = SimpleJsonParser.SerializeIndented(payload);
             File.WriteAllText(path, json);
+        }
+
+        public static void ValidateGraph(GraphBuilder graph)
+        {
+            if (graph == null)
+                throw new ArgumentNullException("graph");
+
+            var nodeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Node node in graph.Nodes)
+            {
+                if (node == null)
+                    throw new InvalidDataException("Graph contains a null node.");
+                if (string.IsNullOrWhiteSpace(node.Id))
+                    throw new InvalidDataException("Graph contains a node with an empty ID.");
+                if (!nodeIds.Add(node.Id))
+                    throw new InvalidDataException($"Duplicate node ID: {node.Id}");
+                if (node.Kinds == null || node.Kinds.Length == 0 ||
+                    node.Kinds.Any(string.IsNullOrWhiteSpace))
+                    throw new InvalidDataException($"Node {node.Id} has no valid kind.");
+                if (node.Properties == null || node.Properties.Count == 0)
+                    throw new InvalidDataException($"Node {node.Id} has no properties.");
+
+                foreach (KeyValuePair<string, object> property in node.Properties)
+                {
+                    if (property.Value is string text)
+                        ValidateTextValue(node.Id, property.Key, text);
+                }
+            }
+
+            var edgeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Edge edge in graph.Edges)
+            {
+                if (edge == null)
+                    throw new InvalidDataException("Graph contains a null edge.");
+                if (edge.Start == null || edge.End == null)
+                    throw new InvalidDataException("Graph contains an edge with a missing endpoint.");
+                if (string.IsNullOrWhiteSpace(edge.Start.Value) ||
+                    string.IsNullOrWhiteSpace(edge.End.Value))
+                    throw new InvalidDataException("Graph contains an edge with an empty endpoint.");
+                if (!nodeIds.Contains(edge.Start.Value))
+                    throw new InvalidDataException($"Edge start references unknown node {edge.Start.Value}");
+                if (!nodeIds.Contains(edge.End.Value))
+                    throw new InvalidDataException($"Edge end references unknown node {edge.End.Value}");
+                if (string.IsNullOrWhiteSpace(edge.Kind))
+                    throw new InvalidDataException("Graph contains an edge with an empty kind.");
+
+                string edgeId = edge.Start.Value + "|" + edge.End.Value + "|" + edge.Kind;
+                if (!edgeIds.Add(edgeId))
+                    throw new InvalidDataException($"Duplicate edge: {edgeId}");
+            }
+        }
+
+        private static void ValidateTextValue(string nodeId, string propertyName,
+            string value)
+        {
+            if (value.IndexOf('\0') >= 0)
+                throw new InvalidDataException(
+                    $"Node {nodeId} property {propertyName} contains a null character.");
+
+            if (propertyName.IndexOf("path", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                propertyName.IndexOf("file", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new InvalidDataException(
+                        $"Node {nodeId} property {propertyName} contains an empty path.");
+                if (value.Length > 32767)
+                    throw new InvalidDataException(
+                        $"Node {nodeId} property {propertyName} contains an oversized path.");
+            }
         }
 
         public static Dictionary<string, object> GetPrivHoundCustomNodes()
@@ -73,8 +189,11 @@ namespace SharpPrivHound.Utils
 
         public static void ExportCustomNodesJson(string path)
         {
-            var payload = new { custom_types = GetPrivHoundCustomNodes() };
-            string json = JsonConvert.SerializeObject(payload, Formatting.Indented);
+            var payload = new Dictionary<string, object>
+            {
+                { "custom_types", GetPrivHoundCustomNodes() }
+            };
+            string json = SimpleJsonParser.SerializeIndented(payload);
             File.WriteAllText(path, json);
         }
         public static void ZipOutputFile(string jsonPath)

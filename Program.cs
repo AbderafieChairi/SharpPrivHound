@@ -26,45 +26,12 @@ namespace SharpPrivHound
             string hostname = Environment.MachineName.ToUpper();
             string outputPath = options.OutputPath ??
                 $"privhound_{hostname}_{DateTime.Now:yyyyMMdd_HHmmss}.json";
-            bool standaloneIconUpload = options.StandaloneIconUpload;
-            bool standaloneQueryUpload = options.StandaloneQueryUpload;
-            string bhUrl = options.BloodHoundUrl;
-            string bhToken = options.BloodHoundToken;
-
             Logger.WriteBanner("1.4.0 (C# Port)", hostname, Environment.UserDomainName, Environment.UserName);
 
             if (options.ExportCustomNodes)
             {
                 ExportHelpers.ExportCustomNodesJson(outputPath);
                 Logger.Success($"Exported custom nodes to {outputPath}");
-                return;
-            }
-
-            if (standaloneIconUpload)
-            {
-                if (!string.IsNullOrEmpty(bhUrl) && !string.IsNullOrEmpty(bhToken))
-                {
-                    var bhClient = new BloodHoundClient(bhUrl, bhToken);
-                    bhClient.SyncCustomNodes(ExportHelpers.GetPrivHoundCustomNodes()).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    Logger.Error("Standalone icon upload requires -BURL and -Token parameters.");
-                }
-                return;
-            }
-
-            if (standaloneQueryUpload)
-            {
-                if (!string.IsNullOrEmpty(bhUrl) && !string.IsNullOrEmpty(bhToken))
-                {
-                    var bhClient = new BloodHoundClient(bhUrl, bhToken);
-                    bhClient.SyncSavedQueries(ExportHelpers.GetPrivHoundSavedQueries()).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    Logger.Error("Standalone query upload requires -BURL and -Token parameters.");
-                }
                 return;
             }
 
@@ -75,7 +42,6 @@ namespace SharpPrivHound
                 new SharpPrivHound.Collectors.ProcessCollector(),
                 new SharpPrivHound.Collectors.RegistryCollector(),
                 new SharpPrivHound.Collectors.TokenPrivilegeCollector(),
-                new SharpPrivHound.Collectors.TaskCollector(),
                 new SharpPrivHound.Collectors.CredentialCollector(),
                 new SharpPrivHound.Collectors.FileSystemCollector(),
                 new SharpPrivHound.Collectors.JITAndMiscCollector(),
@@ -92,9 +58,7 @@ namespace SharpPrivHound
                 new SharpPrivHound.Collectors.InterestingFiles.InterestingFilesCollector(),
                 new SharpPrivHound.Collectors.InterestingFiles.UnattendedCollector(),
                 new SharpPrivHound.Collectors.NamedPipes.NamedPipesCollector(),
-                new SharpPrivHound.Collectors.FileAnalysisCollector(),
                 new SharpPrivHound.Collectors.WindowsCredentialCollector(),
-                new SharpPrivHound.Collectors.DpapiBrowserCollector(),
                 new SharpPrivHound.Collectors.NetworkActiveDirectoryCollector(),
                 new SharpPrivHound.Collectors.SystemDefenseCollector(),
                 new SharpPrivHound.Collectors.EventCloudFileCollector(),
@@ -154,14 +118,6 @@ namespace SharpPrivHound
                 customNodesPath = "privhound_customnodes.json";
                 ExportHelpers.ExportCustomNodesJson(customNodesPath);
                 Logger.Info($"Exported custom nodes to {customNodesPath}");
-            }
-
-            // Handle BloodHound API injection if URL and Token are provided
-            if (!string.IsNullOrEmpty(bhUrl) && !string.IsNullOrEmpty(bhToken))
-            {
-                var bhClient = new BloodHoundClient(bhUrl, bhToken);
-                bhClient.SyncCustomNodes(ExportHelpers.GetPrivHoundCustomNodes()).GetAwaiter().GetResult();
-                bhClient.SyncSavedQueries(ExportHelpers.GetPrivHoundSavedQueries()).GetAwaiter().GetResult();
             }
 
             if (options.ZipOutput)

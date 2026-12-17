@@ -5,7 +5,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
-using Newtonsoft.Json.Linq;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -124,26 +123,36 @@ namespace SharpPrivHound.Collectors
                     if (process.ExitCode != 0 || string.IsNullOrWhiteSpace(output))
                         return count;
 
-                    JToken rows;
+                    object rows;
                     try
                     {
-                        rows = JToken.Parse(output.Trim());
+                        rows = SimpleJsonParser.Parse(output.Trim());
                     }
                     catch
                     {
                         return count;
                     }
-                    JArray array = rows is JArray ? (JArray)rows : new JArray(rows);
+                    List<object> array = SimpleJsonParser.AsArray(rows);
+                    if (array == null)
+                        array = new List<object> { rows };
 
-                    foreach (JObject row in array)
+                    foreach (object rowItem in array)
                     {
-                        string username = row.Value<string>("user");
-                        string password = row.Value<string>("pass");
+                        Dictionary<string, object> row =
+                            SimpleJsonParser.AsObject(rowItem);
+                        if (row == null) continue;
+                        string username = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(row, "user"));
+                        string password = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(row, "pass"));
                         if (string.IsNullOrEmpty(password)) continue;
 
-                        string type = row.Value<string>("type");
-                        string vdir = row.Value<string>("vdir");
-                        string appPool = row.Value<string>("apppool");
+                        string type = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(row, "type"));
+                        string vdir = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(row, "vdir"));
+                        string appPool = SimpleJsonParser.AsString(
+                            SimpleJsonParser.Get(row, "apppool"));
                         string credentialId = graph.NewId("iiscred",
                             $"{type}|{vdir}|{appPool}|{username}");
                         graph.AddNode(credentialId, new[] { "PHIISCredential" },

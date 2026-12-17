@@ -7,6 +7,8 @@
 
 A native C# BloodHound OpenGraph collector that models Windows local privilege escalation as interconnected attack paths, not a wall of text.
 
+Full project documentation is maintained under [`docs/`](docs/) and can be built locally with MkDocs.
+
 ---
 
 ## The Problem
@@ -80,7 +82,6 @@ CurrentUser ─PHCanAccessProfile─→ UserA's Profile
 | 30 | **Shadow Copy Files** | SAM/SYSTEM hives accessible in VSS snapshots | T1003.002 |
 | 31 | **PEASS File Analysis** | Sensitive-file catalog and secret regex scans from `build_lists/` | T1552/T1555 |
 | 32 | **Windows Credential Sources** | Credential Manager, UWP PasswordVault, and Windows Vault credential discovery | T1555.004 |
-| 33 | **DPAPI and Browser Credentials** | Master keys, Chromium/Firefox saved-login extraction, browser databases, and saved RDP | T1555.003 |
 | 34 | **Network and AD Inventory** | UDP, firewall, shares, hosts, MAQ, and ADCS candidates | T1016/T1482 |
 | 35 | **System and Defense Inventory** | Audit, NTLM, PowerShell, Defender, Sysmon, apps, printers, and drivers | T1082/T1562 |
 | 36 | **Event and Cloud Inventory** | Security/PowerShell events, cloud credentials, WSL, and certificates | T1056/T1552 |
