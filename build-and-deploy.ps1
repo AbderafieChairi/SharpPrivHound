@@ -25,7 +25,12 @@ param(
     [string]$ResultsDir = "$PSScriptRoot\vm_results",
     [switch]$SkipRemote,
     [switch]$RunAsScenario,
-    [ValidateSet('1','2','3','4')][string]$Scenario = '1',
+    [ValidateSet(
+        '1','2','3','4','5','6','7','8','9','10',
+        '11','12','13','14','15','16','17','18','19','20',
+        '21','22','23','24','25','26','27','28','29','30',
+        '31','32','33','34','35','36','37','38','39','40'
+    )][string]$Scenario = '1',
     [switch]$TearDown
 )
 $ErrorActionPreference = 'Stop'
@@ -45,8 +50,15 @@ $vmTempFwd  = "C:/Users/user/AppData/Local/Temp/ph_scenario$Scenario"
 if ($TearDown) {
     Info "Tearing down scenario-$Scenario lab on the VM ($SshHost) ..."
     ssh $SshHost "if not exist $vmScenDir mkdir $vmScenDir"
-    scp (Join-Path $localScen 'Set-TearDownLab.ps1') "${SshHost}:$vmScenFwd/"
-    ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Set-TearDownLab.ps1"
+    if ([int]$Scenario -le 4) {
+        scp (Join-Path $localScen 'Set-TearDownLab.ps1') "${SshHost}:$vmScenFwd/"
+        ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Set-TearDownLab.ps1"
+    } else {
+        $commonScen = Join-Path $ScriptRoot 'tests\scenarios\common'
+        scp (Join-Path $commonScen 'Teardown-CoverageScenario.ps1') `
+            "${SshHost}:$vmScenFwd/"
+        ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Teardown-CoverageScenario.ps1 -ScenarioId $Scenario"
+    }
     Info "Teardown complete."
     return
 }
@@ -73,11 +85,21 @@ if ($RunAsScenario) {
     # 3a. Run the selected scenario harness on the VM (setup -> run as PHUser1 -> teardown)
     Info "Running scenario-$Scenario harness on the VM ..."
     ssh $SshHost "if not exist $vmScenDir mkdir $vmScenDir"
-    scp (Join-Path $localScen 'Setup-Lab.ps1') `
-        (Join-Path $localScen 'Set-TearDownLab.ps1') `
-        (Join-Path $localScen 'Run-Scenario.ps1') `
-        "${SshHost}:$vmScenFwd/"
-    ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Run-Scenario.ps1 -ExePath `"$VmExePath`""
+    if ([int]$Scenario -le 4) {
+        scp (Join-Path $localScen 'Setup-Lab.ps1') `
+            (Join-Path $localScen 'Set-TearDownLab.ps1') `
+            (Join-Path $localScen 'Run-Scenario.ps1') `
+            "${SshHost}:$vmScenFwd/"
+        ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Run-Scenario.ps1 -ExePath `"$VmExePath`""
+    } else {
+        $commonScen = Join-Path $ScriptRoot 'tests\scenarios\common'
+        scp (Join-Path $commonScen 'Setup-CoverageScenario.ps1') `
+            (Join-Path $commonScen 'Run-CoverageScenario.ps1') `
+            (Join-Path $commonScen 'Teardown-CoverageScenario.ps1') `
+            (Join-Path $ScriptRoot 'tests\scenarios\scenario-manifest.json') `
+            "${SshHost}:$vmScenFwd/"
+        ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Run-CoverageScenario.ps1 -ScenarioId $Scenario -ExePath `"$VmExePath`""
+    }
     Info "Pulling scenario artifacts back to $ResultsDir ..."
     scp -r "${SshHost}:$vmTempFwd" $ResultsDir
 }
