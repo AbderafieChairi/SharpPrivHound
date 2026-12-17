@@ -186,7 +186,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if args.path.suffix == ".gz" and args.path.stat().st_size > args.max_gzip_bytes:
+    if args.path.suffix == ".gz" and args.path.is_file() and args.path.stat().st_size > args.max_gzip_bytes:
         fail(
             f"{args.path} is {args.path.stat().st_size} bytes; "
             f"limit is {args.max_gzip_bytes} bytes"
