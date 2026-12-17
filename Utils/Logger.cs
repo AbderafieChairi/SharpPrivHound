@@ -35,5 +35,20 @@ namespace SharpPrivHound.Utils
             Console.WriteLine(message);
             Console.ResetColor();
         }
+
+        public static void ConsoleSection(string moduleName)
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine();
+            Console.WriteLine($"========== {moduleName.ToUpperInvariant()} ==========");
+            Console.ResetColor();
+        }
+
+        public static void ConsoleResult(string message, bool finding = false)
+        {
+            Console.ForegroundColor = finding ? ConsoleColor.Green : ConsoleColor.Gray;
+            Console.WriteLine(finding ? $"  [+] {message}" : $"  [-] {message}");
+            Console.ResetColor();
+        }
     }
 }

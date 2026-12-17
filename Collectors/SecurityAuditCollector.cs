@@ -9,6 +9,7 @@ namespace SharpPrivHound.Collectors
     public class SecurityAuditCollector : ICollector
     {
         public string Name => "SecurityAudit";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

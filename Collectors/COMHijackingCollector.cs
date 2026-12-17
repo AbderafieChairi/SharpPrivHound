@@ -15,6 +15,7 @@ namespace SharpPrivHound.Collectors
     public class COMHijackingCollector : ICollector
     {
         public string Name => "COMHijacking";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         private struct COMEntry
         {

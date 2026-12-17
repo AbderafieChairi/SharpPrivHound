@@ -14,6 +14,7 @@ namespace SharpPrivHound.Collectors
     public class CachedCredsCollector : ICollector
     {
         public string Name => "CachedCreds";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

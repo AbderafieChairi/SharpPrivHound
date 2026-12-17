@@ -10,6 +10,7 @@ namespace SharpPrivHound.Collectors.InterestingFiles
     public class UnattendedCollector : ICollector
     {
         public string Name => "UnattendedInstall";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

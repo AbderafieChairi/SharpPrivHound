@@ -16,6 +16,7 @@ namespace SharpPrivHound.Collectors
     public class JITAndMiscCollector : ICollector
     {
         public string Name => "JITAndMisc";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

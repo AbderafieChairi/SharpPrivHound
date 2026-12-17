@@ -6,5 +6,6 @@ namespace SharpPrivHound.Interfaces
     {
         string Name { get; }
         void Execute(GraphBuilder graph);
+        void PrintConsole(GraphBuilder graph);
     }
 }

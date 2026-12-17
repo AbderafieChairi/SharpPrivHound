@@ -15,6 +15,7 @@ namespace SharpPrivHound.Collectors
     public class TokenPrivilegeCollector : ICollector
     {
         public string Name => "TokenPrivileges";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         private static readonly string[] DangerousPrivileges = new[]
         {

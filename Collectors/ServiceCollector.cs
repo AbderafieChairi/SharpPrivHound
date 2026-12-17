@@ -20,6 +20,7 @@ namespace SharpPrivHound.Collectors
     public class ServiceCollector : ICollector
     {
         public string Name => "Services";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         private readonly string[] _systemAccounts =
             { "SYSTEM", "LocalSystem", "NT AUTHORITY\\SYSTEM" };

@@ -16,6 +16,7 @@ namespace SharpPrivHound.Collectors
     public class AdvancedTechCollector : ICollector
     {
         public string Name => "AdvancedTech";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

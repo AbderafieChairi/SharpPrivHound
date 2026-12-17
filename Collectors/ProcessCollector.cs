@@ -15,6 +15,7 @@ namespace SharpPrivHound.Collectors
     public class ProcessCollector : ICollector
     {
         public string Name => "Processes";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

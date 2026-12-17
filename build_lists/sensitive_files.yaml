@@ -1,0 +1,3434 @@
+variables:
+- name: pwd_inside_history
+  value: az login|enable_autologin|7z|unzip|useradd|linenum|linpeas|mkpasswd|htpasswd|openssl|PASSW|passw|shadow|roadrecon auth|root|snyk|sudo|^su|pkexec|^ftp|mongo|psql|mysql|rdesktop|Save-AzContext|xfreerdp|^ssh|steghide|@|KEY=|TOKEN=|BEARER=|Authorization:|chpasswd
+defaults:
+  auto_check: false
+  bad_regex: ''
+  very_bad_regex: ''
+  check_extra_path: ''
+  good_regex: ''
+  just_list_file: false
+  line_grep: ''
+  only_bad_lines: false
+  remove_empty_lines: false
+  remove_path: ''
+  remove_regex: ''
+  search_in:
+  - common
+  type: f
+  exec: []
+search:
+- name: MySQL
+  value:
+    files:
+    - name: passwd.ibd
+      value:
+        type: f
+        search_in:
+        - common
+    - name: password*.ibd
+      value:
+        type: f
+        search_in:
+        - common
+    - name: pwd.ibd
+      value:
+        type: f
+        search_in:
+        - common
+    - name: mysqld.cnf
+      value:
+        bad_regex: user.*|password.*|admin_address.*|debug.*|sql_warnings.*|secure_file_priv.*|local_infile.*
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: .mylogin.cnf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: MariaDB
+  value:
+    files:
+    - name: mariadb.cnf
+      value:
+        bad_regex: user.*|password.*|admin_address.*|debug.*|sql_warnings.*|secure_file_priv.*|local_infile.*
+        type: f
+        remove_regex: ^#
+        remove_empty_lines: true
+        search_in:
+        - common
+    - name: debian.cnf
+      value:
+        bad_regex: user.*|password.*|admin_address.*|debug.*|sql_warnings.*|secure_file_priv.*
+        type: f
+        only_bad_lines: true
+        search_in:
+        - common
+- name: PostgreSQL
+  value:
+    files:
+    - name: pgadmin*.db
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+    - name: pg_hba.conf
+      value:
+        bad_regex: auth|password|md5|user=|pass=|trust|peer
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+    - name: postgresql.conf
+      value:
+        bad_regex: auth|password|md5|user=|pass=|trust
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+    - name: pgsql.conf
+      value:
+        bad_regex: auth|password|md5|user=|pass=|trust|peer
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+    - name: .pgpass
+      value:
+        bad_regex: .*
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: pgadmin4.db
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Apache-Nginx
+  value:
+    files:
+    - name: sites-enabled
+      value:
+        type: d
+        files:
+        - name: '*'
+          value:
+            bad_regex: AuthType|AuthName|AuthUserFile|ServerName|ServerAlias|DocumentRoot|AllowOverride|ProxyPass|ProxyPassReverse|RemoteIPHeader|SetEnvIf.*X-Forwarded|ErrorDocument|server-status|command on|^[[:space:]]*[Aa][Ss][Ss][Ii][Gg][Nn][Uu][Ss][Ee][Rr][Ii][Dd][[:space:]]+[[:alnum:]_.-]+[[:space:]]+[[:alnum:]_.-]+([[:space:]]|$)
+            remove_empty_lines: true
+            remove_regex: '#|^[[:space:]]*([Cc][Uu][Ss][Tt][Oo][Mm][Ll][Oo][Gg]|[Ee][Rr][Rr][Oo][Rr][Ll][Oo][Gg]|[Tt][Rr][Aa][Nn][Ss][Ff][Ee][Rr][Ll][Oo][Gg])[[:space:]]+[^[:space:]]?\\|'
+        search_in:
+        - common
+    - name: 000-default.conf
+      value:
+        bad_regex: AuthType|AuthName|AuthUserFile|ServerName|ServerAlias|DocumentRoot|AllowOverride|ProxyPass|ProxyPassReverse|RemoteIPHeader|SetEnvIf.*X-Forwarded|ErrorDocument|server-status|^[[:space:]]*[Aa][Ss][Ss][Ii][Gg][Nn][Uu][Ss][Ee][Rr][Ii][Dd][[:space:]]+[[:alnum:]_.-]+[[:space:]]+[[:alnum:]_.-]+([[:space:]]|$)
+        remove_regex: '#|^[[:space:]]*([Cc][Uu][Ss][Tt][Oo][Mm][Ll][Oo][Gg]|[Ee][Rr][Rr][Oo][Rr][Ll][Oo][Gg]|[Tt][Rr][Aa][Nn][Ss][Ff][Ee][Rr][Ll][Oo][Gg])[[:space:]]+[^[:space:]]?\\|'
+        type: f
+        search_in:
+        - common
+    - name: php.ini
+      value:
+        bad_regex: ^[[:space:]]*allow_[[:alnum:]_]*[[:space:]]*=[[:space:]]*On
+        remove_regex: ^;
+        line_grep: '''^[[:space:]]*(allow_[[:alnum:]_]*|disable_functions|open_basedir)[[:space:]]*='''
+        type: f
+        search_in:
+        - common
+    - name: nginx.conf
+      value:
+        bad_regex: location.*.php$|$uri|$document_uri|proxy_intercept_errors.*on|proxy_hide_header.*|merge_slashes.*on|resolver.*|proxy_pass|fastcgi_pass|alias|try_files|internal|location.+[a-zA-Z0-9][^/]\s+\{|map|proxy_set_header.*Upgrade.*http_upgrade|proxy_set_header.*Connection.*http_connection
+        remove_regex: '#'
+        type: f
+        remove_empty_lines: true
+        search_in:
+        - common
+    - name: nginx
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: location.*.php$|$uri|$document_uri|proxy_intercept_errors.*on|proxy_hide_header.*|merge_slashes.*on|resolver.*|proxy_pass|fastcgi_pass|alias|try_files|internal|location.+[a-zA-Z0-9][^/]\s+\{|map|proxy_set_header.*Upgrade.*http_upgrade|proxy_set_header.*Connection.*http_connection
+            remove_empty_lines: true
+            remove_regex: '#'
+            remove_path: nginx.conf
+        search_in:
+        - common
+- name: Varnish
+  value:
+    files:
+    - name: varnish
+      value:
+        files:
+        - name: default.vcl
+          value:
+            just_list_file: true
+        - name: secret
+          value:
+            just_list_file: true
+        type: d
+        search_in:
+        - common
+- name: PHP Sessions
+  value:
+    files: []
+- name: PHP_files
+  value:
+    files:
+    - name: '*config*.php'
+      value:
+        type: f
+        search_in:
+        - common
+    - name: database.php
+      value:
+        type: f
+        search_in:
+        - common
+    - name: db.php
+      value:
+        type: f
+        search_in:
+        - common
+    - name: storage.php
+      value:
+        type: f
+        search_in:
+        - common
+    - name: settings.php
+      value:
+        type: f
+        search_in:
+        - common
+- name: PHP service credential configuration
+  value:
+    files:
+    - name: conf.php
+      value:
+        check_extra_path: /cfg/conf\.php$
+        line_grep: '"(pwd|passwd|password|db[_-]?(user|pass)|dsn)[[:space:]]*[:=]" | head -n 20'
+        type: f
+        search_in:
+        - common
+- name: PrestaShop database settings candidates
+  value:
+    files:
+    - name: parameters.php
+      value:
+        check_extra_path: /app/config/parameters\.php$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: settings.inc.php
+      value:
+        check_extra_path: /config/settings\.inc\.php$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: ChangeDetection backup candidates
+  value:
+    files:
+    - name: changedetection-backup-*.zip
+      value:
+        check_extra_path: /datastore/Backups/changedetection-backup-[0-9]+\.zip$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}datastore/Backups
+- name: HTTP archive candidates
+  value:
+    files:
+    - name: '*.har'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: WonderCMS
+  value:
+    files:
+    - name: database.js
+      value:
+        check_extra_path: /data/database\.js$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Pluck CMS
+  value:
+    files:
+    - name: pass.php
+      value:
+        check_extra_path: /([Pp]luck/)?data/settings/pass\.php$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: XWiki
+  value:
+    files:
+    - name: hibernate.cfg.xml
+      value:
+        check_extra_path: (^|/)etc/xwiki/hibernate\.cfg\.xml$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Apache-Airflow
+  value:
+    files:
+    - name: airflow.cfg
+      value:
+        bad_regex: access_control_allow_headers|access_control_allow_methods|access_control_allow_origins|auth_backend|backend.default|google_key_path.*|password|username|flower_basic_auth.*|result_backend.*|ssl_cacert|ssl_cert|ssl_key|fernet_key.*|tls_ca|tls_cert|tls_key|ccache|google_key_path|smtp_password.*|smtp_user.*|cookie_samesite|cookie_secure|expose_config|expose_stacktrace|secret_key|x_frame_enabled
+        type: f
+        remove_regex: ^#
+        remove_empty_lines: true
+        search_in:
+        - common
+    - name: webserver_config.py
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+- name: X11
+  value:
+    files:
+    - name: .Xauthority
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+- name: Wordpress
+  value:
+    files:
+    - name: wp-config.php
+      value:
+        bad_regex: PASSWORD|USER|NAME|HOST
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Drupal
+  value:
+    files:
+    - name: settings.php
+      value:
+        bad_regex: drupal_hash_salt|'database'|'username'|'password'|'host'|'port'|'driver'|'prefix'
+        check_extra_path: /default/settings.php
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Backdrop CMS settings candidates
+  value:
+    files:
+    - name: settings.php
+      value:
+        check_extra_path: /settings\.php$
+        remove_path: /sites/(default|[^/]+)/settings\.php$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Moodle
+  value:
+    files:
+    - name: config.php
+      value:
+        bad_regex: dbtype|dbhost|dbuser|dbhost|dbpass|dbport
+        check_extra_path: moodle/config.php
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: LimeSurvey
+  value:
+    files:
+    - name: config.php
+      value:
+        check_extra_path: /limesurvey/application/config/config\.php$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Tomcat
+  value:
+    files:
+    - name: tomcat-users.xml
+      value:
+        bad_regex: dbtype|dbhost|dbuser|dbhost|dbpass|dbport
+        line_grep: '"username=|password="'
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Guacamole
+  value:
+    files:
+    - name: guacamole.properties
+      value:
+        check_extra_path: (^|/)guacamole/guacamole\.properties$
+        line_grep: '''^[[:space:]]*(mysql|postgresql|sqlserver)-(hostname|database|username|password)[[:space:]]*=[[:space:]]*[^[:space:]]'' | head -n 20'
+        bad_regex: ^[[:space:]]*(mysql|postgresql|sqlserver)-password[[:space:]]*=[[:space:]]*[^[:space:]]
+        type: f
+        search_in:
+        - common
+- name: Mongo
+  value:
+    files:
+    - name: mongod*.conf
+      value:
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+- name: Rocketchat
+  value:
+    files:
+    - name: rocketchat.service
+      value:
+        bad_regex: mongodb://.*
+        line_grep: -i "Environment"
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}lib
+        - ${ROOT_FOLDER}systemd
+- name: Supervisord
+  value:
+    files:
+    - name: supervisord.conf
+      value:
+        bad_regex: port.*=|username.*=|password.*=|^[[:space:]]*files[[:space:]]*=
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Cesi
+  value:
+    files:
+    - name: cesi.conf
+      value:
+        bad_regex: username.*=|password.*=|host.*=|port.*=|database.*=
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Rsync
+  value:
+    files:
+    - name: rsyncd.conf
+      value:
+        bad_regex: secrets.*|auth.*users.*=
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+    - name: rsyncd.secrets
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+- name: Rpcd
+  value:
+    files:
+    - name: rpcd
+      value:
+        bad_regex: username.+|password.+
+        type: f
+        remove_empty_lines: true
+        remove_path: /init.d/|/sbin/|/usr/share/
+        search_in:
+        - common
+- name: Bitcoin
+  value:
+    files:
+    - name: bitcoin.conf
+      value:
+        bad_regex: user=.*|password=.*|auth=.*
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+- name: Hostapd
+  value:
+    files:
+    - name: hostapd.conf
+      value:
+        bad_regex: passphrase.*
+        check_extra_path: (^|/)hostapd\.conf$
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Wifi Connections
+  value:
+    files:
+    - name: system-connections
+      value:
+        files:
+        - name: '*'
+          value:
+            bad_regex: psk.*
+            only_bad_lines: true
+            type: f
+        type: d
+        search_in:
+        - ${ROOT_FOLDER}etc
+    - name: wpa_supplicant
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: psk.*|password.*|ssid.*
+            only_bad_lines: true
+            type: f
+        search_in:
+        - ${ROOT_FOLDER}etc
+- name: PAM Auth
+  value:
+    files:
+    - name: pam.d
+      value:
+        files:
+        - name: sshd
+          value:
+            bad_regex: auth|accessfile=|secret=|user
+            remove_regex: ^#|^@
+            type: f
+        - name: '*'
+          value:
+            bad_regex: nullok|nullok_secure|pam_permit\.so|pam_rootok\.so|pam_exec\.so|pam_unix\.so.*(nullok|remember=0)|sufficient\s+pam_unix\.so
+            only_bad_lines: true
+            remove_regex: ^#|^@
+            type: f
+        type: d
+        search_in:
+        - ${ROOT_FOLDER}etc
+- name: NFS Exports
+  value:
+    files:
+    - name: exports
+      value:
+        very_bad_regex: no_root_squash|no_all_squash
+        bad_regex: insecure|rw|nohide
+        remove_regex: \W+\#|^#
+        type: f
+        search_in:
+        - ${ROOT_FOLDER}etc
+- name: GlusterFS
+  value:
+    files:
+    - name: glusterfs.pem
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+    - name: glusterfs.ca
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+    - name: glusterfs.key
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+- name: Anaconda ks
+  value:
+    files:
+    - name: anaconda-ks.cfg
+      value:
+        bad_regex: rootpw.*
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Terraform
+  value:
+    files:
+    - name: .terraformrc
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: terraform.rc
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.tfstate'
+      value:
+        bad_regex: secret.*
+        type: f
+        search_in:
+        - common
+    - name: '*.tf'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: credentials.tfrc.json
+      value:
+        type: f
+        bad_regex: .*
+        search_in:
+        - common
+- name: Racoon
+  value:
+    files:
+    - name: racoon.conf
+      value:
+        remove_empty_lines: true
+        bad_regex: pre_shared_key.*
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+    - name: psk.txt
+      value:
+        remove_empty_lines: true
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+- name: Kubernetes
+  value:
+    files:
+    - name: '*kubeconfig*'
+      value:
+        bad_regex: server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:|impersonate
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: admin.conf
+      value:
+        bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: bootstrap-kubelet.conf
+      value:
+        bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: kubelet.conf
+      value:
+        bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: .kube*
+      value:
+        type: d
+        files:
+        - name: config
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        - name: '*.conf'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        search_in:
+        - common
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: kubernetes
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        - name: manifests
+          value:
+            type: d
+            files:
+            - name: '*.yaml'
+              value:
+                bad_regex: '--(advertise-address|anonymous-auth|authorization|authorization-config|audit|encryption-provider-config|service-account|client-ca-file|kubelet-client|etcd|secure-port)|hostPath:|hostNetwork:|privileged:|serviceAccountName:|image:|command:|mountPath:'
+                remove_empty_lines: true
+            - name: '*.yml'
+              value:
+                bad_regex: '--(advertise-address|anonymous-auth|authorization|authorization-config|audit|encryption-provider-config|service-account|client-ca-file|kubelet-client|etcd|secure-port)|hostPath:|hostNetwork:|privileged:|serviceAccountName:|image:|command:|mountPath:'
+                remove_empty_lines: true
+        - name: pki
+          value:
+            type: d
+            files:
+            - name: '*.key'
+              value:
+                just_list_file: true
+            - name: '*.pem'
+              value:
+                just_list_file: true
+            - name: '*.crt'
+              value:
+                just_list_file: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*encryption*.yaml'
+          value:
+            bad_regex: 'providers:|aescbc:|aesgcm:|secretbox:|kms:|key:|name:|endpoint:'
+            remove_empty_lines: true
+        - name: '*audit*.yaml'
+          value:
+            bad_regex: 'level:|resources:|verbs:|users:|omitStages:|webhook:|path:'
+            remove_empty_lines: true
+        - name: '*webhook*.yaml'
+          value:
+            bad_regex: 'server:|url:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|exec:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: kubelet
+      value:
+        type: d
+        files:
+        - name: config.yaml
+          value:
+            bad_regex: 'authentication:|authorization:|anonymous:|webhook:|readOnlyPort:|tlsCertFile:|tlsPrivateKeyFile:|staticPodPath:|podPidsLimit:|featureGates:|serverTLSBootstrap:'
+            remove_empty_lines: true
+        - name: kubeadm-flags.env
+          value:
+            bad_regex: --(bootstrap-kubeconfig|kubeconfig|config|container-runtime-endpoint|pod-infra-container-image|image-credential-provider-config|image-credential-provider-bin-dir)
+            remove_empty_lines: true
+        - name: '*.conf'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        - name: pki
+          value:
+            type: d
+            files:
+            - name: '*.pem'
+              value:
+                just_list_file: true
+            - name: '*.key'
+              value:
+                just_list_file: true
+        - name: kubernetes.io~secret
+          value:
+            type: d
+            files:
+            - name: '*'
+              value:
+                bad_regex: .*
+                remove_empty_lines: true
+        - name: kubernetes.io~projected
+          value:
+            type: d
+            files:
+            - name: '*'
+              value:
+                bad_regex: .*
+                remove_empty_lines: true
+        - name: kubernetes.io~csi
+          value:
+            type: d
+            files:
+            - name: '*'
+              value:
+                bad_regex: .*
+                remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: kube-proxy
+      value:
+        type: d
+        files:
+        - name: config.conf
+          value:
+            bad_regex: 'clientConnection:|kubeconfig:|server:|certificate-authority:|token:|mode:|metricsBindAddress:|healthzBindAddress:'
+            remove_empty_lines: true
+        - name: kubeconfig.conf
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: kubernetes.io
+      value:
+        type: d
+        files:
+        - name: serviceaccount
+          value:
+            type: d
+            files:
+            - name: token
+              value:
+                just_list_file: true
+            - name: namespace
+              value:
+                bad_regex: .*
+                remove_empty_lines: true
+            - name: ca.crt
+              value:
+                just_list_file: true
+        search_in:
+        - ${ROOT_FOLDER}run
+        - ${ROOT_FOLDER}var
+    - name: net.d
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: type|delegate|kubeconfig|token|certificate|key|endpoint|apiRoot|etcd
+            remove_empty_lines: true
+        - name: '*.conflist'
+          value:
+            bad_regex: type|delegate|kubeconfig|token|certificate|key|endpoint|apiRoot|etcd
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: containerd
+      value:
+        type: d
+        files:
+        - name: config.toml
+          value:
+            bad_regex: registry|auth|username|password|token|cert|key|endpoint|sandbox_image|privileged|plugins
+            remove_empty_lines: true
+        - name: hosts.toml
+          value:
+            bad_regex: server|capabilities|ca|client|skip_verify|auth
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: crio
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: auth|username|password|token|cert|key|registry|endpoint|pause_image|pinns_path|conmon
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: etcd
+      value:
+        type: d
+        files:
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.pem'
+          value:
+            just_list_file: true
+        - name: '*.crt'
+          value:
+            just_list_file: true
+        - name: '*.db'
+          value:
+            just_list_file: true
+        - name: db
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: listen-client-urls|listen-peer-urls|advertise-client-urls|cert-file|key-file|trusted-ca-file|client-cert-auth|auto-tls|peer-auto-tls
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: origin
+      value:
+        type: d
+        files:
+        - name: '*.kubeconfig'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.pem'
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: token:|server:|client-certificate-data:|client-key-data:|encryption|audit|etcd|service-account|hostPath:|privileged:|oauth
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: k0s
+      value:
+        type: d
+        files:
+        - name: '*.conf'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:|tokenFile:|exec:|command:'
+            remove_empty_lines: true
+        - name: token
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.pem'
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: 'token:|server:|client-certificate-data:|client-key-data:|encryption|audit|etcd|service-account|hostPath:|privileged:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: k3s
+      value:
+        type: d
+        files:
+        - name: k3s.yaml
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:'
+            remove_empty_lines: true
+        - name: token
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.pem'
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: 'token:|server:|client-certificate-data:|client-key-data:|encryption|audit|etcd|service-account|hostPath:|privileged:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: rke2
+      value:
+        type: d
+        files:
+        - name: rke2.yaml
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:'
+            remove_empty_lines: true
+        - name: token
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.pem'
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: 'token:|server:|client-certificate-data:|client-key-data:|encryption|audit|etcd|service-account|hostPath:|privileged:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+    - name: microk8s
+      value:
+        type: d
+        files:
+        - name: '*.config'
+          value:
+            bad_regex: 'server:|certificate-authority-data:|client-certificate-data:|client-key-data:|token:'
+            remove_empty_lines: true
+        - name: known_tokens.csv
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: '*.key'
+          value:
+            just_list_file: true
+        - name: '*.crt'
+          value:
+            just_list_file: true
+        - name: '*.yaml'
+          value:
+            bad_regex: 'token:|server:|client-certificate-data:|client-key-data:|encryption|audit|etcd|service-account|hostPath:|privileged:'
+            remove_empty_lines: true
+        search_in:
+        - ${ROOT_FOLDER}var
+- name: VNC
+  value:
+    files:
+    - name: .vnc
+      value:
+        files:
+        - name: passwd
+          value:
+            just_list_file: true
+        type: d
+        search_in:
+        - common
+    - name: '*vnc*.c*nf*'
+      value:
+        bad_regex: .*
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+    - name: '*vnc*.ini'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*vnc*.txt'
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: '*vnc*.xml'
+      value:
+        bad_regex: .*
+        type: f
+        remove_path: /mime/
+        search_in:
+        - common
+- name: Ldap
+  value:
+    files:
+    - name: ldap
+      value:
+        files:
+        - name: '*.bdb'
+          value:
+            bad_regex: administrator|password|ADMINISTRATOR|PASSWORD|Password|Administrator
+            line_grep: -i -a -o "description.*" | sort | uniq
+            type: f
+        type: d
+        search_in:
+        - common
+- name: Log4Shell
+  value:
+    files:
+    - name: log4j-core*.jar
+      value:
+        type: f
+        search_in:
+        - common
+        - ${ROOT_FOLDER}lib
+        - ${ROOT_FOLDER}lib32
+        - ${ROOT_FOLDER}lib64
+- name: Minecraft plugin JAR candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: '*.jar'
+      value:
+        check_extra_path: /(server|minecraft[^/]*|spigot|paper|bukkit)/plugins/[^/]+\.jar$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: IIS default webroot backup archive candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: '*backup*.zip'
+      value:
+        check_extra_path: ^[A-Za-z]:/inetpub/wwwroot/[^/]*backup[^/]*\.zip$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: TeamCity change patch candidates
+  value:
+    disable:
+    - linpeas
+    files: []
+- name: OpenVPN
+  value:
+    files:
+    - name: '*.ovpn'
+      value:
+        bad_regex: auth-user-pass.+
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: SSH
+  value:
+    files:
+    - name: id_dsa*
+      value:
+        type: f
+        search_in:
+        - common
+    - name: id_rsa*
+      value:
+        type: f
+        search_in:
+        - common
+    - name: '*id_ed25519*'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: id_ecdsa*
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.ppk'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: known_hosts
+      value:
+        type: f
+        search_in:
+        - common
+    - name: authorized_hosts
+      value:
+        type: f
+        search_in:
+        - common
+    - name: authorized_keys
+      value:
+        good_regex: from=[\w\._\-]+
+        bad_regex: command=.*
+        type: f
+        search_in:
+        - common
+    - name: '*.pub'
+      value:
+        bad_regex: command=.*
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: CERTSB4
+  value:
+    files:
+    - name: '*.pem'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib.*
+        search_in:
+        - common
+    - name: '*.cer'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib.*
+        search_in:
+        - common
+    - name: '*.crt'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib.*
+        search_in:
+        - common
+- name: CERTSBIN
+  value:
+    files:
+    - name: '*.csr'
+      value:
+        type: f
+        remove_path: ^/usr/share/|/usr/local/lib/|/usr/lib/.*
+        search_in:
+        - common
+    - name: '*.der'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib/.*
+        search_in:
+        - common
+- name: CERTSCLIENT
+  value:
+    files:
+    - name: '*.pfx'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib/.*
+        search_in:
+        - common
+    - name: '*.p12'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/local/lib/|/usr/lib/.*
+        search_in:
+        - common
+- name: SSH AGENTS
+  value:
+    files:
+    - name: agent.*
+      value:
+        type: f
+        remove_path: .dll
+        search_in:
+        - ${ROOT_FOLDER}tmp
+        - ${ROOT_FOLDER}run
+    - name: ssh-agent.sock
+      value:
+        type: f
+        search_in:
+        - ${ROOT_FOLDER}tmp
+        - ${ROOT_FOLDER}run
+- name: SSH_CONFIG
+  value:
+    files:
+    - name: ssh*config
+      value:
+        type: f
+        search_in:
+        - ${ROOT_FOLDER}usr
+        - $HOMESEARCH
+- name: Snyk
+  value:
+    files:
+    - name: snyk.json
+      value:
+        type: f
+        bad_regex: .*
+        search_in:
+        - common
+    - name: snyk.config.json
+      value:
+        type: f
+        bad_regex: .*
+        search_in:
+        - common
+- name: Cloud Credentials
+  value:
+    files:
+    - name: credentials.db
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: legacy_credentials.db
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: adc.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: .boto
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: .credentials.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: firebase-tools.json
+      value:
+        bad_regex: id_token.*|access_token.*|refresh_token.*
+        type: f
+        search_in:
+        - common
+    - name: access_tokens.db
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: access_tokens.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: accessTokens.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: gcloud
+      value:
+        files:
+        - name: '*'
+          value:
+            bad_regex: b'authorization'.*
+            only_bad_lines: true
+        type: d
+        search_in:
+        - common
+    - name: legacy_credentials
+      value:
+        files:
+        - name: '*'
+          value:
+            bad_regex: refresh_token.*|client_secret
+        type: d
+        search_in:
+        - common
+    - name: azureProfile.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: TokenCache.dat
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: AzureRMContext.json
+      value:
+        bad_regex: Id.*|Credential.*
+        type: f
+        search_in:
+        - common
+    - name: clouds.config
+      value:
+        type: f
+        search_in:
+        - common
+    - name: service_principal_entries.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: msal_token_cache.json
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: msal_http_cache.bin
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: service_principal_entries.bin
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: msal_token_cache.bin
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ErrorRecords
+      value:
+        type: d
+        search_in:
+        - common
+    - name: TokenCache.dat
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+    - name: .bluemix
+      value:
+        files:
+        - name: config.json
+          value:
+            bad_regex: .*
+        type: d
+        search_in:
+        - common
+    - name: doctl
+      value:
+        files:
+        - name: config.yaml
+          value:
+            bad_regex: access-token.*
+            only_bad_lines: true
+        type: d
+        search_in:
+        - common
+    - name: Google Cloud Directory Sync
+      value:
+        files:
+        - name: '*.xml'
+          value:
+            bad_regex: oAuth2RefreshToken.*|authCredentialsEncrypted.*
+        type: d
+        search_in:
+        - common
+    - name: Google Password Sync
+      value:
+        files:
+        - name: '*.xml'
+          value:
+            bad_regex: baseDN.*|authorizeUsername.*
+        type: d
+        search_in:
+        - common
+- name: AI Coding Assistants
+  value:
+    files:
+    - name: .codex
+      value:
+        files:
+        - name: auth.json
+          value:
+            bad_regex: access_token|refresh_token|id_token|OPENAI_API_KEY|api_key|auth_mode
+            remove_empty_lines: true
+        - name: config.toml
+          value:
+            bad_regex: OPENAI_API_KEY|api_key|auth_mode|model|profile
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+    - name: .claude
+      value:
+        files:
+        - name: settings.json
+          value:
+            bad_regex: apiKeyHelper|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|Authorization|Bearer|token|secret|mcpServers
+            remove_empty_lines: true
+        - name: settings.local.json
+          value:
+            bad_regex: apiKeyHelper|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|Authorization|Bearer|token|secret|mcpServers
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+    - name: .claude.json
+      value:
+        bad_regex: auth|token|bearer|session|oauth|api[_-]?key
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: .gemini
+      value:
+        files:
+        - name: settings.json
+          value:
+            bad_regex: GEMINI_API_KEY|GOOGLE_API_KEY|access_token|refresh_token|oauth|client_secret|Authorization|Bearer|headers|mcpServers
+            remove_empty_lines: true
+        - name: oauth_creds.json
+          value:
+            bad_regex: access_token|refresh_token|id_token|token_type|scope|client_id
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+    - name: .cursor
+      value:
+        files:
+        - name: mcp.json
+          value:
+            bad_regex: Authorization|Bearer|token|api[_-]?key|secret|headers|env
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+    - name: .mcp.json
+      value:
+        bad_regex: Authorization|Bearer|token|api[_-]?key|secret|headers|env
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: gh
+      value:
+        files:
+        - name: hosts.yml
+          value:
+            bad_regex: oauth_token|user:|oauth
+            remove_empty_lines: true
+        check_extra_path: .*/\.config/gh$|.*/AppData/.*gh$|.*/Library/Application Support/gh$
+        type: d
+        search_in:
+        - common
+    - name: state.vscdb
+      value:
+        just_list_file: true
+        check_extra_path: .*/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$|.*/Library/Application Support/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$
+        type: f
+        search_in:
+        - common
+    - name: state.vscdb.backup
+      value:
+        just_list_file: true
+        check_extra_path: .*/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$|.*/Library/Application Support/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$
+        type: f
+        search_in:
+        - common
+    - name: storage.json
+      value:
+        bad_regex: github\.copilot|copilot|cursor|openai|anthropic|gemini|token|auth
+        remove_empty_lines: true
+        check_extra_path: .*/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$|.*/Library/Application Support/(Cursor|Code|Code - Insiders)/User/(globalStorage|workspaceStorage)(/.*)?$
+        type: f
+        search_in:
+        - common
+- name: Road Recon
+  value:
+    files:
+    - name: .roadtools_auth
+      value:
+        bad_regex: accessToken.*
+        type: f
+        search_in:
+        - common
+- name: FreeIPA
+  value:
+    files:
+    - name: ipa
+      value:
+        files:
+        - name: default.conf
+          value:
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+    - name: dirsrv
+      value:
+        files:
+        - name: id2rntry.db
+          value:
+            just_list_file: true
+        type: d
+        search_in:
+        - common
+- name: Kerberos
+  value:
+    files:
+    - name: krb5.conf
+      value:
+        type: f
+        search_in:
+        - common
+    - name: '*.keytab'
+      value:
+        type: f
+        search_in:
+        - common
+    - name: .k5login
+      value:
+        type: f
+        search_in:
+        - common
+    - name: .k5users
+      value:
+        type: f
+        search_in:
+        - common
+    - name: krb5cc_*
+      value:
+        type: f
+        search_in:
+        - common
+    - name: kadm5.acl
+      value:
+        type: f
+        search_in:
+        - common
+    - name: secrets.ldb
+      value:
+        type: f
+        search_in:
+        - common
+    - name: .secrets.mkey
+      value:
+        type: f
+        search_in:
+        - common
+    - name: sssd.conf
+      value:
+        type: f
+        search_in:
+        - common
+- name: Kibana
+  value:
+    files:
+    - name: kibana.y*ml
+      value:
+        bad_regex: username|password|host|port|elasticsearch|ssl
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#|^[[:space:]]*$
+        search_in:
+        - common
+- name: Grafana
+  value:
+    files:
+    - name: grafana.ini
+      value:
+        bad_regex: admin.*|username.*|password:*|secret.*
+        type: f
+        remove_empty_lines: true
+        remove_regex: ^#|^;
+        search_in:
+        - common
+- name: Duplicati server state
+  value:
+    files:
+    - name: Duplicati-server.sqlite
+      value:
+        check_extra_path: (^|/)[Dd]uplicati(/config)?/Duplicati-server\.sqlite$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Knockd
+  value:
+    files: []
+- name: Logstash
+  value:
+    files:
+    - name: logstash
+      value:
+        type: d
+        search_in:
+        - common
+- name: Elasticsearch
+  value:
+    files:
+    - name: elasticsearch.y*ml
+      value:
+        line_grep: '"path.data|path.logs|cluster.name|node.name|network.host|discovery.zen.ping.unicast.hosts"'
+        remove_regex: \W+\#|^#
+        type: f
+        search_in:
+        - common
+- name: Vault_ssh_helper
+  value:
+    files:
+    - name: vault-ssh-helper.hcl
+      value:
+        type: f
+        search_in:
+        - common
+- name: Vault_ssh_token
+  value:
+    files:
+    - name: .vault-token
+      value:
+        type: f
+        search_in:
+        - common
+- name: CouchDB
+  value:
+    files:
+    - name: couchdb
+      value:
+        files:
+        - name: local.ini
+          value:
+            bad_regex: admin.*|password.*|cert_file.*|key_file.*|hashed.*|pbkdf2.*
+            remove_empty_lines: true
+            remove_regex: ^;
+        type: d
+        search_in:
+        - common
+- name: Redis
+  value:
+    files:
+    - name: redis.conf
+      value:
+        bad_regex: masterauth.*|requirepass.*|rename-command.*|protected-mode.*no
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+- name: Redis Windows service configuration candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: redis.windows-service.conf
+      value:
+        check_extra_path: '^[A-Za-z]:/Program Files(?: \(x86\))?/Redis/redis\.windows-service\.conf$'
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: NSClient configuration candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: nsclient.ini
+      value:
+        check_extra_path: '^[A-Za-z]:/Program Files(?: \(x86\))?/NSClient\+\+/nsclient\.ini$'
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Mosquitto
+  value:
+    files:
+    - name: mosquitto.conf
+      value:
+        bad_regex: password_file.*|psk_file.*|allow_anonymous.*true|auth
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+- name: Neo4j
+  value:
+    files:
+    - name: neo4j
+      value:
+        files:
+        - name: auth
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+- name: Cloud Init
+  value:
+    files:
+    - name: cloud.cfg
+      value:
+        bad_regex: consumer_key|token_key|token_secret|metadata_url|password:|passwd:|PRIVATE KEY|PRIVATE KEY|encrypted_data_bag_secret|_proxy
+        only_bad_lines: true
+        type: f
+        remove_empty_lines: true
+        remove_regex: \W+\#|^#
+        search_in:
+        - common
+- name: Erlang
+  value:
+    files:
+    - name: .erlang.cookie
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+- name: SIP
+  value:
+    files:
+    - name: sip.conf
+      value:
+        bad_regex: secret.*|allowguest.*=.*true
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: amportal.conf
+      value:
+        bad_regex: .*PASS.*=.*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: FreePBX.conf
+      value:
+        bad_regex: .*AMPDB.*=.*
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+    - name: Elastix.conf
+      value:
+        bad_regex: .*pwd.*=.*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: GMV Auth
+  value:
+    files:
+    - name: gvm-tools.conf
+      value:
+        bad_regex: username.*|password.*
+        type: f
+        search_in:
+        - common
+- name: IPSec
+  value:
+    files:
+    - name: ipsec.secrets
+      value:
+        bad_regex: .*PSK.*|.*RSA.*|.*EAP =.*|.*XAUTH.*
+        type: f
+        search_in:
+        - common
+    - name: ipsec.conf
+      value:
+        bad_regex: .*PSK.*|.*RSA.*|.*EAP =.*|.*XAUTH.*
+        type: f
+        search_in:
+        - common
+- name: IRSSI
+  value:
+    files:
+    - name: .irssi
+      value:
+        files:
+        - name: config
+          value:
+            bad_regex: password.*
+        type: d
+        search_in:
+        - common
+- name: Keyring
+  value:
+    files:
+    - name: keyrings
+      value:
+        type: d
+        search_in:
+        - common
+    - name: '*.keyring'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.keystore'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.jks'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Virtual Disks
+  value:
+    files:
+    - name: '*.vbox'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.vdi'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.vhd'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.vhdx'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.vmdk'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Filezilla
+  value:
+    files:
+    - name: filezilla
+      value:
+        files:
+        - name: sitemanager.xml
+          value:
+            bad_regex: Host.*|Port.*|Protocol.*|User.*|Pass.*
+            remove_empty_lines: true
+            remove_regex: ^;
+        type: d
+        search_in:
+        - common
+    - name: filezilla.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: recentservers.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: FileZilla Server legacy configuration candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: FileZilla Server.xml
+      value:
+        check_extra_path: '^[A-Za-z]:/Program Files(?: \(x86\))?/FileZilla Server/FileZilla Server\.xml$'
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Backup Manager
+  value:
+    files:
+    - name: storage.php
+      value:
+        bad_regex: password|pass|user|database|host
+        line_grep: '"''pass''|''password''|''user''|''database''|''host''"'
+        type: f
+        search_in:
+        - common
+    - name: database.php
+      value:
+        bad_regex: password|pass|user|database|host
+        line_grep: '"''pass''|''password''|''user''|''database''|''host''"'
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Splunk
+  value:
+    files: []
+- name: Git
+  value:
+    files:
+    - name: .git-credentials
+      value:
+        bad_regex: .*
+        type: f
+        search_in:
+        - common
+- name: Git repository metadata
+  value:
+    files:
+    - name: .git
+      value:
+        type: d
+        search_in:
+        - common
+- name: Atlantis
+  value:
+    files:
+    - name: atlantis.db
+      value:
+        bad_regex: CloneURL|Username
+        type: f
+        search_in:
+        - common
+- name: GitLab
+  value:
+    files:
+    - name: secrets.yml
+      value:
+        type: f
+        remove_path: /lib
+        search_in:
+        - common
+    - name: gitlab.yml
+      value:
+        type: f
+        remove_path: /lib
+        search_in:
+        - common
+    - name: gitlab.rb
+      value:
+        type: f
+        remove_path: /lib
+        search_in:
+        - common
+- name: PGP-GPG
+  value:
+    files:
+    - name: '*.pgp'
+      value:
+        type: f
+        search_in:
+        - common
+    - name: '*.gpg'
+      value:
+        type: f
+        search_in:
+        - common
+    - name: '*.asc'
+      value:
+        type: f
+        remove_path: /usr/share/|/usr/lib/|/lib/|/man/
+        search_in:
+        - common
+    - name: secring.gpg
+      value:
+        type: f
+        search_in:
+        - common
+    - name: pubring.kbx
+      value:
+        type: f
+        search_in:
+        - common
+    - name: trustdb.gpg
+      value:
+        type: f
+        search_in:
+        - common
+    - name: gpg-agent.conf
+      value:
+        type: f
+        search_in:
+        - common
+    - name: secret.asc
+      value:
+        type: f
+        just_list_file: true
+        search_in:
+        - common
+    - name: '*.gnupg'
+      value:
+        type: f
+        remove_path: README.gnupg
+        search_in:
+        - common
+- name: Docker
+  value:
+    files:
+    - name: docker.socket
+      value:
+        type: f
+        search_in:
+        - common
+    - name: docker.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: Dockerfile
+      value:
+        type: f
+        search_in:
+        - common
+    - name: docker-compose.yml
+      value:
+        type: f
+        search_in:
+        - common
+    - name: dockershim.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: containerd.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: crio.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: frakti.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: rktlet.sock
+      value:
+        type: f
+        search_in:
+        - common
+    - name: .docker
+      value:
+        files:
+        - name: config.json
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+- name: FastCGI
+  value:
+    files:
+    - name: fastcgi_params
+      value:
+        bad_regex: DB_NAME|DB_USER|DB_PASS
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Fat-Free
+  value:
+    files:
+    - name: fat.config
+      value:
+        bad_regex: password.*
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Shodan
+  value:
+    files:
+    - name: api_key
+      value:
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Concourse
+  value:
+    files:
+    - name: .flyrc
+      value:
+        bad_regex: token:*|value:.*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: concourse-auth
+      value:
+        files:
+        - name: host-key
+          value:
+            bad_regex: RSA PRIVATE KEY
+            remove_empty_lines: true
+        - name: local-users
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: session-signing-key
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: worker-key-pub
+          value:
+            just_list_file: true
+        type: d
+        search_in:
+        - common
+        - ${ROOT_FOLDER}concourse-auth
+    - name: concourse-keys
+      value:
+        files:
+        - name: host_key
+          value:
+            bad_regex: RSA PRIVATE KEY
+            remove_empty_lines: true
+        - name: session_signing_key
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        - name: worker_key.pub
+          value:
+            just_list_file: true
+        type: d
+        search_in:
+        - common
+        - ${ROOT_FOLDER}concourse-keys
+- name: Boto
+  value:
+    files:
+    - name: .boto
+      value:
+        bad_regex: .*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: SNMP
+  value:
+    files:
+    - name: snmpd.conf
+      value:
+        bad_regex: rocommunity|rwcommunity|extend.*|^createUser
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+- name: Pypirc
+  value:
+    files:
+    - name: .pypirc
+      value:
+        bad_regex: username|password
+        type: f
+        search_in:
+        - common
+- name: Postfix
+  value:
+    files:
+    - name: aliases
+      value:
+        bad_regex: \|
+        only_bad_lines: true
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: postfix
+      value:
+        files:
+        - name: master.cf
+          value:
+            bad_regex: user=|argv=
+            remove_empty_lines: true
+            line_grep: '"user="'
+        type: d
+        search_in:
+        - common
+- name: CloudFlare
+  value:
+    files:
+    - name: .cloudflared
+      value:
+        type: d
+        just_list_file: true
+        search_in:
+        - common
+- name: History
+  value:
+    files:
+    - name: '*_history*'
+      value:
+        bad_regex: $pwd_inside_history
+        line_grep: -a "$pwd_inside_history"
+        type: f
+        search_in:
+        - common
+- name: Http_conf
+  value:
+    files:
+    - name: httpd.conf
+      value:
+        bad_regex: htaccess.*|htpasswd.*
+        only_bad_lines: true
+        remove_regex: \W+\#|^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Htpasswd
+  value:
+    files:
+    - name: .htpasswd
+      value:
+        bad_regex: .*
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Ldaprc
+  value:
+    files:
+    - name: .ldaprc
+      value:
+        bad_regex: .*
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Env
+  value:
+    files:
+    - name: .env*
+      value:
+        bad_regex: '[pP][aA][sS][sS].*|[tT][oO][kK][eE][N]|[dD][bB]|[pP][rR][iI][vV][aA][tT][eE]|[kK][eE][yY]'
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        remove_path: example
+        search_in:
+        - common
+- name: Proxy_Config
+  value:
+    files:
+    - name: apt.conf
+      value:
+        bad_regex: Acquire::http::Proxy|Acquire::https::Proxy|proxy
+        only_bad_lines: true
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+    - name: apt.conf.d
+      value:
+        type: d
+        files:
+        - name: '*'
+          value:
+            bad_regex: Acquire::http::Proxy|Acquire::https::Proxy|proxy
+            only_bad_lines: true
+            remove_empty_lines: true
+            remove_regex: ^#
+            type: f
+        search_in:
+        - common
+- name: Sniffing_Artifacts
+  value:
+    files:
+    - name: '*.pcap'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.pcapng'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: keys.log
+      value:
+        bad_regex: CLIENT_RANDOM|SERVER_HANDSHAKE_TRAFFIC_SECRET|CLIENT_HANDSHAKE_TRAFFIC_SECRET|EXPORTER_SECRET|RESUMPTION_MASTER_SECRET
+        only_bad_lines: true
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: sslkeylog.log
+      value:
+        bad_regex: CLIENT_RANDOM|SERVER_HANDSHAKE_TRAFFIC_SECRET|CLIENT_HANDSHAKE_TRAFFIC_SECRET|EXPORTER_SECRET|RESUMPTION_MASTER_SECRET
+        only_bad_lines: true
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Msmtprc
+  value:
+    files:
+    - name: .msmtprc
+      value:
+        bad_regex: user.*|password.*
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: InfluxDB
+  value:
+    files:
+    - name: influxdb.conf
+      value:
+        bad_regex: auth-enabled.*=.*false|token|https-private-key
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+- name: Zabbix
+  value:
+    files:
+    - name: zabbix.conf.php
+      value:
+        line_grep: "'USER|PASSWORD|SERVER|DATABASE' | awk 'match($0, /^[[:space:]]*\\$DB[[:space:]]*\\[[[:space:]]*[\"\\047](USER|PASSWORD|SERVER|DATABASE)[\"\\047][[:space:]]*\\][[:space:]]*=/) {\n  key = $0;\n  sub(/^[[:space:]]*\\$DB[[:space:]]*\\[[[:space:]]*[\"\\047]/, \"\", key);\n  sub(/[\"\\047][[:space:]]*\\].*$/, \"\", key);\n  print key \": present (value redacted)\"\n}' | sort -u | head -n 4"
+        type: f
+        search_in:
+        - common
+    - name: zabbix_server.conf
+      value:
+        bad_regex: DBName|DBUser|DBPassword
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: zabbix_agentd.conf
+      value:
+        bad_regex: TLSPSKFile|psk
+        remove_regex: ^#
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: zabbix
+      value:
+        files:
+        - name: '*.psk'
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+- name: Github
+  value:
+    files:
+    - name: .github
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .gitconfig
+      value:
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: .git-credentials
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .git
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Svn
+  value:
+    files:
+    - name: .svn
+      value:
+        just_list_file: true
+        type: d
+        search_in:
+        - common
+- name: Keepass
+  value:
+    files:
+    - name: '*.kdbx'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.kdb'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: KeePass.config*
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: KeePass.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: KeePass.enforced*
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: PSWM vault candidates
+  value:
+    files:
+    - name: pswm
+      value:
+        check_extra_path: /\.local/share/pswm/pswm$
+        just_list_file: true
+        type: f
+        search_in:
+        - $HOMESEARCH
+- name: Password Safe
+  value:
+    files:
+    - name: '*.psafe3'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Pre-Shared Keys
+  value:
+    files:
+    - name: '*.psk'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Pass Store Directories
+  value:
+    files:
+    - name: .password-store
+      value:
+        just_list_file: true
+        type: d
+        search_in:
+        - common
+- name: FTP
+  value:
+    files:
+    - name: vsftpd.conf
+      value:
+        type: f
+        bad_regex: anonymous_enable|anon_upload_enable|anon_mkdir_write_enable|anon_root|chown_uploads|chown_username|local_enable|no_anon_password|write_enable|[yY][eE][sS]
+        good_regex: \s[nN][oO]|=[nN][oO]
+        line_grep: '"anonymous_enable|anon_upload_enable|anon_mkdir_write_enable|anon_root|chown_uploads|chown_username|local_enable|no_anon_password|write_enable"'
+        remove_empty_lines: true
+        search_in:
+        - common
+    - name: '*.ftpconfig'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ffftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ftp.config
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: sites.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: wcx_ftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: winscp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ws_ftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Samba
+  value:
+    files:
+    - name: smb.conf
+      value:
+        type: f
+        bad_regex: browseable.*yes|read only.*no|writable.*yes|guest ok.*yes|enable privileges.*yes|create mask.*|directory mask.*|logon script.*|magic script.*|magic output.*|wide links.*yes|allow insecure wide links.*yes|force user[[:space:]]*=[[:space:]]*root
+        good_regex: browseable.*no|read only.*yes|writable.*no|guest ok.*no|enable privileges.*no
+        line_grep: -i "^[[:space:]]*(browseable|read only|writable|guest ok|enable privileges|create mask|directory mask|logon script|magic script|magic output|wide links|allow insecure wide links|force user|include)[[:space:]]*=" | head -n 30
+        remove_empty_lines: true
+        search_in:
+        - common
+- name: DNS
+  value:
+    files:
+    - name: bind
+      value:
+        files:
+        - name: '*'
+          value:
+            just_list_file: true
+        - name: '*.key'
+          value:
+            bad_regex: .*
+            remove_empty_lines: true
+            remove_regex: ^#
+        - name: named.conf*
+          value:
+            bad_regex: allow-query|allow-recursion|allow-transfer|zone-statistics|file .*
+            remove_empty_lines: true
+            remove_regex: ^#|//
+        type: d
+        search_in:
+        - ${ROOT_FOLDER}etc
+        - ${ROOT_FOLDER}var
+        - ${ROOT_FOLDER}usr
+- name: SeedDMS
+  value:
+    files:
+    - name: seeddms*
+      value:
+        files:
+        - name: settings.xml
+          value:
+            bad_regex: '[pP][aA][sS][sS]'
+            line_grep: '"="'
+        type: d
+        search_in:
+        - common
+- name: Ddclient
+  value:
+    files:
+    - name: ddclient.conf
+      value:
+        bad_regex: .*password.*
+        type: f
+        search_in:
+        - common
+- name: kcpassword
+  value:
+    files:
+    - name: kcpassword
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Sentry
+  value:
+    files:
+    - name: sentry
+      value:
+        files:
+        - name: config.yml
+          value:
+            bad_regex: '*key*'
+            remove_empty_lines: true
+            remove_regex: ^#
+        type: d
+        search_in:
+        - common
+    - name: sentry.conf.py
+      value:
+        bad_regex: '[pP][aA][sS][sS].*|[uU][sS][eE][rR].*'
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+- name: Strapi
+  value:
+    files:
+    - name: environments
+      value:
+        files:
+        - name: custom.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        - name: database.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        - name: request.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        - name: response.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        - name: security.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        - name: server.json
+          value:
+            bad_regex: username.*|[pP][aA][sS][sS].*|secret.*
+            remove_empty_lines: true
+        type: d
+        search_in:
+        - common
+- name: Cacti
+  value:
+    files:
+    - name: cacti
+      value:
+        files:
+        - name: config.php
+          value:
+            bad_regex: database_pw.*|database_user.*|database_pass.*
+            line_grep: '"database_pw|database_user|database_pass|database_type|database_default|detabase_hostname|database_port|database_ssl"'
+        - name: config.php.dist
+          value:
+            bad_regex: database_pw.*|database_user.*|database_pass.*
+            line_grep: '"database_pw|database_user|database_pass|database_type|database_default|detabase_hostname|database_port|database_ssl"'
+        - name: installer.php
+          value:
+            bad_regex: database_pw.*|database_user.*|database_pass.*
+            line_grep: '"database_pw|database_user|database_pass|database_type|database_default|detabase_hostname|database_port|database_ssl"'
+        - name: check_all_pages
+          value:
+            bad_regex: database_pw.*|database_user.*|database_pass.*
+            line_grep: '"database_pw|database_user|database_pass|database_type|database_default|detabase_hostname|database_port|database_ssl"'
+        type: d
+        search_in:
+        - common
+- name: Roundcube
+  value:
+    files:
+    - name: roundcube
+      value:
+        files:
+        - name: config.inc.php
+          value:
+            line_grep: "'db_dsnw|des_key|cipher_method|session_storage' | awk 'match($0, /^[[:space:]]*\\$config[[:space:]]*\\[[[:space:]]*[\"\\047](db_dsnw|des_key|cipher_method|session_storage)[\"\\047][[:space:]]*\\][[:space:]]*=/) {\n  key = $0;\n  sub(/^[[:space:]]*\\$config[[:space:]]*\\[[[:space:]]*[\"\\047]/, \"\", key);\n  sub(/[\"\\047][[:space:]]*\\].*$/, \"\", key);\n  print key \": present (value redacted)\"\n}' | sort -u | head -n 4"
+        type: d
+        search_in:
+        - common
+- name: Webmin administration configuration
+  value:
+    files: []
+- name: PostgreSQL NSS configuration
+  value:
+    files: []
+- name: Cobbler
+  value:
+    files: []
+- name: Passbolt
+  value:
+    files:
+    - name: passbolt.php
+      value:
+        bad_regex: '[pP][aA][sS][sS].*|[uU][sS][eE][rR].*'
+        line_grep: '"host|port|username|password|database"'
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+- name: Jetty
+  value:
+    files:
+    - name: jetty-realm.properties
+      value:
+        bad_regex: .*
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+- name: Jenkins
+  value:
+    files:
+    - name: master.key
+      value:
+        bad_regex: .*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: hudson.util.Secret
+      value:
+        bad_regex: .*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: credentials.xml
+      value:
+        bad_regex: secret.*|password.*|token.*|SecretKey.*|credentialId.*
+        remove_empty_lines: true
+        type: f
+        search_in:
+        - common
+    - name: config.xml
+      value:
+        bad_regex: secret.*|password.*|token.*|SecretKey.*|credentialId.*
+        only_bad_lines: true
+        type: f
+        search_in:
+        - common
+    - name: '*jenkins'
+      value:
+        files:
+        - name: build.xml
+          value:
+            bad_regex: secret.*|password.*
+            only_bad_lines: true
+        type: d
+        search_in:
+        - common
+- name: Wget
+  value:
+    files:
+    - name: .wgetrc
+      value:
+        bad_regex: '[pP][aA][sS][sS].*|[uU][sS][eE][rR].*'
+        remove_empty_lines: true
+        remove_regex: ^#
+        type: f
+        search_in:
+        - common
+- name: Interesting logs
+  value:
+    files:
+    - name: access.log
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: error.log
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: auth.log
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Other Interesting
+  value:
+    files:
+    - name: .npmrc
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: printers.conf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .bashrc
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .google_authenticator
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: hosts.equiv
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .lesshst
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .plan
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .profile
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .recently-used.xbel
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .rhosts
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: .sudo_as_admin_successful
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Saved authentication process dump candidates
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: lsass.dmp
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: lsass.zip
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Windows
+  value:
+    files:
+    - name: '*.rdg'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: AppEvent.Evt
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: autounattend.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ConsoleHost_history.txt
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: FreeSSHDservice.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: NetSetup.log
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: Ntds.dit
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: protecteduserkey.bin
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: RDCMan.settings
+      value:
+        bad_regex: credentialsProfiles|password|encryptedPassword
+        type: f
+        search_in:
+        - common
+    - name: SAM
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: SYSTEM
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: SecEvent.Evt
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: appcmd.exe
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: bash.exe
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: datasources.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: default.sav
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: drives.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: groups.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: https-xampp.conf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: https.conf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: iis6.log
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: index.dat
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: my.cnf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: my.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ntuser.dat
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: pagefile.sys
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: printers.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: recentservers.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: scclient.exe
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: scheduledtasks.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: security.sav
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: server.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: setupinfo
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: setupinfo.bak
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: sitemanager.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: sites.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: software
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: software.sav
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: sysprep.inf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: sysprep.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: system.sav
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: unattend.inf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: unattend.txt
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: unattend.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: unattended.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: wcx_ftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ws_ftp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: web*.config
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: winscp.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: wsl.exe
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: plum.sqlite
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Other Windows
+  value:
+    config:
+      disable:
+      - linpeas
+    files:
+    - name: sql-Configuration.INI
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: ConfigurationFile.ini
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: security
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: services.xml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: system
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Database
+  value:
+    files:
+    - name: '*.db'
+      value:
+        remove_path: /man/|/usr/|/var/cache/|thumbcache|iconcache|IconCache
+        type: f
+        search_in:
+        - common
+    - name: '*.sqlite'
+      value:
+        remove_path: /man/|/usr/|/var/cache/
+        type: f
+        search_in:
+        - common
+    - name: '*.sqlite3'
+      value:
+        remove_path: /man/|/usr/|/var/cache/
+        type: f
+        search_in:
+        - common
+- name: Backups
+  value:
+    files:
+    - name: npbackup.conf
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: backup
+      value:
+        type: f
+        search_in:
+        - common
+    - name: backup
+      value:
+        type: d
+        search_in:
+        - common
+    - name: backups
+      value:
+        type: f
+        search_in:
+        - common
+    - name: backups
+      value:
+        type: d
+        search_in:
+        - common
+- name: Password Files
+  value:
+    files:
+    - name: '*password*'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*credential*'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: creds*
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.maintenance*'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: '*.key'
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Crontab-UI
+  value:
+    files:
+    - name: crontab.db
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: crontab-ui.service
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Velociraptor server configuration candidate
+  value:
+    files:
+    - name: server.config.yaml
+      value:
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Solar-PuTTY session stores
+  value:
+    files:
+    - name: sessions-backup.dat
+      value:
+        check_extra_path: (^|/)[Ss]olar-[Pp]u[Tt][Tt][Yy]/sessions-backup\.dat$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: data.dat
+      value:
+        check_extra_path: /AppData/Roaming/SolarWinds/FreeTools/Solar-PuTTY/data\.dat$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Gitea database
+  value:
+    disable:
+    - linpeas
+    files:
+    - name: gitea.db
+      value:
+        check_extra_path: (^|/)Gitea/data/gitea\.db$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+- name: Openfire local configuration and database
+  value:
+    files:
+    - name: openfire.xml
+      value:
+        check_extra_path: (^|/)openfire/conf/openfire\.xml$
+        just_list_file: true
+        type: f
+        search_in:
+        - common
+    - name: openfire.script
+      value:
+        check_extra_path: (^|/)openfire/embedded-db/openfire\.script$
+        just_list_file: true
+        type: f
+        search_in:
+        - common

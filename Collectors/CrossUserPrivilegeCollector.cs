@@ -18,6 +18,7 @@ namespace SharpPrivHound.Collectors
     public class CrossUserPrivilegeCollector : ICollector
     {
         public string Name => "CrossUserPrivileges";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

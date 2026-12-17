@@ -11,6 +11,7 @@ namespace SharpPrivHound.Collectors.InterestingFiles
     public class InterestingFilesCollector : ICollector
     {
         public string Name => "InterestingFiles";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

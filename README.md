@@ -78,6 +78,16 @@ CurrentUser ─PHCanAccessProfile─→ UserA's Profile
 | 28 | **WebClient Relay** | NTLM relay via WebClient to DC LDAP → SYSTEM | T1187 |
 | 29 | **Service Recovery Actions** | Writable failure recovery command binaries | T1574.010 |
 | 30 | **Shadow Copy Files** | SAM/SYSTEM hives accessible in VSS snapshots | T1003.002 |
+| 31 | **PEASS File Analysis** | Sensitive-file catalog and secret regex scans from `build_lists/` | T1552/T1555 |
+| 32 | **Windows Credential Sources** | Credential Manager, UWP PasswordVault, and Windows Vault credential discovery | T1555.004 |
+| 33 | **DPAPI and Browser Credentials** | Master keys, Chromium/Firefox saved-login extraction, browser databases, and saved RDP | T1555.003 |
+| 34 | **Network and AD Inventory** | UDP, firewall, shares, hosts, MAQ, and ADCS candidates | T1016/T1482 |
+| 35 | **System and Defense Inventory** | Audit, NTLM, PowerShell, Defender, Sysmon, apps, printers, and drivers | T1082/T1562 |
+| 36 | **Event and Cloud Inventory** | Security/PowerShell events, cloud credentials, WSL, and certificates | T1056/T1552 |
+| 37 | **IIS/AppCmd and Security Packages** | IIS application-pool/virtual-directory credentials and SSPI package inventory | T1552.001 |
+| 38 | **Deep AD Candidates** | Delegation, SPNs, gMSA, RBCD, script paths, admin count, and current-SID ACL writes | T1482/T1558 |
+| 39 | **Patch and CVE Candidates** | Installed hotfix filtering and Windows build/CVE candidate graph nodes | T1068 |
+| 40 | **Events and User Inventory** | Power/process/logon/script-block events, users, sessions, groups, password policy, hives, and profiles | T1033/T1087 |
 
 ---
 
@@ -101,11 +111,23 @@ This is what separates SharpPrivHound from traditional tools. Instead of listing
 ### 1. Run SharpPrivHound on target
 
 ```powershell
+# List every module
+.\SharpPrivHound.exe -L
+
+# Execute only selected modules
+.\SharpPrivHound.exe -M ScheduledTasks,Services
+
+# Print winPEAS-style colored console output
+.\SharpPrivHound.exe -f console
+
 # Basic collection (outputs JSON)
 .\SharpPrivHound.exe
 
-# Custom output path and skip specific checks
-.\SharpPrivHound.exe -OutputPath C:\Temp\out.json -SkipChecks "ScheduledTasks","Autoruns"
+# Custom JSON output filename
+.\SharpPrivHound.exe -f json -o C:\Temp\out.json
+
+# Skip specific modules
+.\SharpPrivHound.exe -SkipChecks "ScheduledTasks","Registry"
 
 # Skip credential validation (no logon attempts)
 .\SharpPrivHound.exe -NoCredTest
