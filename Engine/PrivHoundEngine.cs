@@ -23,9 +23,19 @@ namespace SharpPrivHound.Engine
 
         public void Run(IEnumerable<string> skipChecks)
         {
+            Run(skipChecks, null, false);
+        }
+
+        public void Run(IEnumerable<string> skipChecks,
+            IEnumerable<string> selectedModules,
+            bool printConsole)
+        {
             InitializeCoreNodes();
 
             var skipSet = new HashSet<string>(skipChecks, StringComparer.OrdinalIgnoreCase);
+            HashSet<string> selectedSet = selectedModules == null
+                ? null
+                : new HashSet<string>(selectedModules, StringComparer.OrdinalIgnoreCase);
 
             foreach (var collector in _collectors)
             {
@@ -34,10 +44,15 @@ namespace SharpPrivHound.Engine
                     Logger.Status($"Skipping {collector.Name}", "warn");
                     continue;
                 }
+                if (selectedSet != null && !selectedSet.Contains(collector.Name))
+                    continue;
 
                 try
                 {
+                    _graph.BeginCollector();
                     collector.Execute(_graph);
+                    if (printConsole)
+                        collector.PrintConsole(_graph);
                 }
                 catch (Exception ex)
                 {

@@ -1,0 +1,835 @@
+regular_expresions:
+- name: Hashed Passwords
+  regexes:
+  - name: Apr1 MD5
+    regex: \$apr1\$[a-zA-Z0-9_/\.]{8}\$[a-zA-Z0-9_/\.]{22}
+  - name: Apache SHA
+    regex: \{SHA\}[0-9a-zA-Z/_=]{10,}
+  - name: Blowfish
+    regex: \$2[abxyz]?\$[0-9]{2}\$[a-zA-Z0-9_/\.]*
+  - name: Drupal
+    regex: \$S\$[a-zA-Z0-9_/\.]{52}
+  - name: Joomlavbulletin
+    regex: '[0-9a-zA-Z]{32}:[a-zA-Z0-9_]{16,32}'
+  - name: Linux MD5
+    regex: \$1\$[a-zA-Z0-9_/\.]{8}\$[a-zA-Z0-9_/\.]{22}
+  - name: phpbb3
+    regex: \$H\$[a-zA-Z0-9_/\.]{31}
+  - name: sha512crypt
+    regex: \$6\$[a-zA-Z0-9_/\.]{16}\$[a-zA-Z0-9_/\.]{86}
+  - name: Wordpress
+    regex: \$P\$[a-zA-Z0-9_/\.]{31}
+- name: Raw Hashes
+  regexes:
+  - name: md5
+    regex: (^|[^a-zA-Z0-9])[a-fA-F0-9]{32}([^a-zA-Z0-9]|$)
+    falsePositives: true
+  - name: sha1
+    regex: (^|[^a-zA-Z0-9])[a-fA-F0-9]{40}([^a-zA-Z0-9]|$)
+    falsePositives: true
+  - name: sha256
+    regex: (^|[^a-zA-Z0-9])[a-fA-F0-9]{64}([^a-zA-Z0-9]|$)
+    falsePositives: true
+  - name: sha512
+    regex: (^|[^a-zA-Z0-9])[a-fA-F0-9]{128}([^a-zA-Z0-9]|$)
+- name: APIs
+  regexes:
+  - name: Artifactory API Token
+    regex: AKC[a-zA-Z0-9]{10,}
+    falsePositives: true
+  - name: Artifactory Password
+    regex: AP[0-9ABCDEF][a-zA-Z0-9]{8,}
+    falsePositives: true
+  - name: Authorization Basic
+    regex: basic [a-zA-Z0-9_:\.=\-]+
+    falsePositives: true
+  - name: Authorization Bearer
+    regex: bearer [a-zA-Z0-9_\.=\-]+
+    falsePositives: true
+  - name: Adafruit API Key
+    regex: ([a-z0-9_-]{32})
+    falsePositives: true
+  - name: Adobe Client Id (Oauth Web)
+    regex: '(adobe[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-f0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Abode Client Secret
+    regex: '(p8e-)[a-z0-9]{32}
+
+      '
+    caseinsensitive: true
+  - name: Age Secret Key
+    regex: 'AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}
+
+      '
+  - name: Airtable API Key
+    regex: '["'']?air[-_]?table[-_]?api[-_]?key["'']?[=:]["'']?.+["'']"
+
+      '
+  - name: Alchemi API Key
+    regex: '(alchemi[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9-]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Alibaba Access Key ID
+    regex: '(LTAI)[a-z0-9]{20}
+
+      '
+    caseinsensitive: true
+  - name: Alibaba Secret Key
+    regex: '(alibaba[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{30})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Artifactory API Key & Password
+    regex: '["'']AKC[a-zA-Z0-9]{10,}["'']|["'']AP[0-9ABCDEF][a-zA-Z0-9]{8,}["'']
+
+      '
+  - name: Asana Client ID
+    regex: '((asana[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9]{16})[''"])|((asana[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"])
+
+      '
+    caseinsensitive: true
+  - name: Atlassian API Key
+    regex: '(atlassian[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{24})[''"]
+
+      '
+    caseinsensitive: true
+  - name: AWS Client ID
+    regex: (A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}
+    extra_grep: -Ev ":#|:<\!\-\-"
+  - name: AWS MWS Key
+    regex: amzn\.mws\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+  - name: AWS Secret Key
+    regex: aws(.{0,20})?['"][0-9a-zA-Z\/+]{40}['"]
+  - name: AWS AppSync GraphQL Key
+    regex: da2-[a-z0-9]{26}
+  - name: Base32
+    regex: (?:[A-Z2-7]{8})*(?:[A-Z2-7]{2}={6}|[A-Z2-7]{4}={4}|[A-Z2-7]{5}={3}|[A-Z2-7]{7}=)?
+    falsePositives: true
+  - name: Base64
+    regex: (eyJ|YTo|Tzo|PD[89]|aHR0cHM6L|aHR0cDo|rO0)[a-zA-Z0-9+/]+={0,2}
+    falsePositives: true
+  - name: Basic Auth Credentials
+    regex: ://[a-zA-Z0-9]+:[a-zA-Z0-9]+@[a-zA-Z0-9]+\.[a-zA-Z]+
+  - name: Beamer Client Secret
+    regex: '(beamer[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"](b_[a-z0-9=_\-]{44})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Binance API Key
+    regex: '(binance[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9]{64})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Bitbucket Client Id
+    regex: '((bitbucket[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"])
+
+      '
+    caseinsensitive: true
+  - name: Bitbucket Client Secret
+    regex: '((bitbucket[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9_\-]{64})[''"])
+
+      '
+    caseinsensitive: true
+  - name: BitcoinAverage API Key
+    regex: '(bitcoin.?average[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9]{43})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Bitquery API Key
+    regex: '(bitquery[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Za-z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Bittrex Access Key and Access Key
+    regex: '([a-z0-9]{32})
+
+      '
+    falsePositives: true
+  - name: Birise API Key
+    regex: '(bitrise[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9_\-]{86})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Block API Key
+    regex: '(block[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Blockchain API Key
+    regex: 'mainnet[a-zA-Z0-9]{32}|testnet[a-zA-Z0-9]{32}|ipfs[a-zA-Z0-9]{32}
+
+      '
+  - name: Blockfrost API Key
+    regex: '(blockchain[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[0-9a-f]{12})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Box API Key
+    regex: '(box[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Bravenewcoin API Key
+    regex: '(bravenewcoin[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{50})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Clearbit API Key
+    regex: 'sk_[a-z0-9]{32}
+
+      '
+  - name: Clojars API Key
+    regex: '(CLOJARS_)[a-zA-Z0-9]{60}
+
+      '
+  - name: Cloudinary Basic Auth
+    regex: cloudinary://[0-9]{15}:[0-9A-Za-z]+@[a-z]+
+  - name: Coinbase Access Token
+    regex: '([a-z0-9_-]{64})
+
+      '
+    falsePositives: true
+  - name: Coinlayer API Key
+    regex: '(coinlayer[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Coinlib API Key
+    regex: '(coinlib[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{16})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Confluent Access Token & Secret Key
+    regex: '([a-z0-9]{16})
+
+      '
+    falsePositives: true
+  - name: Contentful delivery API Key
+    regex: '(contentful[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9=_\-]{43})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Covalent API Key
+    regex: 'ckey_[a-z0-9]{27}
+
+      '
+  - name: Charity Search API Key
+    regex: '(charity.?search[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Databricks API Key
+    regex: 'dapi[a-h0-9]{32}
+
+      '
+  - name: DDownload API Key
+    regex: '(ddownload[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{22})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Defined Networking API token
+    regex: '(dnkey-[a-z0-9=_\-]{26}-[a-z0-9=_\-]{52})
+
+      '
+  - name: Discord API Key, Client ID & Client Secret
+    regex: '((discord[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-h0-9]{64}|[0-9]{18}|[a-z0-9=_\-]{32})[''"])
+
+      '
+    caseinsensitive: true
+  - name: Droneci Access Token
+    regex: '([a-z0-9]{32})
+
+      '
+    falsePositives: true
+  - name: Dropbox API Key
+    regex: 'sl.[a-zA-Z0-9_-]{136}
+
+      '
+  - name: Doppler API Key
+    regex: '(dp\.pt\.)[a-zA-Z0-9]{43}
+
+      '
+  - name: Dropbox API secret/key, short & long lived API Key
+    regex: '(dropbox[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{15}|sl\.[a-z0-9=_\-]{135}|[a-z0-9]{11}(AAAAAAAAAA)[a-z0-9_=\-]{43})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Duffel API Key
+    regex: 'duffel_(test|live)_[a-zA-Z0-9_-]{43}
+
+      '
+  - name: Dynatrace API Key
+    regex: 'dt0c01\.[a-zA-Z0-9]{24}\.[a-z0-9]{64}
+
+      '
+  - name: EasyPost API Key
+    regex: 'EZAK[a-zA-Z0-9]{54}
+
+      '
+  - name: EasyPost test API Key
+    regex: 'EZTK[a-zA-Z0-9]{54}
+
+      '
+  - name: Etherscan API Key
+    regex: '(etherscan[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Z0-9]{34})[''"]
+
+      '
+  - name: Etsy Access Token
+    regex: '([a-z0-9]{24})
+
+      '
+    falsePositives: true
+  - name: Facebook Access Token
+    regex: EAACEdEose0cBA[0-9A-Za-z]+
+  - name: Facebook Client ID
+    regex: ([fF][aA][cC][eE][bB][oO][oO][kK]|[fF][bB])(.{0,20})?['"][0-9]{13,17}
+  - name: Facebook Oauth
+    regex: '[fF][aA][cC][eE][bB][oO][oO][kK].*[''|"][0-9a-f]{32}[''|"]
+
+      '
+  - name: Facebook Secret Key
+    regex: '([fF][aA][cC][eE][bB][oO][oO][kK]|[fF][bB])(.{0,20})?[''"][0-9a-f]{32}
+
+      '
+  - name: Fastly API Key
+    regex: '(fastly[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9=_\-]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Finicity API Key & Client Secret
+    regex: '(finicity[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-f0-9]{32}|[a-z0-9]{20})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Flickr Access Token
+    regex: '([a-z0-9]{32})
+
+      '
+    falsePositives: true
+  - name: Flutterweave Keys
+    regex: 'FLWPUBK_TEST-[a-hA-H0-9]{32}-X|FLWSECK_TEST-[a-hA-H0-9]{32}-X|FLWSECK_TEST[a-hA-H0-9]{12}
+
+      '
+  - name: Frame.io API Key
+    regex: 'fio-u-[a-zA-Z0-9_=\-]{64}
+
+      '
+  - name: Freshbooks Access Token
+    regex: '([a-z0-9]{64})
+
+      '
+    falsePositives: true
+  - name: Github
+    regex: 'github(.{0,20})?[''"][0-9a-zA-Z]{35,40}
+
+      '
+  - name: Github App Token
+    regex: '(ghu|ghs)_[0-9a-zA-Z]{36}
+
+      '
+  - name: Github OAuth Access Token
+    regex: 'gho_[0-9a-zA-Z]{36}
+
+      '
+  - name: Github Personal Access Token
+    regex: 'ghp_[0-9a-zA-Z]{36}
+
+      '
+  - name: Github Refresh Token
+    regex: 'ghr_[0-9a-zA-Z]{76}
+
+      '
+  - name: GitHub Fine-Grained Personal Access Token
+    regex: 'github_pat_[0-9a-zA-Z_]{82}
+
+      '
+  - name: Gitlab Personal Access Token
+    regex: 'glpat-[0-9a-zA-Z\-]{20}
+
+      '
+  - name: GitLab Pipeline Trigger Token
+    regex: 'glptt-[0-9a-f]{40}
+
+      '
+  - name: GitLab Runner Registration Token
+    regex: 'GR1348941[0-9a-zA-Z_\-]{20}
+
+      '
+  - name: Gitter Access Token
+    regex: '([a-z0-9_-]{40})
+
+      '
+    falsePositives: true
+  - name: GoCardless API Key
+    regex: 'live_[a-zA-Z0-9_=\-]{40}
+
+      '
+  - name: GoFile API Key
+    regex: '(gofile[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Google API Key
+    regex: AIza[0-9A-Za-z_\-]{35}
+  - name: Google Cloud Platform API Key
+    regex: '(google|gcp|youtube|drive|yt)(.{0,20})?[''"][AIza[0-9a-z_\-]{35}][''"]
+
+      '
+  - name: Google Drive Oauth
+    regex: '[0-9]+-[0-9A-Za-z_]{32}\.apps\.googleusercontent\.com'
+  - name: Google Oauth Access Token
+    regex: ya29\.[0-9A-Za-z_\-]+
+  - name: Google (GCP) Service-account
+    regex: '"type.+:.+"service_account'
+  - name: Grafana API Key
+    regex: 'eyJrIjoi[a-z0-9_=\-]{72,92}
+
+      '
+    caseinsensitive: true
+  - name: Grafana cloud api token
+    regex: 'glc_[A-Za-z0-9\+/]{32,}={0,2}
+
+      '
+  - name: Grafana service account token
+    regex: '(glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})
+
+      '
+  - name: Hashicorp Terraform user/org API Key
+    regex: '[a-z0-9]{14}\.atlasv1\.[a-z0-9_=\-]{60,70}
+
+      '
+  - name: Heroku API Key
+    regex: '[hH][eE][rR][oO][kK][uU].{0,30}[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}'
+  - name: Hubspot API Key
+    regex: '[''"][a-h0-9]{8}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{12}[''"]
+
+      '
+    caseinsensitive: true
+  - name: Instatus API Key
+    regex: '(instatus[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Intercom API Key & Client Secret/ID
+    regex: '(intercom[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9=_]{60}|[a-h0-9]{8}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{12})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Ionic API Key
+    regex: '(ionic[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"](ion_[a-z0-9]{42})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Jenkins Creds
+    regex: '<[a-zA-Z]*>{[a-zA-Z0-9=+/]*}<
+
+      '
+  - name: JSON Web Token
+    regex: '(ey[0-9a-z]{30,34}\.ey[0-9a-z\/_\-]{30,}\.[0-9a-zA-Z\/_\-]{10,}={0,2})
+
+      '
+  - name: Kraken Access Token
+    regex: '([a-z0-9\/=_\+\-]{80,90})
+
+      '
+    falsePositives: true
+  - name: Kucoin Access Token
+    regex: '([a-f0-9]{24})
+
+      '
+    falsePositives: true
+  - name: Kucoin Secret Key
+    regex: '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})
+
+      '
+    falsePositives: true
+  - name: Launchdarkly Access Token
+    regex: '([a-z0-9=_\-]{40})
+
+      '
+    falsePositives: true
+  - name: Linear API Key
+    regex: '(lin_api_[a-zA-Z0-9]{40})
+
+      '
+  - name: Linear Client Secret/ID
+    regex: '((linear[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-f0-9]{32})[''"])
+
+      '
+  - name: LinkedIn Client ID
+    regex: 'linkedin(.{0,20})?[''"][0-9a-z]{12}[''"]
+
+      '
+  - name: LinkedIn Secret Key
+    regex: 'linkedin(.{0,20})?[''"][0-9a-z]{16}[''"]
+
+      '
+  - name: Lob API Key
+    regex: '((lob[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]((live|test)_[a-f0-9]{35})[''"])|((lob[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]((test|live)_pub_[a-f0-9]{31})[''"])
+
+      '
+    caseinsensitive: true
+  - name: Lob Publishable API Key
+    regex: '((test|live)_pub_[a-f0-9]{31})
+
+      '
+  - name: MailboxValidator
+    regex: '(mailbox.?validator[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Z0-9]{20})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Mailchimp API Key
+    regex: '[0-9a-f]{32}-us[0-9]{1,2}'
+  - name: Mailgun API Key
+    regex: 'key-[0-9a-zA-Z]{32}''
+
+      '
+  - name: Mailgun Public Validation Key
+    regex: 'pubkey-[a-f0-9]{32}
+
+      '
+  - name: Mailgun Webhook signing key
+    regex: '[a-h0-9]{32}-[a-h0-9]{8}-[a-h0-9]{8}
+
+      '
+  - name: Mandrill API Key
+    regex: 'md-[A-Za-z0-9]{22}
+
+      '
+  - name: Mapbox API Key
+    regex: (pk\.[a-z0-9]{60}\.[a-z0-9]{22})
+    caseinsensitive: true
+  - name: Mattermost Access Token
+    regex: '([a-z0-9]{26})
+
+      '
+    falsePositives: true
+  - name: MessageBird API Key & API client ID
+    regex: '(messagebird[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{25}|[a-h0-9]{8}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{12})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Microsoft Teams Webhook
+    regex: 'https:\/\/[a-z0-9]+\.webhook\.office\.com\/webhookb2\/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}@[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}\/IncomingWebhook\/[a-z0-9]{32}\/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}
+
+      '
+  - name: MojoAuth API Key
+    regex: '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}
+
+      '
+    falsePositives: true
+  - name: Netlify Access Token
+    regex: '([a-z0-9=_\-]{40,46})
+
+      '
+    falsePositives: true
+  - name: New Relic User API Key, User API ID & Ingest Browser API Key
+    regex: '(NRAK-[A-Z0-9]{27})|((newrelic[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Z0-9]{64})[''"])|(NRJS-[a-f0-9]{19})
+
+      '
+  - name: Nownodes
+    regex: '(nownodes[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Za-z0-9]{32})[''"]
+
+      '
+  - name: Npm Access Token
+    regex: '(npm_[a-zA-Z0-9]{36})
+
+      '
+  - name: Nytimes Access Token
+    regex: '([a-z0-9=_\-]{32})
+
+      '
+    falsePositives: true
+  - name: Okta Access Token
+    regex: '([a-z0-9=_\-]{42})
+
+      '
+    falsePositives: true
+  - name: OpenAI API Token
+    regex: 'sk-[A-Za-z0-9]{48}
+
+      '
+  - name: ORB Intelligence Access Key
+    regex: '[''"][a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[''"]
+
+      '
+  - name: Pastebin API Key
+    regex: '(pastebin[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
+
+      '
+    caseinsensitive: true
+  - name: PayPal Braintree Access Token
+    regex: 'access_token\$production\$[0-9a-z]{16}\$[0-9a-f]{32}
+
+      '
+  - name: Picatic API Key
+    regex: sk_live_[0-9a-z]{32}
+  - name: Pinata API Key
+    regex: '(pinata[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{64})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Planetscale API Key
+    regex: 'pscale_tkn_[a-zA-Z0-9_\.\-]{43}
+
+      '
+  - name: PlanetScale OAuth token
+    regex: '(pscale_oauth_[a-zA-Z0-9_\.\-]{32,64})
+
+      '
+  - name: Planetscale Password
+    regex: 'pscale_pw_[a-zA-Z0-9_\.\-]{43}
+
+      '
+  - name: Plaid API Token
+    regex: '(access-(?:sandbox|development|production)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})
+
+      '
+  - name: Plaid Client ID
+    regex: '([a-z0-9]{24})
+
+      '
+    falsePositives: true
+  - name: Plaid Secret key
+    regex: '([a-z0-9]{30})
+
+      '
+    falsePositives: true
+  - name: Prefect API token
+    regex: '(pnu_[a-z0-9]{36})
+
+      '
+  - name: Postman API Key
+    regex: 'PMAK-[a-fA-F0-9]{24}-[a-fA-F0-9]{34}
+
+      '
+  - name: Private Keys
+    regex: '\-\-\-\-\-BEGIN PRIVATE KEY\-\-\-\-\-|\-\-\-\-\-BEGIN RSA PRIVATE KEY\-\-\-\-\-|\-\-\-\-\-BEGIN OPENSSH PRIVATE KEY\-\-\-\-\-|\-\-\-\-\-BEGIN PGP PRIVATE KEY BLOCK\-\-\-\-\-|\-\-\-\-\-BEGIN DSA PRIVATE KEY\-\-\-\-\-|\-\-\-\-\-BEGIN EC PRIVATE KEY\-\-\-\-\-
+
+      '
+  - name: Pulumi API Key
+    regex: 'pul-[a-f0-9]{40}
+
+      '
+  - name: PyPI upload token
+    regex: 'pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{50,}
+
+      '
+  - name: Quip API Key
+    regex: '(quip[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-zA-Z0-9]{15}=\|[0-9]{10}\|[a-zA-Z0-9\/+]{43}=)[''"]
+
+      '
+    caseinsensitive: true
+  - name: RapidAPI Access Token
+    regex: '([a-z0-9_-]{50})
+
+      '
+    falsePositives: true
+  - name: Rubygem API Key
+    regex: 'rubygems_[a-f0-9]{48}
+
+      '
+  - name: Readme API token
+    regex: 'rdme_[a-z0-9]{70}
+
+      '
+  - name: Sendbird Access ID
+    regex: '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})
+
+      '
+  - name: Sendbird Access Token
+    regex: '([a-f0-9]{40})
+
+      '
+    falsePositives: true
+  - name: Sendgrid API Key
+    regex: 'SG\.[a-zA-Z0-9_\.\-]{66}
+
+      '
+  - name: Sendinblue API Key
+    regex: 'xkeysib-[a-f0-9]{64}-[a-zA-Z0-9]{16}
+
+      '
+  - name: Sentry Access Token
+    regex: '([a-f0-9]{64})
+
+      '
+    falsePositives: true
+  - name: Shippo API Key, Access Token, Custom Access Token, Private App Access Token & Shared Secret
+    regex: 'shippo_(live|test)_[a-f0-9]{40}|shpat_[a-fA-F0-9]{32}|shpca_[a-fA-F0-9]{32}|shppa_[a-fA-F0-9]{32}|shpss_[a-fA-F0-9]{32}
+
+      '
+  - name: Sidekiq Secret
+    regex: '([a-f0-9]{8}:[a-f0-9]{8})
+
+      '
+  - name: Sidekiq Sensitive URL
+    regex: '([a-f0-9]{8}:[a-f0-9]{8})@(?:gems.contribsys.com|enterprise.contribsys.com)
+
+      '
+  - name: Slack Token
+    regex: xox[baprs]-([0-9a-zA-Z]{10,48})?
+  - name: Slack Webhook
+    regex: https://hooks.slack.com/services/T[a-zA-Z0-9_]{10}/B[a-zA-Z0-9_]{10}/[a-zA-Z0-9_]{24}
+  - name: Smarksheel API Key
+    regex: '(smartsheet[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{26})[''"]
+
+      '
+    caseinsensitive: true
+  - name: Square Access Token
+    regex: sqOatp-[0-9A-Za-z_\-]{22}
+  - name: Square API Key
+    regex: 'EAAAE[a-zA-Z0-9_-]{59}
+
+      '
+  - name: Square Oauth Secret
+    regex: sq0csp-[ 0-9A-Za-z_\-]{43}
+  - name: Stytch API Key
+    regex: secret-.*-[a-zA-Z0-9_=\-]{36}
+  - name: Stripe Access Token & API Key
+    regex: '(sk|pk)_(test|live)_[0-9a-z]{10,32}|k_live_[0-9a-zA-Z]{24}
+
+      '
+    caseinsensitive: true
+  - name: SumoLogic Access ID
+    regex: '([a-z0-9]{14})
+
+      '
+    falsePositives: true
+  - name: SumoLogic Access Token
+    regex: '([a-z0-9]{64})
+
+      '
+    falsePositives: true
+  - name: Telegram Bot API Token
+    regex: '[0-9]+:AA[0-9A-Za-z\\-_]{33}
+
+      '
+  - name: Travis CI Access Token
+    regex: '([a-z0-9]{22})
+
+      '
+    falsePositives: true
+  - name: Trello API Key
+    regex: '(trello[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-z]{32})[''"]
+
+      '
+  - name: Twilio API Key
+    regex: SK[0-9a-fA-F]{32}
+  - name: Twitch API Key
+    regex: '(twitch[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{30})[''"]
+
+      '
+  - name: Twitter Client ID
+    regex: '[tT][wW][iI][tT][tT][eE][rR](.{0,20})?[''"][0-9a-z]{18,25}
+
+      '
+  - name: Twitter Bearer Token
+    regex: '(A{22}[a-zA-Z0-9%]{80,100})
+
+      '
+  - name: Twitter Oauth
+    regex: '[tT][wW][iI][tT][tT][eE][rR].{0,30}[''"\\s][0-9a-zA-Z]{35,44}[''"\\s]
+
+      '
+  - name: Twitter Secret Key
+    regex: '[tT][wW][iI][tT][tT][eE][rR](.{0,20})?[''"][0-9a-z]{35,44}
+
+      '
+  - name: Typeform API Key
+    regex: 'tfp_[a-z0-9_\.=\-]{59}
+
+      '
+  - name: URLScan API Key
+    regex: '[''"][a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[''"]
+
+      '
+  - name: Vault Token
+    regex: '[sb]\.[a-zA-Z0-9]{24}'
+    falsePositives: true
+  - name: Yandex Access Token
+    regex: '(t1\.[A-Z0-9a-z_-]+[=]{0,2}\.[A-Z0-9a-z_-]{86}[=]{0,2})
+
+      '
+  - name: Yandex API Key
+    regex: '(AQVN[A-Za-z0-9_\-]{35,38})
+
+      '
+  - name: Yandex AWS Access Token
+    regex: '(YC[a-zA-Z0-9_\-]{38})
+
+      '
+    falsePositives: true
+  - name: Web3 API Key
+    regex: '(web3[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([A-Za-z0-9_=\-]+\.[A-Za-z0-9_=\-]+\.?[A-Za-z0-9_.+/=\-]*)[''"]
+
+      '
+    caseinsensitive: true
+  - name: Zendesk Secret Key
+    regex: '([a-z0-9]{40})
+
+      '
+    falsePositives: true
+- name: Misc
+  regexes:
+  - name: Generic API Key
+    regex: '((key|api|token|secret|password)[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-zA-Z_=\-]{8,64})[''"]
+
+      '
+    falsePositives: true
+  - name: Generic Secret
+    regex: '[sS][eE][cC][rR][eE][tT].*[''"][0-9a-zA-Z]{32,45}[''"]
+
+      '
+  - name: Code asigning passwords
+    regex: '(pwd|passwd|password|PASSWD|PASSWORD|dbuser|dbpass|pass'').*[=:].+
+
+      '
+    falsePositives: true
+  - name: PHP defined password
+    regex: 'define ?\([''"](\w*pass|\w*pwd|\w*user|\w*datab)
+
+      '
+  - name: Config Secrets
+    regex: 'System[.]Management[.]Automation[.]PSCredential|passwd.*|creden.*|^kind:[^a-zA-Z0-9_]?Secret|[^a-zA-Z0-9_]env:|secret:|secretName:|^kind:[^a-zA-Z0-9_]?EncryptionConfiguration|\-\-encryption\-provider\-config
+
+      '
+    falsePositives: true
+  - name: Simple Passwords
+    regex: 'passw.*[=:].+
+
+      '
+  - name: Generic API tokens search (A-C)
+    regex: '(access_key|access_token|account_sid|admin_email|admin_pass|admin_user|adzerk_api_key|algolia_admin_key|algolia_api_key| algolia_search_key|alias_pass|alicloud_access_key|alicloud_secret_key|amazon_bucket_name|amazon_secret_access_key| amazonaws|anaconda_token|android_docs_deploy_token|ansible_vault_password|aos_key|aos_sec| api_key|api_key_secret|api_key_sid|api_secret|apiary_api_key|apigw_access_token|api.googlemaps|AIza|apidocs| apikey|apiSecret|app_bucket_perm|appclientsecret|app_debug|app_id|appkey|appkeysecret|app_key|app_log_level|app_report_token_key| app_secret|app_token|apple_id_password|application_key|appsecret|appspot|argos_token|artifactory_key|artifacts_aws_access_key_id| artifacts_aws_secret_access_key|artifacts_bucket|artifacts_key|artifacts_secret|assistant_iam_apikey|auth0_api_clientsecret| auth0_client_secret|auth_token|authorizationToken|author_email_addr|author_npm_api_key|authsecret|awsaccesskeyid|aws_access| aws_access_key|aws_access_key_id|aws_bucket|aws_config_accesskeyid|aws_key|aws_secret|aws_secret_access_key|awssecretkey| aws_secret_key|aws_secrets|aws_ses_access_key_id|aws_ses_secret_access_key|aws_token|awscn_access_key_id|awscn_secret_access_key| AWSSecretKey|b2_app_key|b2_bucket|bashrc password|bintray_api_key|bintray_apikey|bintray_gpg_password|bintray_key| bintray_token|bintraykey|bluemix_api_key|bluemix_auth|bluemix_pass|bluemix_pass_prod|bluemix_password|bluemix_pwd|bluemix_username brackets_repo_oauth_token|browser_stack_access_key|browserstack_access_key|bucket_password|bucketeer_aws_access_key_id| bucketeer_aws_secret_access_key|built_branch_deploy_key|bundlesize_github_token|bx_password|bx_username|cache_driver| cache_s3_secret_key|cargo_token|cattle_access_key|cattle_agent_instance_auth|cattle_secret_key|censys_secret|certificate_password| cf_password|cheverny_token|chrome_client_secret|chrome_refresh_token|ci_deploy_password|ci_project_url|ci_registry_user| ci_server_name|ci_user_token|claimr_database|claimr_db|claimr_superuser|claimr_token|cli_e2e_cma_token|client_secret| client_zpk_secret_key|clojars_password|cloud_api_key|cloud_watch_aws_access_key| cloudant_archived_database|cloudant_audited_database|cloudant_database|cloudant_instance|cloudant_order_database| cloudant_parsed_database|cloudant_password|cloudant_processed_database|cloudant_service_database| cloudflare_api_key|cloudflare_auth_email|cloudflare_auth_key|cloudflare_email|cloudinary_api_secret|cloudinary_name| cloudinary_url|cloudinary_url_staging|clu_repo_url|clu_ssh_private_key_base64|cn_access_key_id|cn_secret_access_key| cocoapods_trunk_email|cocoapods_trunk_token|codacy_project_token|codeclimate_repo_token|codecov_token|coding_token| conekta_apikey|conn.login|connectionstring|consumerkey|consumer_key|consumer_secret|contentful_access_token| contentful_cma_test_token|contentful_integration_management_token|contentful_integration_management_token| contentful_management_api_access_token|contentful_management_api_access_token_new|contentful_php_management_test_token| contentful_test_org_cma_token|contentful_v2_access_token|conversation_password|conversation_username|cos_secrets| coveralls_api_token|coveralls_repo_token|coveralls_token|coverity_scan_token|credentials| cypress_record_key)[a-z0-9_ .,<\-]{0,25}(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-zA-Z_=\-]{8,64})[''"]
+
+      '
+  - name: Generic API tokens search (D-H)
+    regex: '(danger_github_api_token|database_host|database_name|database_password|database_port|database_schema_test| database_user|database_username|datadog_api_key|datadog_app_key|db_connection|db_database|db_host|db_password| db_pw|db_server|db_user|db_username|dbpasswd|dbpassword|dbuser|ddg_test_email|ddg_test_email_pw|ddgc_github_token| deploy_password|deploy_secure|deploy_token|deploy_user|dgpg_passphrase|digitalocean_access_token| digitalocean_ssh_key_body|digitalocean_ssh_key_ids|docker_hub_password|docker_key|docker_pass|docker_passwd| docker_password|docker_postgres_url|docker_token|dockerhub_password|dockerhubpassword|doordash_auth_token| dot-files|dotfiles|dropbox_oauth_bearer|droplet_travis_password|dsonar_login|dsonar_projectkey|dynamoaccesskeyid| dynamosecretaccesskey|elastic_cloud_auth|elastica_host|elastica_port|elasticsearch_password|encryption_key| encryption_password|end_user_password|env_github_oauth_token|env_heroku_api_key|env_key|env_secret|env_secret_access_key| env_sonatype_password|eureka_awssecretkey|env.heroku_api_key|env.sonatype_password|eureka.awssecretkey|exp_password| file_password|firebase_api_json|firebase_api_token|firebase_key|firebase_project_develop|firebase_token|firefox_secret| flask_secret_key|flickr_api_key|flickr_api_secret|fossa_api_key|ftp_host|ftp_login|ftp_password|ftp_pw|ftp_user|ftp_username| gcloud_bucket|gcloud_project|gcloud_service_key|gcr_password|gcs_bucket|gh_api_key|gh_email|gh_next_oauth_client_secret| gh_next_unstable_oauth_client_id|gh_next_unstable_oauth_client_secret|gh_oauth_client_secret|gh_oauth_token|gh_repo_token| gh_token|gh_unstable_oauth_client_secret|ghb_token|ghost_api_key|git_author_email|git_author_name|git_committer_email| git_committer_name|git_email|git_name|git_token|github_access_token|github_api_key|github_api_token|github_auth|github_auth_token| github_auth_token|github_client_secret|github_deploy_hb_doc_pass|github_deployment_token|github_hunter_token|github_hunter_username| github_key|github_oauth|github_oauth_token|github_oauth_token|github_password|github_pwd|github_release_token|github_repo| github_token|github_tokens|gitlab_user_email|gogs_password|google_account_type|google_client_email|google_client_id|google_client_secret| google_maps_api_key|google_private_key|gpg_key_name|gpg_keyname|gpg_ownertrust|gpg_passphrase|gpg_private_key|gpg_secret_keys| gradle_publish_key|gradle_publish_secret|gradle_signing_key_id|gradle_signing_password|gren_github_token|grgit_user|hab_auth_token| hab_key|hb_codesign_gpg_pass|hb_codesign_key_pass|heroku_api_key|heroku_email|heroku_token|hockeyapp_token|homebrew_github_api_token| hub_dxia2_password)[a-z0-9_ .,<\-]{0,25}(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-zA-Z_=\-]{8,64})[''"]
+
+      '
+  - name: Generic API tokens search (I-R)
+    regex: '(ij_repo_password|ij_repo_username|index_name|integration_test_api_key|integration_test_appid|internal_secrets| ios_docs_deploy_token|itest_gh_token|jdbc_databaseurl|jdbc_host|jdbc:mysql|jwt_secret|kafka_admin_url|kafka_instance_name|kafka_rest_url| keystore_pass|kovan_private_key|kubecfg_s3_path|kubeconfig|kxoltsn3vogdop92m|leanplum_key|lektor_deploy_password|lektor_deploy_username| lighthouse_api_key|linkedin_client_secretorlottie_s3_api_key|linux_signing_key|ll_publish_url|ll_shared_key|looker_test_runner_client_secret| lottie_happo_api_key|lottie_happo_secret_key|lottie_s3_secret_key|lottie_upload_cert_key_password|lottie_upload_cert_key_store_password| mail_password|mailchimp_api_key|mailchimp_key|mailer_password|mailgun_api_key|mailgun_apikey|mailgun_password|mailgun_priv_key| mailgun_pub_apikey|mailgun_pub_key|mailgun_secret_api_key|manage_key|manage_secret|management_token|managementapiaccesstoken| manifest_app_token|manifest_app_url|mapbox_access_token|mapbox_api_token|mapbox_aws_access_key_id|mapbox_aws_secret_access_key| mapboxaccesstoken|mg_api_key|mg_public_api_key|mh_apikey|mh_password|mile_zero_key|minio_access_key|minio_secret_key|multi_bob_sid| multi_connect_sid|multi_disconnect_sid|multi_workflow_sid|multi_workspace_sid|my_secret_env|mysql_database|mysql_hostname|mysql_password| mysql_root_password|mysql_user|mysql_username|mysqlmasteruser|mysqlsecret|nativeevents|netlify_api_key|new_relic_beta_token|nexus_password| nexuspassword|ngrok_auth_token|ngrok_token|node_env|node_pre_gyp_accesskeyid|node_pre_gyp_github_token|node_pre_gyp_secretaccesskey| non_token|now_token|npm_api_key|npm_api_token|npm_auth_token|npm_email|npm_password|npm_secret_key|npm_token|nuget_api_key|nuget_apikey| nuget_key|numbers_service_pass|oauth_token|object_storage_password|object_storage_region_name|object_store_bucket|object_store_creds| oc_pass|octest_app_password|octest_app_username|octest_password|ofta_key|ofta_region|ofta_secret|okta_client_token|okta_oauth2_client_secret| okta_oauth2_clientsecret|onesignal_api_key|onesignal_user_auth_key|open_whisk_key|openwhisk_key|org_gradle_project_sonatype_nexus_password| org_project_gradle_sonatype_nexus_password|os_auth_url|os_password|ossrh_jira_password|ossrh_pass|ossrh_password|ossrh_secret| ossrh_username|packagecloud_token|pagerduty_apikey|parse_js_key|passwordtravis|paypal_client_secret|percy_project|percy_token|personal_key| personal_secret|pg_database|pg_host|places_api_key|places_apikey|plotly_apikey|plugin_password|postgresql_db|postgresql_pass| postgres_env_postgres_db|postgres_env_postgres_password|preferred_username|pring_mail_username|private_signing_password|prod_access_key_id| prod_password|prod_secret_key|project_config|publish_access|publish_key|publish_secret|pushover_token|pypi_passowrd|qiita_token| quip_token|rabbitmq_password|randrmusicapiaccesstoken|redis_stunnel_urls|rediscloud_url|refresh_token|registry_pass|registry_secure| release_gh_token|release_token|reporting_webdav_pwd|reporting_webdav_url|repotoken|rest_api_key|rinkeby_private_key|ropsten_private_key| route53_access_key_id|rtd_key_pass|rtd_store_pass|rubygems_auth_token)[a-z0-9_ .,<\-]{0,25}(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-zA-Z_=\-]{8,64})[''"]
+
+      '
+  - name: Generic API tokens search (S-Z)
+    regex: '(s3_access_key|s3_access_key_id|s3_bucket_name_app_logs|s3_bucket_name_assets|s3_external_3_amazonaws_com|s3_key| s3_key_app_logs|s3_key_assets|s3_secret_app_logs|s3_secret_assets|s3_secret_key|s3_user_secret|sacloud_access_token| sacloud_access_token_secret|sacloud_api|salesforce_bulk_test_password|salesforce_bulk_test_security_token| sandbox_access_token|sandbox_aws_access_key_id|sandbox_aws_secret_access_key|sauce_access_key|scrutinizer_token|sdr_token|secret_0| secret_1|secret_10|secret_11|secret_2|secret_3|secret_4|secret_5|secret_6|secret_7|secret_8|secret_9|secret_key_base|secretaccesskey| secret_key_base|segment_api_key|selion_log_level_dev|selion_selenium_host|sendgrid|sendgrid_api_key|sendgrid_key|sendgrid_password|sendgrid_user| sendgrid_username|sendwithus_key|sentry_auth_token|sentry_default_org|sentry_endpoint|sentry_secret|sentry_key|service_account_secret|ses_access_key| ses_secret_key|setdstaccesskey|setdstsecretkey|setsecretkey|signing_key|signing_key_password|signing_key_secret|signing_key_sid|slash_developer_space| slash_developer_space_key|slate_user_email|snoowrap_client_secret|snoowrap_password|snoowrap_refresh_token|snyk_api_token|snyk_token| socrata_app_token|socrata_password|sonar_organization_key|sonar_project_key|sonar_token|sonatype_gpg_key_name|sonatype_gpg_passphrase| sonatype_nexus_password|sonatype_pass|sonatype_password|sonatype_token_password|sonatype_token_user|sonatypepassword|soundcloud_client_secret| soundcloud_password|spaces_access_key_id|spaces_secret_access_key|spotify_api_access_token|spotify_api_client_secret|spring_mail_password|sqsaccesskey| sqssecretkey|square_reader_sdk_repository_password|srcclr_api_token|sshpass|ssmtp_config|staging_base_url_runscope|star_test_aws_access_key_id| star_test_bucket|star_test_location|star_test_secret_access_key|starship_account_sid|starship_auth_token|stormpath_api_key_id|stormpath_api_key_secret| strip_publishable_key|strip_secret_key|stripe_private|stripe_public|surge_login|surge_token|svn_pass|tesco_api_key|test_github_token| test_test|tester_keys_password|thera_oss_access_key|token_core_java|travis_access_token|travis_api_token|travis_branch|travis_com_token|travis_e2e_token| travis_gh_token|travis_pull_request|travis_secure_env_vars|travis_token|trex_client_token|trex_okta_client_token|twilio_api_key|twilio_api_secret| twilio_chat_account_api_service|twilio_configuration_sid|twilio_sid|twilio_token|twine_password|twitter_consumer_key|twitter_consumer_secret|twitteroauthaccesssecret| twitteroauthaccesstoken|unity_password|unity_serial|urban_key|urban_master_secret|urban_secret|us_east_1_elb_amazonaws_com|use_ssh| user_assets_access_key_id|user_assets_secret_access_key|usertravis|v_sfdc_client_secret|v_sfdc_password|vip_github_build_repo_deploy_key|vip_github_deploy_key| vip_github_deploy_key_pass|virustotal_apikey|visual_recognition_api_key|vscetoken|wakatime_api_key|watson_conversation_password|watson_device_password| watson_password|widget_basic_password|widget_basic_password_2|widget_basic_password_3|widget_basic_password_4|widget_basic_password_5|widget_fb_password| widget_fb_password_2|widget_fb_password_3|widget_test_server|wincert_password|wordpress_db_password|wordpress_db_user|wpjm_phpunit_google_geocode_api_key| wporg_password|wpt_db_password|wpt_db_user|wpt_prepare_dir|wpt_report_api_key|wpt_ssh_connect|wpt_ssh_private_key_base64|www_googleapis_com| yangshun_gh_password|yangshun_gh_token|yt_account_client_secret|yt_account_refresh_token|yt_api_key|yt_client_secret|yt_partner_client_secret| yt_partner_refresh_token|yt_server_api_key|zensonatypepassword|zhuliang_gh_token|zopim_account_key)[a-z0-9_ .,<\-]{0,25}(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([0-9a-zA-Z_=\-]{8,64})[''"]
+
+      '
+  - name: Usernames
+    regex: 'username.*[=:].+
+
+      '
+    falsePositives: true
+  - name: Net user add
+    regex: 'net user .+ /add
+
+      '
+  - name: IPs
+    regex: (25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)
+    falsePositives: true
+  - name: Emails
+    regex: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,6}'
+    falsePositives: true

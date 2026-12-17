@@ -20,6 +20,7 @@ namespace SharpPrivHound.Collectors
     public class CredentialCollector : ICollector
     {
         public string Name => "StoredCreds";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

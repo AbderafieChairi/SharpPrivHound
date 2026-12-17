@@ -11,6 +11,7 @@ namespace SharpPrivHound.Collectors
     public class AppCredentialCollector : ICollector
     {
         public string Name => "AppCredential";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

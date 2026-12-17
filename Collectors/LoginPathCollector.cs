@@ -16,6 +16,7 @@ namespace SharpPrivHound.Collectors
     public class LoginPathCollector : ICollector
     {
         public string Name => "LoginPaths";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

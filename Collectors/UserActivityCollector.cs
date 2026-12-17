@@ -10,6 +10,7 @@ namespace SharpPrivHound.Collectors
     public class UserActivityCollector : ICollector
     {
         public string Name => "UserActivity";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
         private const uint CF_UNICODETEXT = 13;
 
         public void Execute(GraphBuilder graph)

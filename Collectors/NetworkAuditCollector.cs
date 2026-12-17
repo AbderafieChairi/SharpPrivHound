@@ -10,6 +10,7 @@ namespace SharpPrivHound.Collectors
     public class NetworkAuditCollector : ICollector
     {
         public string Name => "NetworkAudit";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

@@ -39,6 +39,7 @@ namespace SharpPrivHound.Collectors
     public class TaskCollector : ICollector
     {
         public string Name => "ScheduledTasks";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         // Safety limits (from PEASS-ng).
         private const int MaxTasks = 2048;

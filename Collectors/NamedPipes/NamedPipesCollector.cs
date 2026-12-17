@@ -9,6 +9,7 @@ namespace SharpPrivHound.Collectors.NamedPipes
     public class NamedPipesCollector : ICollector
     {
         public string Name => "NamedPipes";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

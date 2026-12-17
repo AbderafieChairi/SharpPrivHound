@@ -15,9 +15,23 @@ namespace SharpPrivHound.Utils
 
         private HashSet<string> _nodeIds = new();
         private HashSet<string> _edgeIds = new();
+        private int _collectorFindingStart;
 
         public List<Dictionary<string, string>> ExtractedCreds { get; } = new();
         public List<Dictionary<string, string>> ValidatedCreds { get; } = new();
+
+        public void BeginCollector()
+        {
+            _collectorFindingStart = Findings.Count;
+        }
+
+        public IReadOnlyList<Models.Finding> GetCollectorFindings()
+        {
+            var result = new List<Models.Finding>();
+            for (int i = _collectorFindingStart; i < Findings.Count; i++)
+                result.Add(Findings[i]);
+            return result;
+        }
 
         public GraphBuilder(string hostname)
         {

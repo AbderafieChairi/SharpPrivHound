@@ -16,6 +16,7 @@ namespace SharpPrivHound.Collectors
     public class FileSystemCollector : ICollector
     {
         public string Name => "FileSystem";
+        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
 
         public void Execute(GraphBuilder graph)
         {

@@ -14,6 +14,7 @@ vm_results
 # Mono auto generated files
 mono_crash.*
 PEASS-ng
+winPEAS
 PEASS-ng/
 # Build results
 [Dd]ebug/
