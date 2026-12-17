@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install catalog tooling dependencies
+        run: python -m pip install --disable-pip-version-check -r build_lists/requirements.txt
+
       - name: Test catalog tooling
         run: python -m unittest build_lists/test_update_windows_version_defs.py
 
@@ -39,7 +42,9 @@ jobs:
             --nvd-start-year 2024 `
             --nvd-end-year 2026 `
             --max-output-bytes 50000
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python build_lists/validate_windows_version_defs.py $output --max-gzip-bytes 50000
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
