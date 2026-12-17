@@ -1,5 +1,7 @@
 using Newtonsoft.Json;
 using System.IO;
+using System.Collections.Generic;
+using System.IO.Compression;
 
 namespace SharpPrivHound.Utils
 {
@@ -7,23 +9,29 @@ namespace SharpPrivHound.Utils
     {
         public static void ExportOpenGraphJson(GraphBuilder graph, string path)
         {
+            // Reverted to match original PrivHound.ps1 format for generic ingestion support
             var payload = new
             {
-                metadata = new { source_kind = "" },
+                metadata = new
+                {
+                    source_kind = ""
+                },
                 graph = new
                 {
                     nodes = graph.Nodes,
                     edges = graph.Edges
-                }
+                },
+                extracted_credentials = graph.ExtractedCreds,
+                validated_credentials = graph.ValidatedCreds
             };
 
             string json = JsonConvert.SerializeObject(payload, Formatting.Indented);
             File.WriteAllText(path, json);
         }
 
-        public static void ExportCustomNodesJson(string path)
+        public static Dictionary<string, object> GetPrivHoundCustomNodes()
         {
-            var customNodes = new System.Collections.Generic.Dictionary<string, object>
+            return new Dictionary<string, object>
             {
                 { "PHUser", new { icon = new { name = "fa-user-secret", color = "#58a6ff", type = "font-awesome" } } },
                 { "PHPrivTarget", new { icon = new { name = "fa-crown", color = "#f85149", type = "font-awesome" } } },
@@ -54,11 +62,69 @@ namespace SharpPrivHound.Utils
                 { "PHCachedCreds", new { icon = new { name = "fa-database", color = "#d29922", type = "font-awesome" } } },
                 { "PHWMISubscription", new { icon = new { name = "fa-bolt", color = "#a371f7", type = "font-awesome" } } },
                 { "PHWebClientRelay", new { icon = new { name = "fa-share-nodes", color = "#f85149", type = "font-awesome" } } },
-                { "PHShadowCopy", new { icon = new { name = "fa-hard-drive", color = "#8b949e", type = "font-awesome" } } }
+                { "PHShadowCopy", new { icon = new { name = "fa-hard-drive", color = "#8b949e", type = "font-awesome" } } },
+                { "PHUnattendedFile", new { icon = new { name = "fa-file-code", color = "#f0883e", type = "font-awesome" } } },
+                { "PHRegistryHiveBackup", new { icon = new { name = "fa-database", color = "#f85149", type = "font-awesome" } } },
+                { "PHRecycledFile", new { icon = new { name = "fa-trash-can", color = "#d29922", type = "font-awesome" } } },
+                { "PHLinuxShell", new { icon = new { name = "fa-linux", color = "#8b949e", type = "font-awesome" } } },
+                { "PHPipeServer", new { icon = new { name = "fa-server", color = "#a371f7", type = "font-awesome" } } }
             };
+        }
 
-            string json = JsonConvert.SerializeObject(customNodes, Formatting.Indented);
+        public static void ExportCustomNodesJson(string path)
+        {
+            var payload = new { custom_types = GetPrivHoundCustomNodes() };
+            string json = JsonConvert.SerializeObject(payload, Formatting.Indented);
             File.WriteAllText(path, json);
+        }
+        public static void ZipOutputFile(string jsonPath)
+        {
+            string zipPath = Path.ChangeExtension(jsonPath, ".zip");
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+
+            using (var zipStream = new FileStream(zipPath, FileMode.Create))
+            using (var archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                archive.CreateEntryFromFile(jsonPath, Path.GetFileName(jsonPath));
+            }
+            Logger.Info($"Zipped output to {zipPath}");
+        }
+
+        public static List<SharpPrivHound.Models.SavedQuery> GetPrivHoundSavedQueries()
+        {
+            return new List<SharpPrivHound.Models.SavedQuery>
+            {
+                new SharpPrivHound.Models.SavedQuery { Name = "All PrivHound paths to SYSTEM", Query = "MATCH p=(u:PHUser)-[*1..5]->(t:PHPrivTarget) WHERE t.account = \"NT AUTHORITY\\\\SYSTEM\" RETURN p", Description = "Show all paths from current users to SYSTEM account" },
+                new SharpPrivHound.Models.SavedQuery { Name = "All PrivHound paths to Local Admin", Query = "MATCH p=(u:PHUser)-[*1..5]->(t:PHPrivTarget) WHERE t.account = \"BUILTIN\\\\Administrators\" RETURN p", Description = "Show all paths from current users to Local Administrators" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Full PrivHound graph", Query = "MATCH p=()-[:PHCanModifyService|PHCanWriteServiceBinary|PHCanHijackPath|PHCanWriteTo|PHDLLHijackTo|PHCanExploit|PHHasPrivilege|PHCanEscalateTo|PHCanWriteTaskBinary|PHCanWriteAutorun|PHCanModifyRegKey|PHCanReadCreds|PHHasStoredCreds|PHCanDecryptGPP|PHCanReadHistory|PHCanAccessFile|PHCanBypassUAC|PHCanWriteProgDir|PHCanLoginAs|PHMemberOf|PHHostsBinaryFor|PHRunsAsUser|PHRunsAs|PHEscalatesTo|PHExecutesAs|PHHosts|PHHasSessionOn|PHCanReadProtected|PHCanExtractHashes|PHCanWriteProtected|PHCanInjectInto|PHCanLoginViaRunas|PHCanAccessProfile|PHProfileContains|PHContainsCreds|PHCanRequestJIT|PHGrantsTempAdmin|PHCanExploitSpooler|PHCanExploitWSUS|PHCanReadNAA|PHCanHijackCOM|PHCanImpersonatePipe|PHHasCachedCreds|PHCanModifyWMI|PHCanRelayWebClient|PHCanWriteRecoveryBin|PHCanAccessShadowCopy|PHContainsSensitiveFile]->() RETURN p", Description = "Full PrivHound attack graph (all nodes and edges)" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Modifiable services running as SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHCanModifyService]->(s:PHService)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Find services where the user can modify binary paths" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Services with writable binaries", Query = "MATCH p=(u:PHUser)-[:PHCanWriteServiceBinary]->(s:PHService)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Find services where the user can replace the executable" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Non-admin users who can take over a service -> SYSTEM", Query = "MATCH p=(lu:PHLocalUser)-[:PHCanChangeServiceConf|PHCanWriteService]->(s:PHService)-[:PHRunsAs]->(t:PHPrivTarget) WHERE lu.is_admin = false RETURN p", Description = "Cross-user: any non-admin local user that can change a service config or write its DACL/owner, reaching SYSTEM" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Who can start/stop which services", Query = "MATCH p=(lu)-[:PHCanStartService|PHCanStopService]->(s:PHService) RETURN p", Description = "Granular start/stop service control per user" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Unquoted service path hijacking", Query = "MATCH p=(u:PHUser)-[:PHCanHijackPath]->(uq:PHUnquotedPath)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Find services with unquoted paths and writable intermediate dirs" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Writable PATH directories (DLL hijack)", Query = "MATCH p=(u:PHUser)-[:PHCanWriteTo]->(d:PHWritablePath)-[:PHDLLHijackTo]->(t:PHPrivTarget) RETURN p", Description = "Find directories in PATH where DLLs can be planted" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Dangerous token privileges -> SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHHasPrivilege]->(priv:PHTokenPrivilege)-[:PHCanEscalateTo]->(t:PHPrivTarget) RETURN p", Description = "Find users with dangerous Windows privileges" },
+                new SharpPrivHound.Models.SavedQuery { Name = "SeBackup: Hive export -> Admin", Query = "MATCH p=(u:PHUser)-[:PHHasPrivilege]->(priv:PHTokenPrivilege)-[:PHCanReadProtected]->(f:PHSensitiveFile)-[:PHCanExtractHashes]->(t:PHPrivTarget) RETURN p", Description = "Path from SeBackupPrivilege to local hashes" },
+                new SharpPrivHound.Models.SavedQuery { Name = "AlwaysInstallElevated path", Query = "MATCH p=(u:PHUser)-[:PHCanExploit]->(r:PHRegistryMisconfig)-[:PHEscalatesTo]->(t:PHPrivTarget) RETURN p", Description = "Check if MSI installations run as SYSTEM" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Writable scheduled task binaries", Query = "MATCH p=(u:PHUser)-[:PHCanWriteTaskBinary]->(task:PHScheduledTask)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Find scheduled tasks where user can replace binaries" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Non-admin users who can take over a scheduled task", Query = "MATCH p=(lu:PHLocalUser)-[:PHCanWriteTaskBinary|PHCanChangeTaskRunAs|PHCanChangeTaskActions|PHCanChangeTaskSettings|PHCanChangeTaskACL|PHCanTakeTaskOwnership]->(task:PHScheduledTask)-[:PHRunsAs]->(t:PHPrivTarget) WHERE lu.is_admin = false RETURN p", Description = "Cross-user: any non-admin that can replace a task binary, change its config (RunAs/Actions/Settings), change its ACL, or take ownership - reaching the task run account" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Stored/cached credentials", Query = "MATCH p=(u:PHUser)-[:PHHasStoredCreds|PHCanReadCreds]->(c:PHStoredCredential) RETURN p", Description = "Show all stored or cached credentials found" },
+                new SharpPrivHound.Models.SavedQuery { Name = "GPP cached password files -> Admin", Query = "MATCH p=(u:PHUser)-[:PHCanDecryptGPP]->(g:PHGPPPassword)-[:PHCanLoginAs]->(lu:PHLocalUser)-[:PHMemberOf]->(t:PHPrivTarget) RETURN p", Description = "Escalation via Group Policy Preferences passwords" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Credential login paths to Admin", Query = "MATCH p=(u:PHUser)-[:PHCanReadCreds|PHCanDecryptGPP]->(c)-[:PHCanLoginAs]->(lu:PHLocalUser)-[:PHMemberOf]->(t:PHPrivTarget) RETURN p", Description = "Full multi-hop paths using discovered credentials" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Writable program dir -> SYSTEM service", Query = "MATCH p=(u:PHUser)-[:PHCanWriteProgDir]->(d:PHWritableProgramDir)-[:PHHostsBinaryFor]->(s:PHService)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Escalation via writable application directories" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Cross-user profile access -> Admin", Query = "MATCH p=(u:PHUser)-[:PHCanAccessProfile]->(prof:PHUserProfile)-[:PHProfileContains]->(f:PHSensitiveFile)-[:PHCanLoginAs]->(lu:PHLocalUser)-[:PHMemberOf]->(t:PHPrivTarget) RETURN p", Description = "Escalation via other users profile data" },
+                new SharpPrivHound.Models.SavedQuery { Name = "PowerShell history -> Admin", Query = "MATCH p=(u:PHUser)-[:PHCanReadHistory]->(h:PHPSHistory)-[:PHCanLoginAs]->(lu:PHLocalUser)-[:PHMemberOf]->(t:PHPrivTarget) RETURN p", Description = "Escalation via credentials found in PS history" },
+                new SharpPrivHound.Models.SavedQuery { Name = "UAC bypass opportunities", Query = "MATCH p=(u:PHUser)-[:PHCanBypassUAC]->(uac:PHUACBypass)-[:PHEscalatesTo]->(t:PHPrivTarget) RETURN p", Description = "Find local users that can bypass UAC prompts" },
+                new SharpPrivHound.Models.SavedQuery { Name = "JIT admin tool -> temporary admin", Query = "MATCH p=(u:PHUser)-[:PHCanRequestJIT]->(jit:PHJITAdminTool)-[:PHGrantsTempAdmin]->(t:PHPrivTarget) RETURN p", Description = "Find temporary admin elevation tools" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Print Spooler / PrintNightmare", Query = "MATCH p=(u:PHUser)-[:PHCanExploitSpooler]->(ps:PHPrintSpooler)-[:PHEscalatesTo]->(t:PHPrivTarget) RETURN p", Description = "Vulnerable Print Spooler configuration" },
+                new SharpPrivHound.Models.SavedQuery { Name = "WSUS HTTP MITM -> SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHCanExploitWSUS]->(ws:PHWSUSConfig)-[:PHEscalatesTo]->(t:PHPrivTarget) RETURN p", Description = "Vulnerable WSUS HTTP configuration" },
+                new SharpPrivHound.Models.SavedQuery { Name = "SCCM NAA -> login -> Admin", Query = "MATCH p=(u:PHUser)-[:PHCanReadNAA]->(sccm:PHSCCMCredential)-[:PHCanLoginAs]->(lu:PHLocalUser)-[:PHMemberOf]->(t:PHPrivTarget) RETURN p", Description = "Escalation via SCCM Network Access Account" },
+                new SharpPrivHound.Models.SavedQuery { Name = "COM hijack -> privileged execution", Query = "MATCH p=(u:PHUser)-[:PHCanHijackCOM]->(com:PHCOMHijack)-[:PHExecutesAs]->(t:PHPrivTarget) RETURN p", Description = "Privilege escalation via COM object hijacking" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Named pipe impersonation -> SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHCanImpersonatePipe]->(pipe:PHNamedPipe)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Escalation via named pipe token impersonation" },
+                new SharpPrivHound.Models.SavedQuery { Name = "WMI subscription -> SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHCanModifyWMI]->(wmi:PHWMISubscription)-[:PHRunsAs]->(t:PHPrivTarget) RETURN p", Description = "Escalation via writable WMI event consumers" },
+                new SharpPrivHound.Models.SavedQuery { Name = "WebClient relay -> SYSTEM", Query = "MATCH p=(u:PHUser)-[:PHCanRelayWebClient]->(wc:PHWebClientRelay)-[:PHEscalatesTo]->(t:PHPrivTarget) RETURN p", Description = "Escalation via WebClient NTLM relay (RBCD/ShadowCreds)" },
+                new SharpPrivHound.Models.SavedQuery { Name = "Shadow copy -> Sam/System -> Admin", Query = "MATCH p=(u:PHUser)-[:PHCanAccessShadowCopy]->(sc:PHShadowCopy)-[:PHContainsSensitiveFile]->(f:PHSensitiveFile)-[:PHCanExtractHashes]->(t:PHPrivTarget) RETURN p", Description = "Escalation by extracting SAM/SYSTEM from shadow copies" }
+            };
         }
     }
 }

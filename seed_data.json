@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "version": 5,
+    "type": "opengraph",
+    "count": 48,
+    "source_kind": "PrivHound_Seed"
+  },
+  "data": {
+    "nodes": [
+      {
+        "id": "PRIVHOUND_SEED_IGNOREME",
+        "label": "PHUser",
+        "properties": {
+          "objectid": "PRIVHOUND_SEED_IGNOREME",
+          "name": "PRIVHOUND_SEED_IGNOREME",
+          "description": "Seed node to pre-register all SharpPrivHound kinds and relationships in BloodHound. safe to delete."
+        }
+      }
+    ],
+    "edges": [
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanModifyService", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteServiceBinary", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanHijackPath", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteTo", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHDLLHijackTo", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanExploit", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHasPrivilege", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanEscalateTo", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteTaskBinary", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanChangeTaskRunAs", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanChangeTaskActions", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanChangeTaskSettings", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanChangeTaskACL", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanTakeTaskOwnership", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteAutorun", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanModifyRegKey", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHasStoredCreds", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanReadCreds", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHRunsAs", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHEscalatesTo", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHExecutesAs", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHosts", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHasSessionOn", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanDecryptGPP", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanReadHistory", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanAccessFile", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanBypassUAC", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteProgDir", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanLoginAs", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHMemberOf", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHostsBinaryFor", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHRunsAsUser", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanReadProtected", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanExtractHashes", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanWriteProtected", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanInjectInto", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanLoginViaRunas", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanAccessProfile", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHProfileContains", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHContainsCreds", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanRequestJIT", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHGrantsTempAdmin", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanExploitSpooler", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanExploitWSUS", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanReadNAA", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanHijackCOM", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanImpersonatePipe", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHHasCachedCreds", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanModifyWMI", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanRelayWebClient", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanSideload", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHCanAccessShadowCopy", "properties": {} },
+      { "from": "PRIVHOUND_SEED_IGNOREME", "to": "PRIVHOUND_SEED_IGNOREME", "label": "PHContainsSensitiveFile", "properties": {} }
+    ]
+  }
+}

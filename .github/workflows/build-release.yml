@@ -1,0 +1,49 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore SharpPrivHound.csproj
+
+      - name: Build (Release)
+        run: dotnet build SharpPrivHound.csproj -c Release --no-restore -nologo
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SharpPriv-exe
+          path: bin/Release/SharpPriv.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (v0.0.1)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.0.1
+          name: SharpPrivHound v0.0.1
+          body: |
+            Automated build of SharpPrivHound from commit ${{ github.sha }}.
+
+            **Asset:** `SharpPriv.exe` — single self-contained .NET Framework 4.5 executable.
+          files: bin/Release/SharpPriv.exe
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

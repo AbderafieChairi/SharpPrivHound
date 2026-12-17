@@ -10,10 +10,11 @@
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
-
+vm_results
 # Mono auto generated files
 mono_crash.*
-
+PEASS-ng
+PEASS-ng/
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

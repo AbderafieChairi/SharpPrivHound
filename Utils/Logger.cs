@@ -24,6 +24,11 @@ namespace SharpPrivHound.Utils
             Console.ResetColor();
         }
 
+        public static void Info(string message) => Status(message, "info");
+        public static void Success(string message) => Status(message, "finding");
+        public static void Warn(string message) => Status(message, "warn");
+        public static void Error(string message) => Status(message, "error");
+
         public static void Summary(string message, ConsoleColor color)
         {
             Console.ForegroundColor = color;

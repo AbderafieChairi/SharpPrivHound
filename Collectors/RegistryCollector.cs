@@ -330,7 +330,7 @@ namespace SharpPrivHound.Collectors
                         string id = rule.IdentityReference.Value;
                         foreach (string g in groups)
                         {
-                            if (id.Contains(g, StringComparison.OrdinalIgnoreCase)) return true;
+                            if (id.IndexOf(g, StringComparison.OrdinalIgnoreCase) >= 0) return true;
                         }
                     }
                 }

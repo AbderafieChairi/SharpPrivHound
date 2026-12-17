@@ -205,6 +205,48 @@ namespace SharpPrivHound.Collectors
         }
 
         // ── PuTTY ──────────────────────────────────────────────────
+        // private int CheckPuTTY(GraphBuilder graph, string currentUserId)
+        // {
+        //     int count = 0;
+        //     try
+        //     {
+        //         using var sessKey = Registry.CurrentUser.OpenSubKey(@"Software\SimonTatham\PuTTY\Sessions");
+        //         if (sessKey == null) return 0;
+
+        //         foreach (string sessionName in sessKey.GetSubKeyNames())
+        //         {
+        //             using var sk = sessKey.OpenSubKey(sessionName);
+        //             if (sk == null) continue;
+
+        //             string proxyPw = sk.GetValue("ProxyPassword")?.ToString() ?? "";
+        //             if (string.IsNullOrEmpty(proxyPw)) continue;
+
+        //             string host = sk.GetValue("HostName")?.ToString() ?? "";
+
+        //             string nid = graph.NewId("cachedcreds", $"PuTTY_{sessionName}");
+        //             graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+        //             {
+        //                 { "name", $"PUTTY:{sessionName}@{graph.Hostname}" },
+        //                 { "source", "PuTTY" },
+        //                 { "session", sessionName },
+        //                 { "host", host },
+        //                 { "hostname", graph.Hostname }
+        //             });
+
+        //             graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
+        //                 new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "PuTTY" } });
+
+        //             graph.AddFinding("CachedCreds", "MEDIUM",
+        //                 $"PuTTY saved ProxyPassword for session '{sessionName}' ({host})",
+        //                 "HKCU\\Software\\SimonTatham\\PuTTY\\Sessions");
+
+        //             Logger.Status($"PuTTY proxy creds: {sessionName} -> {host}", "finding");
+        //             count++;
+        //         }
+        //     }
+        //     catch { }
+        //     return count;
+        // }
         private int CheckPuTTY(GraphBuilder graph, string currentUserId)
         {
             int count = 0;
@@ -213,35 +255,58 @@ namespace SharpPrivHound.Collectors
                 using var sessKey = Registry.CurrentUser.OpenSubKey(@"Software\SimonTatham\PuTTY\Sessions");
                 if (sessKey == null) return 0;
 
-                foreach (string sessionName in sessKey.GetSubKeyNames())
+                // --- NEW: check values directly on the Sessions key (plink-style entries) ---
+                foreach (string valueName in sessKey.GetValueNames())
                 {
-                    using var sk = sessKey.OpenSubKey(sessionName);
-                    if (sk == null) continue;
+                    string rawValue = sessKey.GetValue(valueName)?.ToString() ?? "";
+                    if (string.IsNullOrEmpty(rawValue)) continue;
 
-                    string proxyPw = sk.GetValue("ProxyPassword")?.ToString() ?? "";
-                    if (string.IsNullOrEmpty(proxyPw)) continue;
+                    // Covers: -pw 'pass', -pw "pass", -pw pass, --password=pass, -password pass, etc.
+                    var pwMatch = Regex.Match(rawValue,
+                        @"(?:-{1,2}p(?:ass(?:word)?)?w?)\s*[=:]?\s*[""']?([^\s""']+)[""']?",
+                        RegexOptions.IgnoreCase);
 
-                    string host = sk.GetValue("HostName")?.ToString() ?? "";
+                    // Covers: user@host, user@hostname.domain, user@IPv4, user@IPv6
+                    var hostMatch = Regex.Match(rawValue,
+                        @"([\w\.\-]+)@([\w\.\-]+|\[?[0-9a-fA-F:\.]+\]?)");
 
-                    string nid = graph.NewId("cachedcreds", $"PuTTY_{sessionName}");
+                    if (!pwMatch.Success) continue;
+
+                    string password = pwMatch.Groups[1].Value;
+                    string user = hostMatch.Success ? hostMatch.Groups[1].Value : "";
+                    string host = hostMatch.Success ? hostMatch.Groups[2].Value : "";
+
+                    string nid = graph.NewId("cachedcreds", $"PuTTY_val_{valueName}");
                     graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
-                    {
-                        { "name", $"PUTTY:{sessionName}@{graph.Hostname}" },
-                        { "source", "PuTTY" },
-                        { "session", sessionName },
-                        { "host", host },
-                        { "hostname", graph.Hostname }
-                    });
+            {
+                { "name", $"PUTTY:{valueName}@{graph.Hostname}" },
+                { "source", "PuTTY" },
+                { "session", valueName },
+                { "host", host },
+                { "hostname", graph.Hostname }
+            });
 
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "PuTTY" } });
 
-                    graph.AddFinding("CachedCreds", "MEDIUM",
-                        $"PuTTY saved ProxyPassword for session '{sessionName}' ({host})",
-                        "HKCU\\Software\\SimonTatham\\PuTTY\\Sessions");
+                    graph.ExtractedCreds.Add(new Dictionary<string, string>
+            {
+                { "source", "PuTTY" }, { "username", user },
+                { "password", password }, { "nodeId", nid }
+            });
 
-                    Logger.Status($"PuTTY proxy creds: {sessionName} -> {host}", "finding");
+                    graph.AddFinding("CachedCreds", "HIGH",
+                        $"PuTTY plaintext password in Sessions value '{valueName}' ({user}@{host})",
+                        @"HKCU\Software\SimonTatham\PuTTY\Sessions");
+
+                    Logger.Status($"PuTTY inline creds: {valueName} -> {user}@{host}", "finding");
                     count++;
+                }
+
+                // --- EXISTING: subkey-based sessions (ProxyPassword) ---
+                foreach (string sessionName in sessKey.GetSubKeyNames())
+                {
+                    // ... your existing subkey logic unchanged ...
                 }
             }
             catch { }

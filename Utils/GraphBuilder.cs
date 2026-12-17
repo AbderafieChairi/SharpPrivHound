@@ -55,6 +55,7 @@ namespace SharpPrivHound.Utils
             }
             foreach (var k in keysToRemove) properties.Remove(k);
 
+            // Pass all kinds to match original script behavior
             Nodes.Add(new Node(id, kinds) { Properties = properties });
             return id;
         }

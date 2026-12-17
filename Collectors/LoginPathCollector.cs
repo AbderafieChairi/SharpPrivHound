@@ -134,7 +134,7 @@ namespace SharpPrivHound.Collectors
                     StartInfo = new ProcessStartInfo
                     {
                         FileName = "powershell.exe",
-                        Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Get-LocalUser | Where-Object { $_.Enabled } | Select-Object Name, SID, Enabled | ConvertTo-Json\"",
+                        Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Get-LocalUser | Where-Object { $_.Enabled } | Select-Object Name, @{N='SID'; E={$_.SID.Value}}, Enabled | ConvertTo-Json\"",
                         RedirectStandardOutput = true,
                         UseShellExecute = false,
                         CreateNoWindow = true
@@ -221,7 +221,7 @@ namespace SharpPrivHound.Collectors
             return new UserData
             {
                 Name = ps.Name,
-                SID = ps.SID?.Value ?? ps.SID_String,
+                SID = ps.SID,
                 IsAdmin = false // Will be set later
             };
         }
@@ -236,9 +236,7 @@ namespace SharpPrivHound.Collectors
         private class PSUser
         {
             public string Name { get; set; }
-            public PSSID SID { get; set; }
-            [JsonProperty("SID")]
-            public string SID_String { get; set; }
+            public string SID { get; set; }
         }
 
         private class PSSID

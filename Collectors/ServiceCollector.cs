@@ -34,6 +34,266 @@ namespace SharpPrivHound.Collectors
             CheckUnquotedPaths(graph, services, ref count);
             CheckDLLHijacking(graph);
             CheckServiceRecoveryActions(graph, services);
+            AttributeServicePrivsToLowPrivUsers(graph, services);
+            AttributeWritableBinariesToUsers(graph, services);
+        }
+
+        // ── Per-user attribution ─────────────────────────────────────
+        // List all local users; for every user that is NOT a local admin but
+        // that holds some privilege over a service (directly by SID or via a
+        // broad low-priv group in the service DACL), add a user node + edge.
+        private static readonly HashSet<string> _broadLowPrivAliases =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "BU", "AU", "IU", "SU", "WD", "AN", "LG" }; // Users, Auth Users, Interactive, Service, Everyone, Anonymous, Logon
+
+        private void AttributeServicePrivsToLowPrivUsers(GraphBuilder graph, List<ServiceInfo> services)
+        {
+            Logger.Status("Attributing service privileges to low-privilege local users...", "info");
+
+            var localUsers = LocalAccountHelper.GetLocalUsers();
+            var lowPrivUsers = localUsers.FindAll(u => !u.IsAdmin);
+            if (lowPrivUsers.Count == 0)
+            {
+                Logger.Status("No non-admin local users to attribute service privileges to.", "info");
+                return;
+            }
+
+            int count = 0;
+            string systemNodeId = graph.NewId("target", "SYSTEM");
+
+            foreach (var svc in services)
+            {
+                string sddl = GetServiceSddl(svc.Name);
+                if (string.IsNullOrEmpty(sddl)) continue;
+
+                // Parse allow ACEs: (A;flags;rights;object;inherit;principal)
+                foreach (Match ace in Regex.Matches(sddl, @"\(A;[^;]*;([A-Za-z]*);[^;]*;[^;]*;([^)]+)\)"))
+                {
+                    string rights = ace.Groups[1].Value;
+                    string principal = ace.Groups[2].Value.Trim();
+                    if (string.IsNullOrEmpty(rights)) continue;
+
+                    var privEdges = GetServicePrivEdges(rights);
+                    if (privEdges.Count == 0) continue; // query/read-only — nothing to graph
+
+                    // Which non-admin users does this ACE actually grant to?
+                    List<LocalAccountHelper.LocalUser> granted = null;
+
+                    if (principal.StartsWith("S-1-", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var u = lowPrivUsers.Find(x =>
+                            string.Equals(x.SID, principal, StringComparison.OrdinalIgnoreCase));
+                        if (u != null) granted = new List<LocalAccountHelper.LocalUser> { u };
+                        // A SID that resolves to an admin or to a group we can't expand → skip.
+                    }
+                    else if (_broadLowPrivAliases.Contains(principal))
+                    {
+                        // Broad group — every non-admin local user is a member.
+                        granted = lowPrivUsers;
+                    }
+                    // Any other alias (BA/SY/PU/LA/...) is privileged or unexpandable → skip.
+
+                    if (granted == null) continue;
+
+                    foreach (var user in granted)
+                    {
+                        if (AddUserServicePrivilege(graph, user, svc, rights, privEdges, principal, systemNodeId))
+                            count++;
+                    }
+                }
+            }
+
+            Logger.Status($"Attributed {count} low-priv user→service privilege edge(s).",
+                count > 0 ? "finding" : "info");
+        }
+
+        // ── Cross-user writable service binaries ──────────────────────
+        // For every service, check whether its on-disk binary is writable by a
+        // non-admin local user OTHER than the service's own run account. Emits a
+        // PHCanWriteServiceBinary edge user -> service (replace the binary => RunAs).
+        // This generalizes the current-user binary check in
+        // CheckWeakServicePermissions to every local user, via the file DACL.
+        private void AttributeWritableBinariesToUsers(GraphBuilder graph, List<ServiceInfo> services)
+        {
+            Logger.Status("Checking service binaries writable by other local users...", "info");
+            var lowPrivUsers = LocalAccountHelper.GetLocalUsers().FindAll(u => !u.IsAdmin);
+            if (lowPrivUsers.Count == 0)
+            {
+                Logger.Status("No non-admin local users to attribute writable binaries to.", "info");
+                return;
+            }
+
+            int count = 0;
+            string systemNodeId = graph.NewId("target", "SYSTEM");
+
+            foreach (var svc in services)
+            {
+                string bin = ExtractBinaryFromPathName(svc.PathName);
+                if (string.IsNullOrEmpty(bin) || !File.Exists(bin)) continue;
+
+                foreach (var w in AclHelpers.GetNonAdminWriters(bin, lowPrivUsers, svc.StartName))
+                {
+                    if (AddUserWritableBinary(graph, w.Item1, svc, bin, w.Item2, systemNodeId))
+                        count++;
+                }
+            }
+
+            Logger.Status($"Found {count} cross-user writable service binary edge(s).",
+                count > 0 ? "finding" : "info");
+        }
+
+        private bool AddUserWritableBinary(GraphBuilder graph, LocalAccountHelper.LocalUser user,
+            ServiceInfo svc, string bin, string via, string systemNodeId)
+        {
+            string userNodeId = graph.NewId("user", user.Name);
+            graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            {
+                { "name", $"USER:{user.Name}@{graph.Hostname}" },
+                { "username", user.Name },
+                { "sid", user.SID },
+                { "is_admin", false },
+                { "hostname", graph.Hostname }
+            });
+
+            string svcNodeId = graph.NewId("service", svc.Name);
+            graph.AddNode(svcNodeId, new[] { "PHService" }, new Dictionary<string, object>
+            {
+                { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
+                { "service_name", svc.Name },
+                { "display_name", svc.DisplayName },
+                { "start_name", svc.StartName },
+                { "binary_path", svc.PathName },
+                { "hostname", graph.Hostname }
+            });
+
+            if (IsSystemAccount(svc.StartName))
+                graph.AddEdge(svcNodeId, systemNodeId, "PHRunsAs",
+                    new Dictionary<string, object> { { "run_account", svc.StartName } });
+
+            graph.AddEdge(userNodeId, svcNodeId, "PHCanWriteServiceBinary", new Dictionary<string, object>
+            {
+                { "binary", bin },
+                { "granted_via", via },
+                { "severity", "HIGH" },
+                { "mitre", "T1574.010" }
+            });
+
+            graph.AddFinding("SvcBinCrossUser", "HIGH",
+                $"Service '{svc.Name}' binary '{bin}' is writable by non-admin user '{user.Name}' (via {via})",
+                $"As {user.Name}: replace {bin}, then (re)start {svc.Name}");
+            return true;
+        }
+
+        // One granted service right that is worth graphing, as a specific edge.
+        private struct ServicePrivEdge
+        {
+            public string Kind;      // e.g. PHCanChangeServiceConf
+            public bool   IsHigh;    // true = service-takeover (config/DACL/owner/generic-write)
+            public ServicePrivEdge(string kind, bool high) { Kind = kind; IsHigh = high; }
+        }
+
+        /// <summary>
+        /// Map an SDDL rights mask to specific service-privilege edges:
+        ///   DC            -> PHCanChangeServiceConf  (HIGH - repoint the binary)
+        ///   WD/WO/GA/GW   -> PHCanWriteService       (HIGH - rewrite DACL/owner => takeover)
+        ///   RP            -> PHCanStartService        (low)
+        ///   WP            -> PHCanStopService         (low)
+        /// CR (user-defined control) and pure query/read rights are ignored: CR is
+        /// granted to broad groups on virtually every service, so graphing it would
+        /// attribute every service to every non-admin user.
+        /// </summary>
+        private static List<ServicePrivEdge> GetServicePrivEdges(string rights)
+        {
+            var tokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i + 2 <= rights.Length; i += 2)
+                tokens.Add(rights.Substring(i, 2));
+
+            var edges = new List<ServicePrivEdge>();
+            var seen  = new HashSet<string>();
+            void Add(string kind, bool high) { if (seen.Add(kind)) edges.Add(new ServicePrivEdge(kind, high)); }
+
+            if (tokens.Contains("DC")) Add("PHCanChangeServiceConf", true);
+            if (tokens.Contains("WD") || tokens.Contains("WO") ||
+                tokens.Contains("GA") || tokens.Contains("GW")) Add("PHCanWriteService", true);
+            if (tokens.Contains("RP")) Add("PHCanStartService", false);
+            if (tokens.Contains("WP")) Add("PHCanStopService", false);
+
+            return edges;
+        }
+
+        private bool AddUserServicePrivilege(GraphBuilder graph, LocalAccountHelper.LocalUser user,
+            ServiceInfo svc, string rights, List<ServicePrivEdge> privEdges, string viaPrincipal, string systemNodeId)
+        {
+            string userNodeId = graph.NewId("user", user.Name);
+            graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            {
+                { "name", $"USER:{user.Name}@{graph.Hostname}" },
+                { "username", user.Name },
+                { "sid", user.SID },
+                { "is_admin", false },
+                { "hostname", graph.Hostname }
+            });
+
+            string svcNodeId = graph.NewId("service", svc.Name);
+            graph.AddNode(svcNodeId, new[] { "PHService" }, new Dictionary<string, object>
+            {
+                { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
+                { "service_name", svc.Name },
+                { "display_name", svc.DisplayName },
+                { "start_name", svc.StartName },
+                { "binary_path", svc.PathName },
+                { "hostname", graph.Hostname }
+            });
+
+            if (IsSystemAccount(svc.StartName))
+                graph.AddEdge(svcNodeId, systemNodeId, "PHRunsAs",
+                    new Dictionary<string, object> { { "run_account", svc.StartName } });
+
+            bool anyHigh = false;
+            foreach (var pe in privEdges)
+            {
+                if (pe.IsHigh) anyHigh = true;
+                graph.AddEdge(userNodeId, svcNodeId, pe.Kind, new Dictionary<string, object>
+                {
+                    { "rights", rights },
+                    { "granted_via", viaPrincipal },
+                    { "severity", pe.IsHigh ? "HIGH" : "LOW" },
+                    { "mitre", pe.IsHigh ? "T1574.011" : "T1569.002" }
+                });
+            }
+
+            // Only the takeover rights (change-config / write) warrant a finding;
+            // start/stop edges are graphed but not reported as findings (too noisy).
+            if (anyHigh)
+            {
+                graph.AddFinding("SvcUserPriv", "HIGH",
+                    $"Non-admin user '{user.Name}' has config-control rights ({rights}) over service '{svc.Name}' via {viaPrincipal}",
+                    $"As {user.Name}: sc config {svc.Name} binpath= \"cmd /c payload\"");
+            }
+            return true;
+        }
+
+        private string GetServiceSddl(string serviceName)
+        {
+            try
+            {
+                var proc = new System.Diagnostics.Process
+                {
+                    StartInfo = new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "sc.exe",
+                        Arguments = $"sdshow {serviceName}",
+                        RedirectStandardOutput = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+                proc.Start();
+                string sddl = proc.StandardOutput.ReadToEnd().Trim();
+                proc.WaitForExit();
+                return sddl;
+            }
+            catch { return null; }
         }
 
         // ── CHECK 1 ──────────────────────────────────────────────────
@@ -75,20 +335,20 @@ namespace SharpPrivHound.Collectors
                 {
                     graph.AddEdge(currentUserId, nid, "PHCanModifyService",
                         new Dictionary<string, object> { { "technique", "sc config binpath" }, { "mitre", "T1574.011" } });
-                    graph.AddFinding("SvcPerms", "HIGH", $"Modifiable service '{svc.Name}' runs as {svc.StartName}", "sc config binpath= \"cmd.exe /c payload\"");
+                    graph.AddFinding("SvcConfig", "HIGH", $"Modifiable service configuration for '{svc.Name}' (Check 32)", "sc config binpath= \"cmd.exe /c payload\"");
                     count++;
                 }
 
                 if (binWritable)
                 {
-                    graph.AddEdge(currentUserId, nid, "PHCanWriteBinary",
+                    graph.AddEdge(currentUserId, nid, "PHCanWriteServiceBinary",
                         new Dictionary<string, object> { { "technique", "Replace binary" }, { "mitre", "T1574.010" } });
-                    graph.AddFinding("SvcBin", "HIGH", $"Writable binary for '{svc.Name}': {bin}", "Replace binary with payload");
+                    graph.AddFinding("SvcBin", "HIGH", $"Writable service binary for '{svc.Name}': {bin} (Check 1)", "Replace binary with payload");
                     count++;
                 }
             }
 
-            Logger.Status($"Found {count} weak service(s)", count > 0 ? "finding" : "info");
+            Logger.Status($"Found {count} service permission issue(s)", count > 0 ? "finding" : "info");
         }
 
         // ── CHECK 2 ──────────────────────────────────────────────────
@@ -273,21 +533,7 @@ namespace SharpPrivHound.Collectors
         {
             try
             {
-                var proc = new System.Diagnostics.Process
-                {
-                    StartInfo = new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = "sc.exe",
-                        Arguments = $"sdshow {serviceName}",
-                        RedirectStandardOutput = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    }
-                };
-                proc.Start();
-                string sddl = proc.StandardOutput.ReadToEnd().Trim();
-                proc.WaitForExit();
-
+                string sddl = GetServiceSddl(serviceName);
                 if (string.IsNullOrEmpty(sddl)) return false;
 
                 string currentSid = WindowsIdentity.GetCurrent().User?.Value ?? "";

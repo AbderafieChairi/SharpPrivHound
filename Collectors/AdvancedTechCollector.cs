@@ -9,9 +9,9 @@ using SharpPrivHound.Utils;
 namespace SharpPrivHound.Collectors
 {
     /// <summary>
-    /// Check 24: Named Pipe Permissions — SYSTEM-owned pipes with permissive ACLs → impersonation.
     /// Check 26: WMI Event Subscriptions — writable consumer binaries/scripts.
     /// Check 27: WebClient Relay — WebClient service present + domain join → NTLM relay potential.
+    /// Named pipe checks moved to NamedPipes.NamedPipesCollector.
     /// </summary>
     public class AdvancedTechCollector : ICollector
     {
@@ -19,84 +19,8 @@ namespace SharpPrivHound.Collectors
 
         public void Execute(GraphBuilder graph)
         {
-            CheckNamedPipes(graph);
             CheckWMISubscriptions(graph);
             CheckWebClientRelay(graph);
-        }
-
-        // ── CHECK 24: Named Pipes ──────────────────────────────────
-        private void CheckNamedPipes(GraphBuilder graph)
-        {
-            Logger.Status("Checking named pipe permissions...", "info");
-            int count = 0;
-            string currentUserId = graph.NewId("user", Environment.UserName);
-            string systemNodeId = graph.NewId("target", "SYSTEM");
-
-            // High-value SYSTEM-owned pipes known to be impersonatable
-            string[] knownVulnerablePipes =
-            {
-                "spoolss",     // Print Spooler
-                "efsrpc",      // EFS (used in PetitPotam)
-                "lsarpc",      // LSARPC
-                "samr",        // SAM Remote Protocol
-                "netlogon"     // Netlogon
-            };
-
-            try
-            {
-                string[] allPipes = Directory.GetFiles(@"\\.\pipe\");
-                foreach (string pipePath in allPipes)
-                {
-                    string pipeName = pipePath.Replace(@"\\.\pipe\", "").ToLowerInvariant();
-
-                    bool isKnownVulnerable = false;
-                    foreach (string vp in knownVulnerablePipes)
-                        if (pipeName.Contains(vp)) { isKnownVulnerable = true; break; }
-
-                    if (!isKnownVulnerable) continue;
-
-                    // Check if we can open the pipe for reading (indicates permissive ACL)
-                    bool accessible = false;
-                    try
-                    {
-                        using var fs = new FileStream(pipePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1, FileOptions.None);
-                        accessible = true;
-                    }
-                    catch { }
-
-                    if (!accessible) continue;
-
-                    string nid = graph.NewId("pipe", pipeName);
-                    graph.AddNode(nid, new[] { "PHNamedPipe" }, new Dictionary<string, object>
-                    {
-                        { "name", $"PIPE:{pipeName}@{graph.Hostname}" },
-                        { "pipe_name", pipeName },
-                        { "pipe_path", pipePath },
-                        { "hostname", graph.Hostname }
-                    });
-
-                    graph.AddEdge(currentUserId, nid, "PHCanImpersonatePipe",
-                        new Dictionary<string, object>
-                        {
-                            { "mitre", "T1134.001" },
-                            { "technique", "ImpersonateNamedPipeClient → SYSTEM token" }
-                        });
-                    graph.AddEdge(nid, systemNodeId, "PHRunsAs");
-
-                    graph.AddFinding("NamedPipe", "HIGH",
-                        $"Accessible SYSTEM-owned pipe: \\\\.\\ pipe\\{pipeName}",
-                        "Connect to pipe and call ImpersonateNamedPipeClient to obtain SYSTEM token. Tools: PrintSpoofer, RoguePotato");
-
-                    Logger.Status($"Accessible SYSTEM pipe: {pipeName}", "finding");
-                    count++;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Status($"Error in NamedPipes: {ex.Message}", "warn");
-            }
-
-            Logger.Status($"Found {count} potentially impersonatable pipe(s)", count > 0 ? "finding" : "info");
         }
 
         // ── CHECK 26: WMI Event Subscriptions ─────────────────────

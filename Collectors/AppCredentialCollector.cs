@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 using SharpPrivHound.Interfaces;
@@ -123,7 +122,7 @@ namespace SharpPrivHound.Collectors
                                 {
                                     // Entropy in registry usually has a trailing null byte or something winpeace truncates
                                     // but we try the full blob first
-                                    byte[] decrypted = ProtectedData.Unprotect(encryptedData, entropy, DataProtectionScope.CurrentUser);
+                                    byte[] decrypted = CryptoUtils.Unprotect(encryptedData, entropy);
                                     string creds = Encoding.Unicode.GetString(decrypted);
 
                                     graph.AddFinding("OpenVPN Credentials Recovered", "HIGH", $"Recovered credentials from OpenVPN config: {config}", "Stored credentials extracted from DPAPI.");

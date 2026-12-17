@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+
+namespace SharpPrivHound.Collectors.NamedPipes
+{
+    internal class NamedPipeInfo
+    {
+        public string Name { get; }
+        public string Sddl { get; }
+        public string OwnerSid { get; set; }
+
+        public NamedPipeInfo(string name, string sddl)
+        {
+            Name = name;
+            Sddl = sddl;
+        }
+    }
+
+    internal class NamedPipeSecurityIssue
+    {
+        public string Name { get; }
+        public string Sddl { get; }
+        public List<PipeAce> LowPrivAces { get; } = new List<PipeAce>();
+        public List<PipeProcessInfo> ServerProcesses { get; } = new List<PipeProcessInfo>();
+        public bool HasPrivilegedServer => ServerProcesses.Exists(p => p.IsHighPrivilege);
+
+        public NamedPipeSecurityIssue(string name, string sddl)
+        {
+            Name = name;
+            Sddl = sddl;
+        }
+    }
+
+    internal class PipeAce
+    {
+        public string Principal { get; set; } = "";
+        public string Sid { get; set; } = "";
+        public string Rights { get; set; } = "";
+        public bool IsWrite { get; set; }
+    }
+
+    internal class PipeProcessInfo
+    {
+        public int Pid { get; set; }
+        public string ProcessName { get; set; } = "";
+        public string UserName { get; set; } = "";
+        public string UserSid { get; set; } = "";
+        public bool IsHighPrivilege { get; set; }
+    }
+}

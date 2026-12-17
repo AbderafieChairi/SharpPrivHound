@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build: prod (Release)",
+      "detail": "Build SharpPrivHound as a single self-contained Release exe (SharpPriv.exe)",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/SharpPrivHound.csproj",
+        "-c",
+        "Release",
+        "-nologo"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "clean",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "clean",
+        "${workspaceFolder}/SharpPrivHound.csproj",
+        "-c",
+        "Release",
+        "-nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

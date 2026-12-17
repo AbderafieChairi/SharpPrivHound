@@ -130,7 +130,7 @@ namespace SharpPrivHound.Collectors
 
                         if (!Directory.Exists(searchSubDir)) continue;
 
-                        string[] found = pattern.Contains('*')
+                        string[] found = pattern.Contains("*")
                             ? Directory.GetFiles(searchSubDir, pattern, SearchOption.AllDirectories)
                             : Directory.GetFiles(searchSubDir, pattern, SearchOption.AllDirectories);
 

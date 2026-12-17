@@ -37,7 +37,7 @@ The result: multi-hop escalation chains become **visible**, **queryable with Cyp
 ```
 CurrentUser ─PHCanAccessProfile─→ UserA's Profile
   ─PHProfileContains─→ .git-credentials ─PHContainsCreds─→ ...
-    ─PHCanLoginAs─→ UserB ─PHCanWriteBinary─→ VulnService ─PHRunsAs─→ SYSTEM
+    ─PHCanLoginAs─→ UserB ─PHCanWriteServiceBinary─→ VulnService ─PHRunsAs─→ SYSTEM
 ```
 
 ![](./assets/privesc2.png)
@@ -113,18 +113,27 @@ This is what separates SharpPrivHound from traditional tools. Instead of listing
 
 ### 2. Register custom node icons (once per BH instance)
 
-Custom icons give your nodes distinct visuals instead of the default "?" icon.
+Custom icons give your nodes distinct visuals instead of the default "?" icon. SharpPrivHound can now automate this process.
 
 ```powershell
-# Generate the icon definition file
-.\SharpPrivHound.exe -OutputFormat BloodHound-customnodes
-# → Outputs privhound_customnodes.json
+# OPTION A: Standalone Upload (Recommended)
+.\SharpPriv.exe upload-icons -BURL http://192.168.1.10:8080 -Token "your_jwt_token"
 
-# Upload to BloodHound CE (using provided script or manual)
-# See Project Structure for helper scripts
+# OPTION B: Automatic Upload (During Collection)
+.\SharpPriv.exe -BURL http://192.168.1.10:8080 -Token "your_jwt_token"
 ```
 
-### 3. Upload and Query
+### 3. Output Formats
+
+```powershell
+# Basic JSON output (default)
+.\SharpPriv.exe
+
+# Compressed ZIP output (zips both results and custom nodes)
+.\SharpPriv.exe -OutputFormat Zip
+```
+
+### 4. Upload and Query
 
 - Navigate to **Administration → File Ingest** in BloodHound.
 - Drag and drop the generated `.json` file.
