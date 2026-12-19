@@ -67,7 +67,8 @@ namespace SharpPrivHound
                 new SharpPrivHound.Collectors.AppCmdSecurityCollector(),
                 new SharpPrivHound.Collectors.DeepAdCollector(),
                 new SharpPrivHound.Collectors.PatchCveCollector(),
-                new SharpPrivHound.Collectors.EventsUserCollector()
+                new SharpPrivHound.Collectors.EventsUserCollector(),
+                new SharpPrivHound.Collectors.PowerShell4104Collector(options.ExtraOptions)
             };
 
             foreach (ICollector collector in collectors)
@@ -142,6 +143,8 @@ namespace SharpPrivHound
             Console.WriteLine("  -NoCredTest      Skip credential validation and cross-user credential checks");
             Console.WriteLine("  -SkipChecks      Skip comma-separated modules");
             Console.WriteLine("  -e KEY=VALUE     Set collector option (e.g. ROOT_DIR=C:\\path for FileAnalysis)");
+            Console.WriteLine("                   FETCH_SCRIPT=TRUE  Show full script text in console for PowerShell4104");
+            Console.WriteLine("                   SAVE_SCRIPT=path   Save reconstructed scripts as <hash>.txt to path");
         }
     }
 }

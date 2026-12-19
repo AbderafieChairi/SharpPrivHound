@@ -25,6 +25,31 @@
       }
     },
     {
+      "label": "build: release-optimized",
+      "detail": "Release build with full optimization, deterministic output, and trimmed symbols",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/SharpPrivHound.csproj",
+        "-c",
+        "Release",
+        "-nologo",
+        "/p:Optimize=true",
+        "/p:DebugType=none",
+        "/p:DebugSymbols=false",
+        "/p:Deterministic=true",
+        "/p:TieredCompilation=false"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
       "label": "clean",
       "type": "shell",
       "command": "dotnet",
