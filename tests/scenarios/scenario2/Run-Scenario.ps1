@@ -55,7 +55,7 @@ $log  = Join-Path $LabDir 'privhound.log'
 Remove-Item $json, $log -Force -ErrorAction SilentlyContinue
 
 # 3. Run SharpPrivHound as the RUNNER (PHUser1) via a no-time-trigger task.
-$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
+$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -M ScheduledTasks -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
 $action  = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument $cmdArgs
 Register-ScheduledTask -TaskName $RunTaskName -Action $action `
     -User $RunnerUser -Password $RunnerPassword -RunLevel Limited -Force | Out-Null
@@ -63,7 +63,7 @@ Write-Host "[run] launching SharpPrivHound as $RunnerUser ..." -ForegroundColor 
 Start-ScheduledTask -TaskName $RunTaskName
 
 # 4. Wait for completion
-$deadline = (Get-Date).AddSeconds(90)
+$deadline = (Get-Date).AddSeconds(240)
 $idleNotRunning = 0
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 2

@@ -10,7 +10,7 @@
 param(
     [string]$RunnerUser  = 'PHUser1',
     [string]$PipeUser    = 'PHUser2',
-    [string]$PipeName    = 'PHVulnPipe',
+    [string]$PipeName    = 'CustomVulnPipe',
     [string]$LabDir      = 'C:\PHLab4',
     [string]$RunTaskName = 'PHLabRun4',
     [string]$PipeTaskName = 'PHPipeServer4'

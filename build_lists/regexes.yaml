@@ -403,11 +403,7 @@ regular_expresions:
       '
   - name: Heroku API Key
     regex: '[hH][eE][rR][oO][kK][uU].{0,30}[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}'
-  - name: Hubspot API Key
-    regex: '[''"][a-h0-9]{8}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{4}-[a-h0-9]{12}[''"]
 
-      '
-    caseinsensitive: true
   - name: Instatus API Key
     regex: '(instatus[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
 
@@ -552,10 +548,6 @@ regular_expresions:
     regex: 'sk-[A-Za-z0-9]{48}
 
       '
-  - name: ORB Intelligence Access Key
-    regex: '[''"][a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[''"]
-
-      '
   - name: Pastebin API Key
     regex: '(pastebin[a-z0-9_ \.,\-]{0,25})(=|>|:=|\|\|:|<=|=>|:).{0,5}[''"]([a-z0-9]{32})[''"]
 
@@ -634,14 +626,6 @@ regular_expresions:
       '
   - name: Readme API token
     regex: 'rdme_[a-z0-9]{70}
-
-      '
-  - name: Sendbird Access ID
-    regex: '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})
-
-      '
-  - name: Sendbird Access Token
-    regex: '([a-f0-9]{40})
 
       '
     falsePositives: true
@@ -741,10 +725,6 @@ regular_expresions:
       '
   - name: Typeform API Key
     regex: 'tfp_[a-z0-9_\.=\-]{59}
-
-      '
-  - name: URLScan API Key
-    regex: '[''"][a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[''"]
 
       '
   - name: Vault Token

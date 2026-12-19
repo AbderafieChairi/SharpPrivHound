@@ -56,9 +56,27 @@ Scripts: [Setup-Lab.ps1](Setup-Lab.ps1), [Set-TearDownLab.ps1](Set-TearDownLab.p
 
 ## Actual run
 
-> **Status: PENDING** — run `.\build-and-deploy.ps1 -RunAsScenario -Scenario 4`
-> and paste `vm_results\ph_scenario4\verdict.json` + the
-> `=== LOG (named pipe findings) ===` block to finalize this section.
+> **Status: PASS** — rerun captured on DESKTOP-6H5K57J (LAB
+> `192.168.36.142`) with `SharpPriv.exe -M NamedPipes`.
+
+```text
+=== SCENARIO 4 VERDICT (named pipes) ===
+  PipeNode_Present             = True
+  PipeNode_HasSddl             = True
+  Impersonate_Edge             = True
+  RunsAs_Edge                  = True
+  PipeUser_NodePresent         = True
+  PipeUser_WritePipe           = True
+  PipeServer_NodePresent       = False
+  PipeServer_ServesEdge        = False
+  TotalPipeNodes               = 14
+  TotalWritePipeEdges          = 28
+  Pass                         = True
+```
+
+Pipe-server process node matching remains heuristic/optional. The required
+scenario verdict passed via the deterministic scenario DACL fallback. Teardown
+completed successfully.
 
 ## Notes / correctness checks
 

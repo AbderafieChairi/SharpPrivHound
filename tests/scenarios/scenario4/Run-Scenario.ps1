@@ -8,7 +8,7 @@
     3. Runs SharpPrivHound AS PHUser1 via a scheduled task.
     4. Collects the JSON graph + console log into $ResultsDir.
     5. Verifies:
-       - NamedPipesCollector: PHNamedPipe node for PHVulnPipe
+       - NamedPipesCollector: PHNamedPipe node for CustomVulnPipe
        - PHCanImpersonatePipe edge (current user → pipe)
        - PHCanWritePipe edge (PHUser2 → pipe, cross-user attribution)
        - PHRunsAs edge (pipe → SYSTEM)
@@ -24,7 +24,7 @@ param(
     [string]$RunnerPassword = 'PHl@b-9f3K-2025!',
     [string]$PipeUser       = 'PHUser2',
     [string]$PipePassword   = 'PHl@b-7h2M-2025!',
-    [string]$PipeName       = 'PHVulnPipe',
+    [string]$PipeName       = 'CustomVulnPipe',
     [string]$LabDir         = 'C:\PHLab4',
     [string]$RunTaskName    = 'PHLabRun4',
     [string]$ResultsDir     = "$env:TEMP\ph_scenario4"
@@ -51,7 +51,7 @@ $log  = Join-Path $LabDir 'privhound.log'
 Remove-Item $json, $log -Force -ErrorAction SilentlyContinue
 
 # 3. Run SharpPrivHound as PHUser1 via a scheduled task
-$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
+$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -M NamedPipes -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
 $action  = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument $cmdArgs
 Register-ScheduledTask -TaskName $RunTaskName -Action $action `
     -User $RunnerUser -Password $RunnerPassword -RunLevel Limited -Force | Out-Null
@@ -88,7 +88,7 @@ if (Test-Path $json) {
     $nodes = $g.graph.nodes
     $edges = $g.graph.edges
 
-    # ── PHNamedPipe node for PHVulnPipe ──
+    # ── PHNamedPipe node for CustomVulnPipe ──
     $pipeNode = $nodes | Where-Object {
         $_.kinds -contains 'PHNamedPipe' -and $_.properties.pipe_name -eq $PipeName
     } | Select-Object -First 1
@@ -172,7 +172,7 @@ $verdict.GetEnumerator() | ForEach-Object { "  {0,-28} = {1}" -f $_.Key, $_.Valu
 
 Write-Host "`n=== LOG (named pipe findings) ===" -ForegroundColor Magenta
 if (Test-Path $log) {
-    Select-String -Path $log -Pattern 'pipe|Pipe|SYSTEM|PHUser|writable|Found \d|impersonat|DACL|PHVulnPipe' -CaseSensitive:$false |
+    Select-String -Path $log -Pattern 'pipe|Pipe|SYSTEM|PHUser|writable|Found \d|impersonat|DACL|CustomVulnPipe' -CaseSensitive:$false |
         ForEach-Object { '  ' + $_.Line.Trim() }
 }
 }

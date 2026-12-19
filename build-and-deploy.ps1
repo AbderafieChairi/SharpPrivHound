@@ -50,7 +50,7 @@ $vmTempFwd  = "C:/Users/user/AppData/Local/Temp/ph_scenario$Scenario"
 if ($TearDown) {
     Info "Tearing down scenario-$Scenario lab on the VM ($SshHost) ..."
     ssh $SshHost "if not exist $vmScenDir mkdir $vmScenDir"
-    if ([int]$Scenario -le 4) {
+    if ([int]$Scenario -le 7) {
         scp (Join-Path $localScen 'Set-TearDownLab.ps1') "${SshHost}:$vmScenFwd/"
         ssh $SshHost "powershell -NoProfile -ExecutionPolicy Bypass -File $vmScenDir\Set-TearDownLab.ps1"
     } else {
@@ -85,7 +85,7 @@ if ($RunAsScenario) {
     # 3a. Run the selected scenario harness on the VM (setup -> run as PHUser1 -> teardown)
     Info "Running scenario-$Scenario harness on the VM ..."
     ssh $SshHost "if not exist $vmScenDir mkdir $vmScenDir"
-    if ([int]$Scenario -le 4) {
+    if ([int]$Scenario -le 7) {
         scp (Join-Path $localScen 'Setup-Lab.ps1') `
             (Join-Path $localScen 'Set-TearDownLab.ps1') `
             (Join-Path $localScen 'Run-Scenario.ps1') `

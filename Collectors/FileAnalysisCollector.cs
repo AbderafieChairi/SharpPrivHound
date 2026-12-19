@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -11,15 +13,68 @@ namespace SharpPrivHound.Collectors
     public class FileAnalysisCollector : ICollector
     {
         public string Name => "FileAnalysis";
-        public void PrintConsole(GraphBuilder graph) => CollectorConsole.PrintSection(graph, Name);
+        public void PrintConsole(GraphBuilder graph)
+        {
+            Logger.ConsoleSection(Name);
+
+            var findings = graph.GetCollectorFindings();
+            if (findings.Count == 0)
+            {
+                Logger.ConsoleResult("No findings.", false);
+                return;
+            }
+
+            int shown = 0;
+            for (int i = 0; i < findings.Count && shown < 250; i++)
+            {
+                var finding = findings[i];
+                Console.ForegroundColor =
+                    finding.Severity.Equals("CRITICAL", StringComparison.OrdinalIgnoreCase)
+                        ? ConsoleColor.Red
+                        : finding.Severity.Equals("HIGH", StringComparison.OrdinalIgnoreCase)
+                            ? ConsoleColor.Yellow
+                            : finding.Severity.Equals("MEDIUM", StringComparison.OrdinalIgnoreCase)
+                                ? ConsoleColor.Cyan
+                                : ConsoleColor.Gray;
+                Console.WriteLine($"  [{finding.Severity}] {finding.Check}: {finding.Description}");
+                Console.ResetColor();
+
+                if (i < _consoleMatchDetails.Count &&
+                    string.Equals(_consoleMatchDetails[i].Check, finding.Check, StringComparison.Ordinal))
+                {
+                    PrintConsoleMatchDetail(_consoleMatchDetails[i]);
+                }
+
+                shown++;
+            }
+        }
 
         private const int MaxRoots = 16;
         private const int MaxDepth = 8;
         private const int MaxDirectories = 10000;
         private const int MaxFiles = 20000;
+        private const int MaxDirectoriesPerRoot = 2000;
+        private const int MaxFilesPerRoot = 3500;
         private const int MaxCatalogMatches = 5000;
         private const int MaxRegexMatches = 2000;
-        private const long MaxTextFileSize = 10 * 1024 * 1024;
+        private const long MaxCatalogFileSize = 10 * 1024 * 1024;
+        private const long MaxRegexFileSize = 2 * 1024 * 1024;
+        private const int MaxLineLength = 4096;
+        private const int MaxConsoleLineSamples = 5;
+        private const int MaxConsoleValueLength = 200;
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(100);
+        private readonly List<ConsoleMatchDetail> _consoleMatchDetails = new List<ConsoleMatchDetail>();
+        private readonly string _rootDir;
+
+        public FileAnalysisCollector(IReadOnlyDictionary<string, string> extraOptions = null)
+        {
+            if (extraOptions != null &&
+                extraOptions.TryGetValue("ROOT_DIR", out string rootDir) &&
+                !string.IsNullOrWhiteSpace(rootDir))
+            {
+                _rootDir = rootDir.Trim();
+            }
+        }
 
         private sealed class SensitiveConfig
         {
@@ -96,19 +151,82 @@ namespace SharpPrivHound.Collectors
             public string RemoveRegex;
             public string RemovePath;
             public bool JustListFile;
+            public Regex[] CompiledBadRegex;
+            public Regex[] CompiledVeryBadRegex;
+            public Regex[] CompiledGoodRegex;
+            public Regex[] CompiledLineGrep;
+            public Regex[] CompiledRemoveRegex;
+            public Regex[] CompiledRemovePath;
+        }
+
+        private sealed class ScanSnapshot
+        {
+            public readonly List<string> Files = new List<string>();
+            public readonly List<string> Directories = new List<string>();
+            public readonly List<string> TextFiles = new List<string>();
+        }
+
+        private sealed class CompiledRegexRule
+        {
+            public RegexEntry Entry;
+            public Regex PatternRegex;
+            public Regex ExtraGrepRegex;
+            public string RequiredLiteral;
+            public StringComparison LiteralComparison;
+        }
+
+        private readonly struct ScannableLine
+        {
+            public readonly int LineNumber;
+            public readonly string Text;
+
+            public ScannableLine(int lineNumber, string text)
+            {
+                LineNumber = lineNumber;
+                Text = text;
+            }
+        }
+
+        private sealed class LineMatchSample
+        {
+            public int LineNumber;
+            public string Pattern;
+            public string MatchedValue;
+            public int MatchIndex;
+            public string LineText;
+        }
+
+        private sealed class ConsoleMatchDetail
+        {
+            public string Check;
+            public string Pattern;
+            public string PathRegex;
+            public List<LineMatchSample> LineSamples;
+        }
+
+        private sealed class RegexMatchResult
+        {
+            public string File;
+            public string SecretCategory;
+            public string Pattern;
+            public int LineNumber;
+            public string MatchedValue;
+            public int MatchIndex;
+            public string LineText;
         }
 
         public void Execute(GraphBuilder graph)
         {
+            _consoleMatchDetails.Clear();
             Logger.Status("Running bounded PEASS file analysis...", "info");
 
             var roots = GetRoots();
             var catalogPatterns = LoadCatalogPatterns();
             var regexCategories = LoadRegexCategories();
+            var snapshot = CollectScanSnapshot(roots);
 
-            var catalogMatches = FindCatalogMatches(graph, roots, catalogPatterns);
-            var textFiles = EnumerateTextFiles(roots);
-            var regexMatchCount = ScanRegexes(graph, textFiles, regexCategories);
+            var catalogMatches = FindCatalogMatches(graph, snapshot, catalogPatterns);
+            var regexMatchCount = ScanRegexes(graph, snapshot.TextFiles, regexCategories);
 
             Logger.Status(
                 $"File analysis found {catalogMatches} catalog match(es) and {regexMatchCount} regex match(es)",
@@ -253,8 +371,15 @@ namespace SharpPrivHound.Collectors
             return null;
         }
 
+        private static string WildcardToSegmentRegex(string pattern)
+        {
+            return Regex.Escape(pattern ?? "")
+                .Replace("\\*", "[^/]*")
+                .Replace("\\?", "[^/]");
+        }
+
         private static void FlattenCatalogFiles(string category, IEnumerable<SensitiveFileEntry> entries,
-            ICollection<CatalogPattern> patterns)
+            ICollection<CatalogPattern> patterns, string parentDirRegex = null)
         {
             if (entries == null) return;
 
@@ -265,42 +390,128 @@ namespace SharpPrivHound.Collectors
                 if (value?.Disable != null &&
                     value.Disable.Exists(v => v.Equals("winpeas", StringComparison.OrdinalIgnoreCase)))
                     continue;
+
+                string scopedPath = !string.IsNullOrEmpty(parentDirRegex)
+                    ? parentDirRegex + "/" + WildcardToSegmentRegex(entry.Name)
+                    : null;
+
                 if (value == null)
                 {
                     patterns.Add(new CatalogPattern
                     {
                         Category = category,
                         Pattern = entry.Name,
+                        CheckExtraPath = scopedPath != null ? scopedPath + "$" : null,
                         Type = "f"
                     });
                     continue;
                 }
 
-                if (!string.IsNullOrEmpty(value.CheckExtraPath) ||
-                    value.Files == null ||
-                    value.Files.Count == 0 ||
-                    string.Equals(value.Type, "d", StringComparison.OrdinalIgnoreCase))
+                bool hasChildren = value.Files != null && value.Files.Count > 0;
+                if (!hasChildren || !string.IsNullOrEmpty(value.CheckExtraPath) || value.JustListFile == true)
                 {
-                    patterns.Add(new CatalogPattern
-                    {
-                        Category = category,
-                        Pattern = entry.Name,
-                        CheckExtraPath = value.CheckExtraPath,
-                        Type = value.Type ?? "f",
-                        BadRegex = value.BadRegex,
-                        VeryBadRegex = value.VeryBadRegex,
-                        GoodRegex = value.GoodRegex,
-                        LineGrep = value.LineGrep,
-                        OnlyBadLines = value.OnlyBadLines == true,
-                        RemoveEmptyLines = value.RemoveEmptyLines == true,
-                        RemoveRegex = value.RemoveRegex,
-                        RemovePath = value.RemovePath,
-                        JustListFile = value.JustListFile == true
-                    });
+                    string extraPath = !string.IsNullOrEmpty(value.CheckExtraPath)
+                        ? value.CheckExtraPath
+                        : (scopedPath != null ? scopedPath + "$" : null);
+                    patterns.Add(BuildCatalogPattern(
+                        category,
+                        entry.Name,
+                        extraPath,
+                        value.Type ?? "f",
+                        value.BadRegex,
+                        value.VeryBadRegex,
+                        value.GoodRegex,
+                        value.LineGrep,
+                        value.OnlyBadLines == true,
+                        value.RemoveEmptyLines == true,
+                        value.RemoveRegex,
+                        value.RemovePath,
+                        value.JustListFile == true));
                 }
 
-                FlattenCatalogFiles(category, value.Files, patterns);
+                if (hasChildren)
+                {
+                    string childParentRegex = !string.IsNullOrEmpty(parentDirRegex)
+                        ? scopedPath
+                        : "(?:^|/)" + WildcardToSegmentRegex(entry.Name);
+                    FlattenCatalogFiles(category, value.Files, patterns, childParentRegex);
+                }
             }
+        }
+
+        private static CatalogPattern BuildCatalogPattern(
+            string category, string pattern, string checkExtraPath, string type,
+            string badRegex, string veryBadRegex, string goodRegex, string lineGrep,
+            bool onlyBadLines, bool removeEmptyLines, string removeRegex,
+            string removePath, bool justListFile)
+        {
+            return new CatalogPattern
+            {
+                Category = category,
+                Pattern = pattern,
+                CheckExtraPath = checkExtraPath,
+                Type = type,
+                BadRegex = badRegex,
+                VeryBadRegex = veryBadRegex,
+                GoodRegex = goodRegex,
+                LineGrep = lineGrep,
+                OnlyBadLines = onlyBadLines,
+                RemoveEmptyLines = removeEmptyLines,
+                RemoveRegex = removeRegex,
+                RemovePath = removePath,
+                JustListFile = justListFile,
+                CompiledBadRegex = CompileSeparatedRegexes(badRegex),
+                CompiledVeryBadRegex = CompileSeparatedRegexes(veryBadRegex),
+                CompiledGoodRegex = CompileSeparatedRegexes(goodRegex),
+                CompiledLineGrep = CompileSeparatedRegexes(lineGrep),
+                CompiledRemoveRegex = CompileSeparatedRegexes(removeRegex),
+                CompiledRemovePath = CompileSeparatedRegexes(removePath)
+            };
+        }
+
+        private static Regex[] CompileSeparatedRegexes(string pattern)
+        {
+            if (string.IsNullOrEmpty(pattern)) return null;
+            var compiled = new List<Regex>();
+            foreach (string part in pattern.Split('|'))
+            {
+                string trimmed = part.Trim().Trim('\'', '"');
+                if (trimmed.Length == 0) continue;
+                try
+                {
+                    compiled.Add(new Regex(trimmed, RegexOptions.IgnoreCase, RegexTimeout));
+                }
+                catch { }
+            }
+            return compiled.Count > 0 ? compiled.ToArray() : null;
+        }
+
+        private static bool TryMatchCompiledRegexes(string text, Regex[] regexes,
+            out Regex matchedRegex, out Match match)
+        {
+            matchedRegex = null;
+            match = null;
+            if (regexes == null || text == null) return false;
+            foreach (Regex regex in regexes)
+            {
+                try
+                {
+                    Match candidate = regex.Match(text);
+                    if (candidate.Success)
+                    {
+                        matchedRegex = regex;
+                        match = candidate;
+                        return true;
+                    }
+                }
+                catch (RegexMatchTimeoutException) { }
+            }
+            return false;
+        }
+
+        private static bool MatchesCompiledRegexes(string text, Regex[] regexes)
+        {
+            return TryMatchCompiledRegexes(text, regexes, out _, out _);
         }
 
         private List<RegexEntry> LoadRegexCategories()
@@ -337,8 +548,8 @@ namespace SharpPrivHound.Collectors
                         {
                             Name = SimpleYamlParser.AsString(
                                 SimpleYamlParser.GetValue(regex, "name")),
-                            Pattern = SimpleYamlParser.AsString(
-                                SimpleYamlParser.GetValue(regex, "regex")),
+                            Pattern = (SimpleYamlParser.AsString(
+                                SimpleYamlParser.GetValue(regex, "regex")) ?? "").Trim('\r', '\n'),
                             CaseInsensitive = SimpleYamlParser.AsBool(
                                 SimpleYamlParser.GetValue(regex, "caseinsensitive")),
                             FalsePositives = SimpleYamlParser.AsBool(
@@ -363,8 +574,31 @@ namespace SharpPrivHound.Collectors
             return entries;
         }
 
-        private static List<string> GetRoots()
+        private List<string> GetRoots()
         {
+            if (!string.IsNullOrEmpty(_rootDir))
+            {
+                string resolvedRoot;
+                try
+                {
+                    resolvedRoot = Path.GetFullPath(_rootDir);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Status($"Invalid ROOT_DIR '{_rootDir}': {ex.Message}", "warn");
+                    return new List<string>();
+                }
+
+                if (!Directory.Exists(resolvedRoot))
+                {
+                    Logger.Status($"ROOT_DIR does not exist: {resolvedRoot}", "warn");
+                    return new List<string>();
+                }
+
+                Logger.Status($"Restricting FileAnalysis scan to ROOT_DIR: {resolvedRoot}", "info");
+                return new List<string> { resolvedRoot };
+            }
+
             var roots = new List<string>();
             void Add(string path)
             {
@@ -373,14 +607,12 @@ namespace SharpPrivHound.Collectors
                     roots.Add(path);
             }
 
+            // Add most-specific roots first so the shared visitedDirs set in
+            // CollectScanSnapshot deduplicates overlapping subtrees under SystemDrive.
             Add(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             Add(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
             Add(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
             Add(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
-            Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
-            Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
-            Add(Environment.GetEnvironmentVariable("SystemRoot"));
-            Add(Environment.GetEnvironmentVariable("SystemDrive"));
 
             string usersRoot = Path.Combine(
                 Environment.GetEnvironmentVariable("SystemDrive") ?? "C:",
@@ -395,89 +627,237 @@ namespace SharpPrivHound.Collectors
                 catch { }
             }
 
+            Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
+            Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
+            Add(Environment.GetEnvironmentVariable("SystemRoot"));
+            Add(Environment.GetEnvironmentVariable("SystemDrive"));
+
             if (roots.Count > MaxRoots) roots.RemoveRange(MaxRoots, roots.Count - MaxRoots);
             return roots;
         }
 
-        private int FindCatalogMatches(GraphBuilder graph, IEnumerable<string> roots,
+        private static readonly HashSet<string> PrunedDirectoryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "$Recycle.Bin", "Recycle Bin", "System Volume Information",
+            "WinSxS", "System32", "SysWOW64", "servicing", "Installer",
+            "SoftwareDistribution", "Assembly", "WinStore", "Packages",
+            "Windows Defender", "Windows Defender Advanced Threat Protection",
+            "node_modules", "Cache", "Code Cache", "GPUCache", "ShaderCache"
+        };
+
+        private static readonly HashSet<string> AllowedTextExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".txt", ".text", ".md", ".markdown", ".toml", ".rtf",
+            ".cnf", ".conf", ".config", ".json", ".yml", ".yaml", ".xml", ".xaml",
+            ".py", ".js", ".html", ".c", ".cpp", ".pl", ".rb", ".smali", ".java", ".php",
+            ".bat", ".ps1", ".ini", ".properties", ".env", ".cfg", ".csv"
+        };
+
+        private static bool ShouldPruneDirectory(string dirPath)
+        {
+            string name = Path.GetFileName(dirPath);
+            if (string.IsNullOrEmpty(name)) return false;
+            if (PrunedDirectoryNames.Contains(name)) return true;
+
+            // Skip .git/objects pack store while keeping .git/config and metadata
+            if (name.Equals("objects", StringComparison.OrdinalIgnoreCase) &&
+                Path.GetFileName(Path.GetDirectoryName(dirPath) ?? "")
+                    .Equals(".git", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            try
+            {
+                if ((File.GetAttributes(dirPath) & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            catch
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static ScanSnapshot CollectScanSnapshot(IEnumerable<string> roots)
+        {
+            var snapshot = new ScanSnapshot();
+            var visitedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string root in roots)
+            {
+                if (snapshot.Files.Count >= MaxFiles && snapshot.Directories.Count >= MaxDirectories)
+                    break;
+                if (!visitedDirs.Add(root)) continue;
+
+                var pending = new Stack<Tuple<string, int>>();
+                pending.Push(Tuple.Create(root, 0));
+                int rootDirs = 0;
+                int rootFiles = 0;
+
+                while (pending.Count > 0 &&
+                       rootDirs < MaxDirectoriesPerRoot &&
+                       rootFiles < MaxFilesPerRoot &&
+                       (snapshot.Files.Count < MaxFiles || snapshot.Directories.Count < MaxDirectories))
+                {
+                    Tuple<string, int> item = pending.Pop();
+                    if (item.Item2 > MaxDepth) continue;
+                    rootDirs++;
+
+                    try
+                    {
+                        if (snapshot.Files.Count < MaxFiles && rootFiles < MaxFilesPerRoot)
+                        {
+                            foreach (string file in Directory.GetFiles(item.Item1))
+                            {
+                                if (file.IndexOf("$Recycle.Bin", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    file.IndexOf("Recycle Bin", StringComparison.OrdinalIgnoreCase) >= 0)
+                                    continue;
+                                if (!seenFiles.Add(file)) continue;
+
+                                snapshot.Files.Add(file);
+                                rootFiles++;
+
+                                string ext = Path.GetExtension(file);
+                                if (AllowedTextExtensions.Contains(ext))
+                                {
+                                    try
+                                    {
+                                        var info = new FileInfo(file);
+                                        if (info.Exists && info.Length > 0 && info.Length <= MaxRegexFileSize)
+                                            snapshot.TextFiles.Add(file);
+                                    }
+                                    catch { }
+                                }
+
+                                if (snapshot.Files.Count >= MaxFiles || rootFiles >= MaxFilesPerRoot)
+                                    break;
+                            }
+                        }
+
+                        if (item.Item2 < MaxDepth)
+                        {
+                            foreach (string dir in Directory.GetDirectories(item.Item1))
+                            {
+                                if (ShouldPruneDirectory(dir)) continue;
+                                if (!visitedDirs.Add(dir)) continue;
+
+                                if (snapshot.Directories.Count < MaxDirectories)
+                                    snapshot.Directories.Add(dir);
+                                pending.Push(Tuple.Create(dir, item.Item2 + 1));
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            return snapshot;
+        }
+
+        private int FindCatalogMatches(GraphBuilder graph, ScanSnapshot snapshot,
             IEnumerable<CatalogPattern> patterns)
         {
             int matchCount = 0;
             var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string currentUserId = graph.NewId("user", Environment.UserName);
 
-            foreach (string root in roots)
+            var exactFileMap = new Dictionary<string, List<CatalogPattern>>(StringComparer.OrdinalIgnoreCase);
+            var exactDirMap = new Dictionary<string, List<CatalogPattern>>(StringComparer.OrdinalIgnoreCase);
+            var wildcardFilePatterns = new List<Tuple<CatalogPattern, Regex>>();
+            var wildcardDirPatterns = new List<Tuple<CatalogPattern, Regex>>();
+            var extraFilePatterns = new List<Tuple<CatalogPattern, Regex>>();
+            var extraDirPatterns = new List<Tuple<CatalogPattern, Regex>>();
+            IndexCatalogPatterns(patterns, exactFileMap, exactDirMap,
+                wildcardFilePatterns, wildcardDirPatterns, extraFilePatterns, extraDirPatterns);
+
+            var candidates = new List<Tuple<string, bool>>(snapshot.Files.Count + snapshot.Directories.Count);
+            foreach (string file in snapshot.Files)
+                candidates.Add(Tuple.Create(file, false));
+            foreach (string directory in snapshot.Directories)
+                candidates.Add(Tuple.Create(directory, true));
+
+            foreach (Tuple<string, bool> candidate in candidates)
             {
-                var candidates = new List<Tuple<string, bool>>();
-                foreach (string file in EnumerateFiles(root))
-                    candidates.Add(Tuple.Create(file, false));
-                foreach (string directory in EnumerateDirectories(root))
-                    candidates.Add(Tuple.Create(directory, true));
+                string file = candidate.Item1;
+                bool isDirectory = candidate.Item2;
+                string fileName = Path.GetFileName(file);
+                string normalizedPath = null;
 
-                foreach (Tuple<string, bool> candidate in candidates)
+                var matchedCatalogs = new List<CatalogPattern>();
+                var exactMap = isDirectory ? exactDirMap : exactFileMap;
+                if (!string.IsNullOrEmpty(fileName) && exactMap.TryGetValue(fileName, out var exactList))
+                    matchedCatalogs.AddRange(exactList);
+
+                if (!string.IsNullOrEmpty(fileName))
                 {
-                    string file = candidate.Item1;
-                    if (file.IndexOf("$Recycle.Bin", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        file.IndexOf("Recycle Bin", StringComparison.OrdinalIgnoreCase) >= 0)
-                        continue;
-                    bool isDirectory = candidate.Item2;
-                    foreach (CatalogPattern catalog in patterns)
+                    foreach (var wp in (isDirectory ? wildcardDirPatterns : wildcardFilePatterns))
                     {
-                        if (matchCount >= MaxCatalogMatches) break;
-                        if (isDirectory != string.Equals(catalog.Type, "d",
-                            StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        bool matched = false;
-                        if (!string.IsNullOrEmpty(catalog.CheckExtraPath))
+                        try
                         {
-                            try
-                            {
-                                string normalized = file.Replace('\\', '/');
-                                matched = Regex.IsMatch(normalized, catalog.CheckExtraPath,
-                                    RegexOptions.IgnoreCase);
-                            }
-                            catch { }
+                            if (wp.Item2.IsMatch(fileName))
+                                matchedCatalogs.Add(wp.Item1);
                         }
-                        else
-                        {
-                            matched = WildcardMatch(Path.GetFileName(file), catalog.Pattern);
-                        }
-
-                        if (!matched || !seenPaths.Add(file)) continue;
-                        if (!string.IsNullOrEmpty(catalog.RemovePath) &&
-                            MatchesSeparatedRegex(file, catalog.RemovePath))
-                            continue;
-
-                        var lineMatches = AnalyzeCatalogFile(file, catalog);
-                        if (!catalog.JustListFile && !lineMatches.HasMatch &&
-                            (catalog.BadRegex != null || catalog.VeryBadRegex != null ||
-                             catalog.LineGrep != null))
-                            continue;
-
-                        string fileId = graph.NewId("sensfile", file);
-                        graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
-                        {
-                            { "name", $"FILE:{Path.GetFileName(file)}@{graph.Hostname}" },
-                            { "file_path", file },
-                            { "catalog_category", catalog.Category },
-                            { "catalog_type", isDirectory ? "directory" : "file" },
-                            { "line_match_count", lineMatches.MatchCount },
-                            { "hostname", graph.Hostname }
-                        });
-                        graph.AddEdge(currentUserId, fileId, "PHCanReadSensitiveFile",
-                            new Dictionary<string, object>
-                            {
-                                { "source", "PEASS sensitive_files.yaml" },
-                                { "catalog_category", catalog.Category }
-                            });
-                        graph.AddFinding("FileAnalysisCatalog", "MEDIUM",
-                            $"PEASS sensitive-file catalog matched '{catalog.Category}' at {file}",
-                            "Review the file for credentials, keys, configuration, or deployment secrets.");
-                        Logger.Status($"Sensitive file match: {catalog.Category} -> {file}", "finding");
-                        matchCount++;
+                        catch (RegexMatchTimeoutException) { }
                     }
+                }
+
+                var extraList = isDirectory ? extraDirPatterns : extraFilePatterns;
+                if (extraList.Count > 0)
+                {
+                    normalizedPath = file.Replace('\\', '/');
+                    foreach (var ep in extraList)
+                    {
+                        try
+                        {
+                            if (ep.Item2.IsMatch(normalizedPath))
+                                matchedCatalogs.Add(ep.Item1);
+                        }
+                        catch (RegexMatchTimeoutException) { }
+                    }
+                }
+
+                foreach (CatalogPattern catalog in matchedCatalogs)
+                {
                     if (matchCount >= MaxCatalogMatches) break;
+                    if (!seenPaths.Add(file)) continue;
+                    if (MatchesCompiledRegexes(file, catalog.CompiledRemovePath))
+                        continue;
+
+                    var lineMatches = AnalyzeCatalogFile(file, catalog);
+                    if (!catalog.JustListFile && !lineMatches.HasMatch &&
+                        (catalog.BadRegex != null || catalog.VeryBadRegex != null ||
+                         catalog.LineGrep != null))
+                        continue;
+
+                    string fileId = graph.NewId("sensfile", file);
+                    graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    {
+                        { "name", $"FILE:{Path.GetFileName(file)}@{graph.Hostname}" },
+                        { "file_path", file },
+                        { "catalog_category", catalog.Category },
+                        { "catalog_type", isDirectory ? "directory" : "file" },
+                        { "line_match_count", lineMatches.MatchCount },
+                        { "hostname", graph.Hostname }
+                    });
+                    graph.AddEdge(currentUserId, fileId, "PHCanReadSensitiveFile",
+                        new Dictionary<string, object>
+                        {
+                            { "source", "PEASS sensitive_files.yaml" },
+                            { "catalog_category", catalog.Category }
+                        });
+                    graph.AddFinding("FileAnalysisCatalog", "MEDIUM",
+                        $"PEASS sensitive-file catalog matched '{catalog.Category}' at {file}",
+                        "Review the file for credentials, keys, configuration, or deployment secrets.");
+                    _consoleMatchDetails.Add(new ConsoleMatchDetail
+                    {
+                        Check = "FileAnalysisCatalog",
+                        Pattern = catalog.Pattern,
+                        PathRegex = catalog.CheckExtraPath,
+                        LineSamples = lineMatches.Samples
+                    });
+                    Logger.Status($"Sensitive file match: {catalog.Category} -> {file}", "finding");
+                    matchCount++;
                 }
                 if (matchCount >= MaxCatalogMatches) break;
             }
@@ -489,6 +869,7 @@ namespace SharpPrivHound.Collectors
         {
             public bool HasMatch;
             public int MatchCount;
+            public readonly List<LineMatchSample> Samples = new List<LineMatchSample>();
         }
 
         private static CatalogLineMatches AnalyzeCatalogFile(string path, CatalogPattern catalog)
@@ -501,40 +882,36 @@ namespace SharpPrivHound.Collectors
             try
             {
                 var info = new FileInfo(path);
-                if (!info.Exists || info.Length <= 0 || info.Length > MaxTextFileSize)
+                if (!info.Exists || info.Length <= 0 || info.Length > MaxCatalogFileSize)
                     return result;
 
+                int lineNumber = 0;
                 foreach (string rawLine in File.ReadLines(path))
                 {
+                    lineNumber++;
                     string line = rawLine;
                     if (catalog.RemoveEmptyLines && string.IsNullOrWhiteSpace(line))
                         continue;
-                    if (!string.IsNullOrEmpty(catalog.RemoveRegex) &&
-                        MatchesSeparatedRegex(line, catalog.RemoveRegex))
-                        continue;
-                    if (!string.IsNullOrEmpty(catalog.RemovePath) &&
-                        MatchesSeparatedRegex(path, catalog.RemovePath))
+                    if (MatchesCompiledRegexes(line, catalog.CompiledRemoveRegex))
                         continue;
 
-                    bool linePass = true;
-                    if (!string.IsNullOrEmpty(catalog.LineGrep))
-                        linePass = MatchesSeparatedRegex(line, catalog.LineGrep);
-                    if (!linePass) continue;
+                    Regex matchedLineGrepRegex = null;
+                    Match lineGrepMatch = null;
+                    if (catalog.CompiledLineGrep != null &&
+                        !TryMatchCompiledRegexes(line, catalog.CompiledLineGrep, out matchedLineGrepRegex, out lineGrepMatch))
+                        continue;
 
-                    bool hasBad = false;
-                    if (!string.IsNullOrEmpty(catalog.BadRegex))
-                        hasBad = MatchesSeparatedRegex(line, catalog.BadRegex);
-                    if (!string.IsNullOrEmpty(catalog.VeryBadRegex) &&
-                        MatchesSeparatedRegex(line, catalog.VeryBadRegex))
-                        hasBad = true;
+                    Regex matchedBadRegex = null;
+                    Match badMatch = null;
+                    bool hasBad = TryMatchCompiledRegexes(line, catalog.CompiledBadRegex, out matchedBadRegex, out badMatch) ||
+                                  TryMatchCompiledRegexes(line, catalog.CompiledVeryBadRegex, out matchedBadRegex, out badMatch);
 
-                    if (catalog.OnlyBadLines)
-                    {
-                        if (!hasBad) continue;
-                    }
+                    if (catalog.OnlyBadLines && !hasBad)
+                        continue;
 
-                    bool goodMatch = !string.IsNullOrEmpty(catalog.GoodRegex) &&
-                        MatchesSeparatedRegex(line, catalog.GoodRegex);
+                    Regex matchedGoodRegex = null;
+                    Match goodMatchObj = null;
+                    bool goodMatch = TryMatchCompiledRegexes(line, catalog.CompiledGoodRegex, out matchedGoodRegex, out goodMatchObj);
 
                     if (hasBad || catalog.BadRegex == null &&
                         catalog.VeryBadRegex == null &&
@@ -543,6 +920,22 @@ namespace SharpPrivHound.Collectors
                     {
                         result.MatchCount++;
                         result.HasMatch = true;
+                        if (result.Samples.Count < MaxConsoleLineSamples)
+                        {
+                            Regex sampleRegex = matchedBadRegex ?? matchedGoodRegex ?? matchedLineGrepRegex;
+                            Match sampleMatch = badMatch ?? goodMatchObj ?? lineGrepMatch;
+                            if (sampleRegex != null && sampleMatch != null)
+                            {
+                                result.Samples.Add(new LineMatchSample
+                                {
+                                    LineNumber = lineNumber,
+                                    Pattern = sampleRegex.ToString(),
+                                    MatchedValue = sampleMatch.Value,
+                                    MatchIndex = sampleMatch.Index,
+                                    LineText = line
+                                });
+                            }
+                        }
                         if (result.MatchCount >= 50) break;
                     }
                 }
@@ -551,222 +944,418 @@ namespace SharpPrivHound.Collectors
             return result;
         }
 
-        private static bool MatchesSeparatedRegex(string text, string pattern)
+        private static string ExtractRequiredLiteral(string pattern)
         {
-            if (string.IsNullOrEmpty(pattern) || text == null) return false;
-            foreach (string part in pattern.Split('|'))
+            if (string.IsNullOrEmpty(pattern)) return null;
+
+            int parenDepth = 0;
+            bool inCharClass = false;
+            var current = new System.Text.StringBuilder();
+            string best = null;
+
+            void Flush()
             {
-                string trimmed = part.Trim();
-                if (trimmed.Length == 0) continue;
-                trimmed = trimmed.Trim('\'', '"');
-                try
-                {
-                    if (Regex.IsMatch(text, trimmed, RegexOptions.IgnoreCase))
-                        return true;
-                }
-                catch { }
+                if (current.Length >= 3 && (best == null || current.Length > best.Length))
+                    best = current.ToString();
+                current.Clear();
             }
+
+            for (int i = 0; i < pattern.Length; i++)
+            {
+                char c = pattern[i];
+                if (c == '\\')
+                {
+                    if (i + 1 < pattern.Length && parenDepth == 0 && !inCharClass)
+                    {
+                        char next = pattern[i + 1];
+                        if ((next == '.' || next == '-' || next == '/' || next == ':') &&
+                            !IsQuantifierOptional(pattern, i + 2))
+                        {
+                            current.Append(next);
+                            i++;
+                            continue;
+                        }
+                    }
+                    Flush();
+                    i++;
+                    continue;
+                }
+
+                if (inCharClass)
+                {
+                    if (c == ']') inCharClass = false;
+                    Flush();
+                    continue;
+                }
+
+                if (c == '[')
+                {
+                    inCharClass = true;
+                    Flush();
+                    continue;
+                }
+
+                if (c == '(')
+                {
+                    parenDepth++;
+                    Flush();
+                    continue;
+                }
+
+                if (c == ')')
+                {
+                    if (parenDepth > 0) parenDepth--;
+                    Flush();
+                    continue;
+                }
+
+                if (c == '|' && parenDepth == 0)
+                {
+                    // Top-level alternation means no single branch literal is guaranteed
+                    return null;
+                }
+
+                if (parenDepth == 0 &&
+                    ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                     c == '-' || c == '_' || c == ':' || c == '/'))
+                {
+                    if (IsQuantifierOptional(pattern, i + 1))
+                    {
+                        Flush();
+                        continue;
+                    }
+                    current.Append(c);
+                }
+                else
+                {
+                    Flush();
+                }
+            }
+
+            Flush();
+            return best;
+        }
+
+        private static bool IsQuantifierOptional(string pattern, int nextIndex)
+        {
+            if (nextIndex >= pattern.Length) return false;
+            char q = pattern[nextIndex];
+            if (q == '?' || q == '*') return true;
+            if (q == '{' && nextIndex + 1 < pattern.Length && pattern[nextIndex + 1] == '0')
+                return true;
             return false;
         }
 
-        private static IEnumerable<string> EnumerateDirectories(string root)
-        {
-            var directories = new List<string>();
-            var pending = new Stack<Tuple<string, int>>();
-            pending.Push(Tuple.Create(root, 0));
-            int visited = 0;
-
-            while (pending.Count > 0 && directories.Count < MaxDirectories)
-            {
-                Tuple<string, int> item = pending.Pop();
-                if (item.Item2 > MaxDepth) continue;
-
-                visited++;
-                if (visited > MaxDirectories) break;
-                try
-                {
-                    foreach (string directory in Directory.GetDirectories(item.Item1))
-                    {
-                        directories.Add(directory);
-                        if (item.Item2 < MaxDepth)
-                            pending.Push(Tuple.Create(directory, item.Item2 + 1));
-                        if (directories.Count >= MaxDirectories) break;
-                    }
-                }
-                catch { }
-            }
-            return directories;
-        }
-
-        private static IEnumerable<string> EnumerateFiles(string root)
-        {
-            var files = new List<string>();
-            var pending = new Stack<Tuple<string, int>>();
-            pending.Push(Tuple.Create(root, 0));
-            int dirs = 0;
-
-            while (pending.Count > 0 && files.Count < MaxFiles)
-            {
-                Tuple<string, int> item = pending.Pop();
-                if (item.Item2 > MaxDepth) continue;
-
-                dirs++;
-                if (dirs > MaxDirectories) break;
-
-                try
-                {
-                    foreach (string file in Directory.GetFiles(item.Item1))
-                    {
-                        files.Add(file);
-                        if (files.Count >= MaxFiles) break;
-                    }
-                    if (item.Item2 < MaxDepth)
-                    {
-                        foreach (string dir in Directory.GetDirectories(item.Item1))
-                        {
-                            pending.Push(Tuple.Create(dir, item.Item2 + 1));
-                        }
-                    }
-                }
-                catch { }
-            }
-
-            return files;
-        }
-
-        private static List<string> EnumerateTextFiles(IEnumerable<string> roots)
-        {
-            var result = new List<string>();
-            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ".txt", ".text", ".md", ".markdown", ".toml", ".rtf",
-                ".cnf", ".conf", ".config", ".json", ".yml", ".yaml", ".xml", ".xaml",
-                ".py", ".js", ".html", ".c", ".cpp", ".pl", ".rb", ".smali", ".java", ".php",
-                ".bat", ".ps1", ".ini", ".properties", ".env", ".cfg", ".csv"
-            };
-
-            foreach (string root in roots)
-            {
-                foreach (string file in EnumerateFiles(root))
-                {
-                    if (result.Count >= MaxFiles) break;
-                    string extension = Path.GetExtension(file);
-                    if (!allowedExtensions.Contains(extension)) continue;
-
-                    try
-                    {
-                        var info = new FileInfo(file);
-                        if (!info.Exists || info.Length <= 0 || info.Length > MaxTextFileSize) continue;
-                        result.Add(file);
-                    }
-                    catch { }
-                }
-                if (result.Count >= MaxFiles) break;
-            }
-
-            return result;
-        }
-
-        private int ScanRegexes(GraphBuilder graph, IEnumerable<string> textFiles,
+        private int ScanRegexes(GraphBuilder graph, IReadOnlyList<string> textFiles,
             IEnumerable<RegexEntry> regexEntries)
         {
-            int matchCount = 0;
             string currentUserId = graph.NewId("user", Environment.UserName);
-            var compiled = new List<Tuple<RegexEntry, Regex>>();
+            var compiled = new List<CompiledRegexRule>();
 
             foreach (RegexEntry entry in regexEntries)
             {
                 try
                 {
                     var options = entry.CaseInsensitive ? RegexOptions.IgnoreCase : RegexOptions.None;
-                    compiled.Add(Tuple.Create(entry, new Regex(entry.Pattern, options)));
+                    Regex extraRegex = null;
+                    if (!string.IsNullOrEmpty(entry.ExtraGrep))
+                    {
+                        string extra = entry.ExtraGrep
+                            .Replace("-Ev ", "")
+                            .Replace("-ev ", "")
+                            .Trim()
+                            .Trim('\'', '"');
+                        if (!string.IsNullOrEmpty(extra))
+                        {
+                            try { extraRegex = new Regex(extra, RegexOptions.IgnoreCase, RegexTimeout); }
+                            catch { }
+                        }
+                    }
+
+                    compiled.Add(new CompiledRegexRule
+                    {
+                        Entry = entry,
+                        PatternRegex = new Regex(entry.Pattern, options, RegexTimeout),
+                        ExtraGrepRegex = extraRegex,
+                        RequiredLiteral = ExtractRequiredLiteral(entry.Pattern),
+                        LiteralComparison = entry.CaseInsensitive
+                            ? StringComparison.OrdinalIgnoreCase
+                            : StringComparison.Ordinal
+                    });
                 }
                 catch { }
             }
 
-            foreach (string file in textFiles)
-            {
-                string[] lines;
-                try
-                {
-                    lines = File.ReadAllLines(file);
-                }
-                catch
-                {
-                    continue;
-                }
+            var allMatches = new List<RegexMatchResult>();
+            var mergeLock = new object();
+            int totalFound = 0;
 
-                foreach (Tuple<RegexEntry, Regex> item in compiled)
+            Parallel.ForEach(
+                textFiles,
+                () => new List<RegexMatchResult>(),
+                (file, loopState, localMatches) =>
                 {
-                    if (matchCount >= MaxRegexMatches) break;
-
-                    bool found = false;
-                    foreach (string line in lines)
+                    if (Volatile.Read(ref totalFound) >= MaxRegexMatches)
                     {
-                        if (item.Item2.IsMatch(line))
+                        loopState.Stop();
+                        return localMatches;
+                    }
+
+                    var lines = ReadScannableLines(file);
+                    if (lines == null || lines.Count == 0) return localMatches;
+
+                    foreach (CompiledRegexRule rule in compiled)
+                    {
+                        if (Volatile.Read(ref totalFound) >= MaxRegexMatches) break;
+
+                        Match matchedObj = null;
+                        int matchedLineNumber = 0;
+                        string matchedLineText = null;
+                        foreach (ScannableLine line in lines)
                         {
-                            if (!string.IsNullOrEmpty(item.Item1.ExtraGrep))
+                            if (rule.RequiredLiteral != null &&
+                                line.Text.IndexOf(rule.RequiredLiteral, rule.LiteralComparison) < 0)
+                                continue;
+
+                            Match candidate;
+                            try
                             {
-                                string extra = item.Item1.ExtraGrep
-                                    .Replace("-Ev ", "")
-                                    .Replace("-ev ", "")
-                                    .Trim();
-                                if (!string.IsNullOrEmpty(extra))
-                                {
-                                    try
-                                    {
-                                        if (Regex.IsMatch(line, extra,
-                                            RegexOptions.IgnoreCase))
-                                            continue;
-                                    }
-                                    catch { }
-                                }
+                                candidate = rule.PatternRegex.Match(line.Text);
+                                if (!candidate.Success) continue;
                             }
-                            found = true;
+                            catch (RegexMatchTimeoutException)
+                            {
+                                continue;
+                            }
+
+                            if (rule.ExtraGrepRegex != null)
+                            {
+                                try
+                                {
+                                    if (rule.ExtraGrepRegex.IsMatch(line.Text)) continue;
+                                }
+                                catch (RegexMatchTimeoutException) { }
+                            }
+
+                            matchedObj = candidate;
+                            matchedLineNumber = line.LineNumber;
+                            matchedLineText = line.Text;
                             break;
                         }
-                    }
-                    if (!found) continue;
 
-                    string fileId = graph.NewId("sensfile", file);
-                    graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
-                    {
-                        { "name", $"FILE:{Path.GetFileName(file)}@{graph.Hostname}" },
-                        { "file_path", file },
-                        { "hostname", graph.Hostname }
-                    });
-                    graph.AddEdge(currentUserId, fileId, "PHContainsSecret",
-                        new Dictionary<string, object>
+                        if (matchedObj == null) continue;
+
+                        localMatches.Add(new RegexMatchResult
                         {
-                            { "source", "PEASS regexes.yaml" },
-                            { "secret_category", item.Item1.Name }
+                            File = file,
+                            SecretCategory = rule.Entry.Name,
+                            Pattern = rule.Entry.Pattern,
+                            LineNumber = matchedLineNumber,
+                            MatchedValue = matchedObj.Value,
+                            MatchIndex = matchedObj.Index,
+                            LineText = matchedLineText
                         });
-                    graph.AddFinding("FileAnalysisRegex", "HIGH",
-                        $"PEASS regex matched secret category '{item.Item1.Name}' in {file}",
-                        "Review and rotate the discovered secret if it is valid.");
-                    Logger.Status($"Secret pattern match: {item.Item1.Name} -> {file}", "finding");
-                    matchCount++;
-                }
+                        if (Interlocked.Increment(ref totalFound) >= MaxRegexMatches)
+                            break;
+                    }
+
+                    return localMatches;
+                },
+                localMatches =>
+                {
+                    if (localMatches.Count == 0) return;
+                    lock (mergeLock)
+                    {
+                        allMatches.AddRange(localMatches);
+                    }
+                });
+
+            allMatches.Sort((a, b) =>
+            {
+                int cmp = StringComparer.OrdinalIgnoreCase.Compare(a.File, b.File);
+                return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.SecretCategory, b.SecretCategory);
+            });
+
+            int matchCount = 0;
+            foreach (RegexMatchResult match in allMatches)
+            {
                 if (matchCount >= MaxRegexMatches) break;
+                string fileId = graph.NewId("sensfile", match.File);
+                graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                {
+                    { "name", $"FILE:{Path.GetFileName(match.File)}@{graph.Hostname}" },
+                    { "file_path", match.File },
+                    { "hostname", graph.Hostname }
+                });
+                graph.AddEdge(currentUserId, fileId, "PHContainsSecret",
+                    new Dictionary<string, object>
+                    {
+                        { "source", "PEASS regexes.yaml" },
+                        { "secret_category", match.SecretCategory }
+                    });
+                graph.AddFinding("FileAnalysisRegex", "HIGH",
+                    $"PEASS regex matched secret category '{match.SecretCategory}' in {match.File}",
+                    "Review and rotate the discovered secret if it is valid.");
+                _consoleMatchDetails.Add(new ConsoleMatchDetail
+                {
+                    Check = "FileAnalysisRegex",
+                    Pattern = match.Pattern,
+                    LineSamples = new List<LineMatchSample>
+                    {
+                        new LineMatchSample
+                        {
+                            LineNumber = match.LineNumber,
+                            MatchedValue = match.MatchedValue,
+                            MatchIndex = match.MatchIndex,
+                            LineText = match.LineText
+                        }
+                    }
+                });
+                Logger.Status($"Secret pattern match: {match.SecretCategory} -> {match.File}", "finding");
+                matchCount++;
             }
 
             return matchCount;
         }
 
-        private static bool WildcardMatch(string text, string pattern)
+        private static List<ScannableLine> ReadScannableLines(string file)
         {
-            if (string.IsNullOrEmpty(pattern)) return false;
-
+            var lines = new List<ScannableLine>();
             try
             {
-                string escaped = Regex.Escape(pattern)
-                    .Replace("\\*", ".*")
-                    .Replace("\\?", ".");
-                return Regex.IsMatch(text, "^" + escaped + "$", RegexOptions.IgnoreCase);
+                int lineNumber = 0;
+                foreach (string line in File.ReadLines(file))
+                {
+                    lineNumber++;
+                    if (line.IndexOf('\0') >= 0) return null;
+                    if (string.IsNullOrWhiteSpace(line)) continue;
+                    if (line.Length > MaxLineLength) continue;
+                    lines.Add(new ScannableLine(lineNumber, line));
+                }
             }
             catch
             {
-                return false;
+                return null;
+            }
+            return lines;
+        }
+
+        private static void PrintConsoleMatchDetail(ConsoleMatchDetail detail)
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(detail.Pattern))
+                    Console.WriteLine($"    Pattern: {FormatConsoleSnippet(detail.Pattern)}");
+                if (!string.IsNullOrWhiteSpace(detail.PathRegex) &&
+                    !string.Equals(detail.PathRegex, detail.Pattern, StringComparison.Ordinal))
+                    Console.WriteLine($"    Path Regex: {FormatConsoleSnippet(detail.PathRegex)}");
+
+                if (detail.LineSamples != null)
+                {
+                    foreach (LineMatchSample sample in detail.LineSamples)
+                    {
+                        string matchedValue = FormatConsoleSnippet(sample.MatchedValue);
+                        string lineSnippet = FormatConsoleLineSnippet(
+                            sample.LineText, sample.MatchIndex, sample.MatchedValue?.Length ?? 0);
+
+                        if (!string.IsNullOrWhiteSpace(sample.Pattern))
+                            Console.WriteLine(
+                                $"    Match (line {sample.LineNumber}, regex '{FormatConsoleSnippet(sample.Pattern)}'): {matchedValue}");
+                        else
+                            Console.WriteLine($"    Match (line {sample.LineNumber}): {matchedValue}");
+
+                        if (!string.IsNullOrEmpty(lineSnippet) &&
+                            !string.Equals(lineSnippet, matchedValue, StringComparison.Ordinal))
+                            Console.WriteLine($"    Line: {lineSnippet}");
+                    }
+                }
+            }
+            finally
+            {
+                Console.ResetColor();
+            }
+        }
+
+        private static string SanitizeForConsole(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            char[] chars = text.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (char.IsControl(chars[i]))
+                    chars[i] = ' ';
+            }
+            return new string(chars);
+        }
+
+        private static string FormatConsoleSnippet(string text, int maxLength = MaxConsoleValueLength)
+        {
+            string clean = SanitizeForConsole(text).Trim();
+            if (clean.Length <= maxLength) return clean;
+            return clean.Substring(0, maxLength - 3) + "...";
+        }
+
+        private static string FormatConsoleLineSnippet(string lineText, int matchIndex, int matchLength,
+            int maxLength = MaxConsoleValueLength)
+        {
+            if (string.IsNullOrEmpty(lineText)) return string.Empty;
+            string clean = SanitizeForConsole(lineText);
+            if (clean.Length <= maxLength) return clean.Trim();
+
+            int safeIndex = Math.Max(0, Math.Min(matchIndex, clean.Length));
+            int contextBefore = Math.Max(0, (maxLength - Math.Min(matchLength, maxLength / 2)) / 2);
+            int start = Math.Max(0, safeIndex - contextBefore);
+            int length = Math.Min(maxLength, clean.Length - start);
+            string slice = clean.Substring(start, length).Trim();
+            if (start > 0) slice = "..." + slice;
+            if (start + length < clean.Length) slice += "...";
+            return slice;
+        }
+
+        private static void IndexCatalogPatterns(
+            IEnumerable<CatalogPattern> patterns,
+            IDictionary<string, List<CatalogPattern>> exactFileMap,
+            IDictionary<string, List<CatalogPattern>> exactDirMap,
+            ICollection<Tuple<CatalogPattern, Regex>> wildcardFilePatterns,
+            ICollection<Tuple<CatalogPattern, Regex>> wildcardDirPatterns,
+            ICollection<Tuple<CatalogPattern, Regex>> extraFilePatterns,
+            ICollection<Tuple<CatalogPattern, Regex>> extraDirPatterns)
+        {
+            foreach (CatalogPattern catalog in patterns)
+            {
+                bool isDirPattern = string.Equals(catalog.Type, "d", StringComparison.OrdinalIgnoreCase);
+                if (!string.IsNullOrEmpty(catalog.CheckExtraPath))
+                {
+                    try
+                    {
+                        var regex = new Regex(catalog.CheckExtraPath, RegexOptions.IgnoreCase, RegexTimeout);
+                        (isDirPattern ? extraDirPatterns : extraFilePatterns).Add(Tuple.Create(catalog, regex));
+                    }
+                    catch { }
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(catalog.Pattern)) continue;
+                if (catalog.Pattern.IndexOf('*') >= 0 || catalog.Pattern.IndexOf('?') >= 0)
+                {
+                    try
+                    {
+                        string escaped = Regex.Escape(catalog.Pattern).Replace("\\*", ".*").Replace("\\?", ".");
+                        var regex = new Regex("^" + escaped + "$", RegexOptions.IgnoreCase, RegexTimeout);
+                        (isDirPattern ? wildcardDirPatterns : wildcardFilePatterns).Add(Tuple.Create(catalog, regex));
+                    }
+                    catch { }
+                    continue;
+                }
+
+                var map = isDirPattern ? exactDirMap : exactFileMap;
+                if (!map.TryGetValue(catalog.Pattern, out var list))
+                {
+                    list = new List<CatalogPattern>();
+                    map[catalog.Pattern] = list;
+                }
+                list.Add(catalog);
             }
         }
     }

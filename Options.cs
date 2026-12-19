@@ -26,6 +26,8 @@ namespace SharpPrivHound
         public bool StandaloneQueryUpload { get; private set; }
         public bool ExportCustomNodes { get; private set; }
         public bool ZipOutput { get; private set; }
+        public Dictionary<string, string> ExtraOptions { get; } =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public bool ShowHelp { get; private set; }
         public string Error { get; private set; }
 
@@ -130,6 +132,28 @@ namespace SharpPrivHound
                 {
                     if (options.ReadValue(args, ref i, out string value))
                         options.BloodHoundToken = value;
+                }
+                else if (arg.Equals("-e", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!options.ReadValue(args, ref i, out string value))
+                    {
+                        options.Error = "-e requires KEY=VALUE.";
+                        break;
+                    }
+                    int eqIndex = value.IndexOf('=');
+                    if (eqIndex <= 0)
+                    {
+                        options.Error = "-e requires KEY=VALUE.";
+                        break;
+                    }
+                    string key = value.Substring(0, eqIndex).Trim();
+                    string val = value.Substring(eqIndex + 1).Trim().Trim('"');
+                    if (string.IsNullOrWhiteSpace(val))
+                    {
+                        options.Error = $"-e {key}= requires a value.";
+                        break;
+                    }
+                    options.ExtraOptions[key] = val;
                 }
                 else if (arg.Equals("upload-icons", StringComparison.OrdinalIgnoreCase))
                     options.StandaloneIconUpload = true;

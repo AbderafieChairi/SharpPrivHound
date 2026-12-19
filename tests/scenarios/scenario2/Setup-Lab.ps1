@@ -116,7 +116,7 @@ try {
     # Append a read ACE for PHUser1 using FR (0x1200A9 = File Read).
     # Generic rights (GRGX) don't map to task-specific enumerate/read rights;
     # FR is what the Task Scheduler itself uses for readable tasks.
-    $readAce = "(A;;GR;;;$runnerSid)"
+    $readAce = "(A;;FR;;;$runnerSid)"
     $taskObj.SetSecurityDescriptor($sddl + $readAce, 4)
     Info "Granted COM read access on task to $RunnerUser ($runnerSid)"
 } catch {
@@ -129,6 +129,9 @@ $taskFile = Join-Path "$env:WINDIR\System32\Tasks" $TaskName
 if (-not (Test-Path $taskFile)) {
     Write-Host "[setup] WARNING: task file not found at $taskFile" -ForegroundColor Yellow
 } else {
+    # The Task Scheduler task store directory must be traversable/readable;
+    # granting only the leaf file Users RX may not grant path traversal.
+    icacls "$env:WINDIR\System32\Tasks" /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
     # Make the task-file ACL deterministic: take ownership, reset to inherited
     # (the Tasks folder grants Users Read&Execute), then add the test rights.
     cmd /c "takeown /f `"$taskFile`" /a >nul 2>&1"

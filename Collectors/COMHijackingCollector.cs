@@ -103,3 +103,6 @@ namespace SharpPrivHound.Collectors
         }
     }
 }
+
+
+// #TO-DO: add collecting orphans COM Objects after uninstalling an application : https://github.com/nccgroup/acCOMplice/blob/master/COMHijackToolkit/COMHijackToolkit.ps1

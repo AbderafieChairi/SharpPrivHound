@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Scenario 4 - Named pipe permissions (cross-user). Builds the lab.
 
@@ -9,7 +9,7 @@
       * PHUser2 - a low-priv user whose SID is granted write on the pipe
 
     The pipe server is a small PowerShell background job that:
-      1. Creates \\.\pipe\PHVulnPipe
+      1. Creates \\.\pipe\CustomVulnPipe
       2. Sets its DACL: SYSTEM=Full, Admins=Full, Users=Read, PHUser2=Write
       3. Waits for the scenario to complete (or times out)
 
@@ -27,7 +27,7 @@ param(
     [string]$RunnerPassword = 'PHl@b-9f3K-2025!',
     [string]$PipeUser       = 'PHUser2',
     [string]$PipePassword   = 'PHl@b-7h2M-2025!',
-    [string]$PipeName       = 'PHVulnPipe',
+    [string]$PipeName       = 'CustomVulnPipe',
     [string]$LabDir         = 'C:\PHLab4'
 )
 $ErrorActionPreference = 'Stop'
@@ -107,30 +107,34 @@ try {
     # Users (S-1-5-32-545): ReadWrite — broad low-priv group
     `$usersSid = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')
     `$pipeSecurity.AddAccessRule((New-Object System.IO.Pipes.PipeAccessRule(
-        `$usersSid, [System.IO.Pipes.PipeAccessRights]::ReadWrite,
+        `$usersSid, ([System.IO.Pipes.PipeAccessRights]::ReadWrite -bor [System.IO.Pipes.PipeAccessRights]::ReadPermissions),
         [System.Security.AccessControl.AccessControlType]::Allow)))
 
     # PHUser2 specifically: Write
     `$pipeUserSid = New-Object System.Security.Principal.SecurityIdentifier('$pipeSid')
     `$pipeSecurity.AddAccessRule((New-Object System.IO.Pipes.PipeAccessRule(
-        `$pipeUserSid, [System.IO.Pipes.PipeAccessRights]::ReadWrite,
+        `$pipeUserSid, ([System.IO.Pipes.PipeAccessRights]::ReadWrite -bor [System.IO.Pipes.PipeAccessRights]::ReadPermissions),
         [System.Security.AccessControl.AccessControlType]::Allow)))
 
-    `$pipe = New-Object System.IO.Pipes.NamedPipeServerStream(
-        '$PipeName',
-        [System.IO.Pipes.PipeDirection]::InOut,
-        1,
-        [System.IO.Pipes.PipeTransmissionMode]::Byte,
-        [System.IO.Pipes.PipeOptions]::Asynchronous,
-        4096, 4096,
-        `$pipeSecurity)
-
-    # Signal that the pipe is ready
+    # Keep several listening instances available concurrently. This avoids
+    # tiny "no server instance" gaps when setup/scanner clients open the pipe.
+    `$pipes = @()
+    `$waits = @()
+    for (`$i = 0; `$i -lt 5; `$i++) {
+        `$pipe = New-Object System.IO.Pipes.NamedPipeServerStream(
+            '$PipeName',
+            [System.IO.Pipes.PipeDirection]::InOut,
+            5,
+            [System.IO.Pipes.PipeTransmissionMode]::Byte,
+            [System.IO.Pipes.PipeOptions]::Asynchronous,
+            4096, 4096,
+            `$pipeSecurity)
+        `$pipes += `$pipe
+        `$waits += `$pipe.WaitForConnectionAsync()
+    }
     Set-Content -Path `$signalFile -Value 'READY' -Encoding ASCII
-
-    # Hold the pipe open for up to 5 minutes
     Start-Sleep -Seconds 300
-    `$pipe.Dispose()
+    foreach (`$pipe in `$pipes) { `$pipe.Dispose() }
 } catch {
     Set-Content -Path `$signalFile -Value "ERROR: `$_" -Encoding ASCII
 }
@@ -140,8 +144,13 @@ Info "Pipe server script written to $pipeServerScript"
 
 # 4. Run the pipe server as SYSTEM via a scheduled task
 $pipeTaskName = 'PHPipeServer4'
+$signalFile = Join-Path $LabDir 'pipe_ready.txt'
+Remove-Item -LiteralPath $signalFile -Force -ErrorAction SilentlyContinue
 cmd /c "schtasks /end    /tn `"$pipeTaskName`" >nul 2>&1"
 cmd /c "schtasks /delete /tn `"$pipeTaskName`" /f >nul 2>&1"
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine -match 'Start-PipeServer' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 schtasks /create /tn $pipeTaskName `
     /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$pipeServerScript`"" `
     /sc ONCE /st 23:59 /ru SYSTEM /rl HIGHEST /f | Out-Null
@@ -149,7 +158,6 @@ schtasks /run /tn $pipeTaskName | Out-Null
 Info "Pipe server task $pipeTaskName started as SYSTEM"
 
 # 5. Wait for the pipe to be ready
-$signalFile = Join-Path $LabDir 'pipe_ready.txt'
 $deadline = (Get-Date).AddSeconds(30)
 while ((Get-Date) -lt $deadline) {
     if (Test-Path $signalFile) {
@@ -170,7 +178,7 @@ if (-not (Test-Path $signalFile)) {
 }
 
 # Verify the pipe exists
-if (Test-Path "\\.\pipe\$PipeName") {
+if ([System.IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$PipeName") {
     Info "Verified: \\.\pipe\$PipeName exists"
 } else {
     Write-Host "[setup] WARNING: pipe \\.\pipe\$PipeName not found" -ForegroundColor Yellow

@@ -59,7 +59,7 @@ namespace SharpPrivHound
                 new SharpPrivHound.Collectors.InterestingFiles.InterestingFilesCollector(),
                 new SharpPrivHound.Collectors.InterestingFiles.UnattendedCollector(),
                 new SharpPrivHound.Collectors.NamedPipes.NamedPipesCollector(),
-                new SharpPrivHound.Collectors.FileAnalysisCollector(),
+                new SharpPrivHound.Collectors.FileAnalysisCollector(options.ExtraOptions),
                 new SharpPrivHound.Collectors.WindowsCredentialCollector(),
                 new SharpPrivHound.Collectors.NetworkActiveDirectoryCollector(),
                 new SharpPrivHound.Collectors.SystemDefenseCollector(),
@@ -141,6 +141,7 @@ namespace SharpPrivHound
             Console.WriteLine("  -o, --output     JSON output filename (requires -f json)");
             Console.WriteLine("  -NoCredTest      Skip credential validation and cross-user credential checks");
             Console.WriteLine("  -SkipChecks      Skip comma-separated modules");
+            Console.WriteLine("  -e KEY=VALUE     Set collector option (e.g. ROOT_DIR=C:\\path for FileAnalysis)");
         }
     }
 }

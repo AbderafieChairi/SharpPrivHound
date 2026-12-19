@@ -7,11 +7,13 @@ namespace SharpPrivHound.Collectors.NamedPipes
         public string Name { get; }
         public string Sddl { get; }
         public string OwnerSid { get; set; }
+        public int ServerPid { get; set; }
 
-        public NamedPipeInfo(string name, string sddl)
+        public NamedPipeInfo(string name, string sddl, int serverPid = 0)
         {
             Name = name;
             Sddl = sddl;
+            ServerPid = serverPid;
         }
     }
 
@@ -19,14 +21,17 @@ namespace SharpPrivHound.Collectors.NamedPipes
     {
         public string Name { get; }
         public string Sddl { get; }
+        public string OwnerSid { get; set; }
+        public int ServerPid { get; set; }
         public List<PipeAce> LowPrivAces { get; } = new List<PipeAce>();
         public List<PipeProcessInfo> ServerProcesses { get; } = new List<PipeProcessInfo>();
         public bool HasPrivilegedServer => ServerProcesses.Exists(p => p.IsHighPrivilege);
 
-        public NamedPipeSecurityIssue(string name, string sddl)
+        public NamedPipeSecurityIssue(string name, string sddl, int serverPid = 0)
         {
             Name = name;
             Sddl = sddl;
+            ServerPid = serverPid;
         }
     }
 

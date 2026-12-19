@@ -22,13 +22,12 @@ namespace SharpPrivHound.Collectors
             public ushort Version;
             public ushort RpcId;
             public uint MaxToken;
-            [MarshalAs(UnmanagedType.LPWStr)]
-            public string Name;
-            [MarshalAs(UnmanagedType.LPWStr)]
-            public string Comment;
+            public IntPtr Name;
+            public IntPtr Comment;
         }
 
-        [DllImport("secur32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        [DllImport("secur32.dll", EntryPoint = "EnumerateSecurityPackagesW",
+            SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern int EnumerateSecurityPackages(
             out uint packageCount, out IntPtr packageArray);
 
@@ -203,33 +202,50 @@ namespace SharpPrivHound.Collectors
             {
                 uint packageCount;
                 int status = EnumerateSecurityPackages(out packageCount, out packageArray);
-                if (status != 0 || packageArray == IntPtr.Zero) return 0;
+                if (status != 0 || packageArray == IntPtr.Zero || packageCount == 0)
+                    return 0;
 
-                int pointerSize = IntPtr.Size;
+                // SecPkgInfoW is an array of structures, not an array of pointers.
+                // Keep native traversal bounded and validate each entry before reading strings.
+                if (packageCount > 1024)
+                    return 0;
+
+                int structureSize = Marshal.SizeOf(typeof(SecurityPackageInfo));
                 string currentUserId = graph.NewId("user", Environment.UserName);
                 for (uint i = 0; i < packageCount; i++)
                 {
-                    IntPtr packagePointer = Marshal.ReadIntPtr(
-                        packageArray, checked((int)(i * (uint)pointerSize)));
+                    long offset = checked((long)i * structureSize);
+                    if (offset > int.MaxValue)
+                        break;
+
+                    IntPtr packagePointer = new IntPtr(
+                        packageArray.ToInt64() + offset);
                     SecurityPackageInfo package =
                         (SecurityPackageInfo)Marshal.PtrToStructure(
                             packagePointer, typeof(SecurityPackageInfo));
-                    if (string.IsNullOrEmpty(package.Name)) continue;
 
-                    string nodeId = graph.NewId("securitypackage", package.Name);
+                    string packageName = package.Name == IntPtr.Zero
+                        ? null
+                        : Marshal.PtrToStringUni(package.Name);
+                    string packageComment = package.Comment == IntPtr.Zero
+                        ? null
+                        : Marshal.PtrToStringUni(package.Comment);
+                    if (string.IsNullOrEmpty(packageName)) continue;
+
+                    string nodeId = graph.NewId("securitypackage", packageName);
                     graph.AddNode(nodeId, new[] { "PHSecurityPackage" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"SECPKG:{package.Name}@{graph.Hostname}" },
-                            { "package_name", package.Name },
-                            { "package_comment", package.Comment },
+                            { "name", $"SECPKG:{packageName}@{graph.Hostname}" },
+                            { "package_name", packageName },
+                            { "package_comment", packageComment },
                             { "rpc_id", package.RpcId },
                             { "max_token", package.MaxToken },
                             { "hostname", graph.Hostname }
                         });
                     graph.AddEdge(currentUserId, nodeId, "PHCanUseSecurityPackage");
 
-                    if (package.Name.Equals("NTLM", StringComparison.OrdinalIgnoreCase))
+                    if (packageName.Equals("NTLM", StringComparison.OrdinalIgnoreCase))
                     {
                         graph.AddFinding("SecurityPackage", "LOW",
                             "NTLM security package is available",

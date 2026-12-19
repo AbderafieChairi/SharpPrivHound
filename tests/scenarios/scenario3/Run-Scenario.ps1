@@ -45,7 +45,7 @@ $log  = Join-Path $LabDir 'privhound.log'
 Remove-Item $json, $log -Force -ErrorAction SilentlyContinue
 
 # 3. Run SharpPrivHound as PHUser1 via a scheduled task
-$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
+$cmdArgs = "/c cd /d `"$LabDir`" && SharpPriv.exe -M GPPPasswords,UnattendedInstall,InterestingFiles -OutputPath privhound.json -NoCredTest > privhound.log 2>&1"
 $action  = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument $cmdArgs
 Register-ScheduledTask -TaskName $RunTaskName -Action $action `
     -User $RunnerUser -Password $RunnerPassword -RunLevel Limited -Force | Out-Null

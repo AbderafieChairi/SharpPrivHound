@@ -61,9 +61,23 @@ Scripts: [Setup-Lab.ps1](Setup-Lab.ps1), [Set-TearDownLab.ps1](Set-TearDownLab.p
 
 ## Actual run
 
-> **Status: PENDING** — run `.\build-and-deploy.ps1 -RunAsScenario -Scenario 2`
-> and paste `vm_results\ph_scenario2\verdict.json` + the
-> `=== LOG (task findings) ===` block to finalize this section.
+> **Status: PASS** — rerun captured on DESKTOP-6H5K57J (LAB
+> `192.168.36.142`) with `SharpPriv.exe -M ScheduledTasks`. The task
+> collector's supplementary on-disk scan supplied the task because the LAB
+> runner could not be granted visibility through the task COM SDDL setter.
+
+```text
+=== SCENARIO 2 VERDICT (scheduled task, cross-user) ===
+  TaskNodePresent           = True
+  PHUser2_ChangeRunAs       = True
+  PHUser2_ChangeActions     = True
+  PHUser2_ChangeSettings    = True
+  PHUser4_ChangeTaskACL     = True
+  PHUser1_TakeTaskOwnership = True
+  PHUser3_WriteTaskBinary   = True
+  RunsAsSystemEdge          = True
+  Pass                      = True
+```
 
 ## Notes / correctness checks
 

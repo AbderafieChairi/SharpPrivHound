@@ -521,6 +521,52 @@ namespace SharpPrivHound.Collectors
         {
             if (string.IsNullOrEmpty(exe)) return;
 
+            // Task-definition ACL attribution must not depend on whether another
+            // target in this task is writable.
+            if (!string.IsNullOrEmpty(taskFile) && File.Exists(taskFile))
+            {
+                var cfgKinds = AclHelpers.GetNonAdminWriteKinds(taskFile, lowPrivUsers, runAs);
+                foreach (var w in cfgKinds)
+                {
+                    var user = w.Item1; var via = w.Item2; var kind = w.Item3;
+                    string uid = AddLocalUserNode(graph, user);
+                    string nid = EnsureTaskNode(graph, taskName, exe, runAs, taskFile, systemNodeId);
+
+                    var props = new Func<Dictionary<string, object>>(() => new Dictionary<string, object>
+                    {
+                        { "task_file", taskFile }, { "granted_via", via },
+                        { "severity", "HIGH" }, { "mitre", "T1053.005" }
+                    });
+
+                    if ((kind & FileWriteKind.Content) != 0)
+                    {
+                        graph.AddEdge(uid, nid, "PHCanChangeTaskRunAs", props());
+                        graph.AddEdge(uid, nid, "PHCanChangeTaskActions", props());
+                        graph.AddEdge(uid, nid, "PHCanChangeTaskSettings", props());
+                        graph.AddFinding("TaskConfCrossUser", "HIGH",
+                            $"Task '{taskName}' definition '{taskFile}' is writable by non-admin user '{user.Name}' (via {via})",
+                            $"As {user.Name}: rewrite the task (RunAs/Actions/Settings); task runs as {runAs}.");
+                        _findingCount++;
+                    }
+                    if ((kind & FileWriteKind.Dacl) != 0)
+                    {
+                        graph.AddEdge(uid, nid, "PHCanChangeTaskACL", props());
+                        graph.AddFinding("TaskAclCrossUser", "HIGH",
+                            $"Task '{taskName}' ACL is changeable by non-admin user '{user.Name}' (via {via})",
+                            $"As {user.Name}: grant yourself write on {taskFile}, then rewrite the task.");
+                        _findingCount++;
+                    }
+                    if ((kind & FileWriteKind.Owner) != 0)
+                    {
+                        graph.AddEdge(uid, nid, "PHCanTakeTaskOwnership", props());
+                        graph.AddFinding("TaskOwnerCrossUser", "HIGH",
+                            $"Task '{taskName}' ownership can be taken by non-admin user '{user.Name}' (via {via})",
+                            $"As {user.Name}: take ownership of {taskFile}, rewrite the task action.");
+                        _findingCount++;
+                    }
+                }
+            }
+
             // Build the set of all target paths to check.
             var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -546,8 +592,12 @@ namespace SharpPrivHound.Collectors
                 string writeReason = AclHelpers.GetWritableTargetReason(target, unprivSids);
                 bool curBinWritable = target == resolvedExe && File.Exists(target) &&
                                      AclHelpers.TestWritableAcl(target);
+                var binWriters = target == resolvedExe
+                    ? AclHelpers.GetNonAdminWriters(target, lowPrivUsers, runAs)
+                    : new List<Tuple<LocalAccountHelper.LocalUser, string>>();
 
-                if (string.IsNullOrEmpty(writeReason) && !curBinWritable) continue;
+                if (string.IsNullOrEmpty(writeReason) && !curBinWritable && binWriters.Count == 0)
+                    continue;
 
                 string nid = EnsureTaskNode(graph, taskName, exe, runAs, taskFile, systemNodeId);
                 string reason = writeReason ?? "current user can write file";
@@ -570,7 +620,6 @@ namespace SharpPrivHound.Collectors
                     }
 
                     // Cross-user binary writability check.
-                    var binWriters = AclHelpers.GetNonAdminWriters(target, lowPrivUsers, runAs);
                     foreach (var w in binWriters)
                     {
                         string uid = AddLocalUserNode(graph, w.Item1);
@@ -641,50 +690,6 @@ namespace SharpPrivHound.Collectors
                 _findingCount++;
             }
 
-            // ── Task file (definition) writability ─────────────────────────
-            if (!string.IsNullOrEmpty(taskFile) && File.Exists(taskFile))
-            {
-                var cfgKinds = AclHelpers.GetNonAdminWriteKinds(taskFile, lowPrivUsers, runAs);
-                foreach (var w in cfgKinds)
-                {
-                    var user = w.Item1; var via = w.Item2; var kind = w.Item3;
-                    string uid = AddLocalUserNode(graph, user);
-                    string nid = EnsureTaskNode(graph, taskName, exe, runAs, taskFile, systemNodeId);
-
-                    var props = new Func<Dictionary<string, object>>(() => new Dictionary<string, object>
-                    {
-                        { "task_file", taskFile }, { "granted_via", via },
-                        { "severity", "HIGH" }, { "mitre", "T1053.005" }
-                    });
-
-                    if ((kind & FileWriteKind.Content) != 0)
-                    {
-                        graph.AddEdge(uid, nid, "PHCanChangeTaskRunAs", props());
-                        graph.AddEdge(uid, nid, "PHCanChangeTaskActions", props());
-                        graph.AddEdge(uid, nid, "PHCanChangeTaskSettings", props());
-                        graph.AddFinding("TaskConfCrossUser", "HIGH",
-                            $"Task '{taskName}' definition '{taskFile}' is writable by non-admin user '{user.Name}' (via {via})",
-                            $"As {user.Name}: rewrite the task (RunAs/Actions/Settings); task runs as {runAs}.");
-                        _findingCount++;
-                    }
-                    if ((kind & FileWriteKind.Dacl) != 0)
-                    {
-                        graph.AddEdge(uid, nid, "PHCanChangeTaskACL", props());
-                        graph.AddFinding("TaskAclCrossUser", "HIGH",
-                            $"Task '{taskName}' ACL is changeable by non-admin user '{user.Name}' (via {via})",
-                            $"As {user.Name}: grant yourself write on {taskFile}, then rewrite the task.");
-                        _findingCount++;
-                    }
-                    if ((kind & FileWriteKind.Owner) != 0)
-                    {
-                        graph.AddEdge(uid, nid, "PHCanTakeTaskOwnership", props());
-                        graph.AddFinding("TaskOwnerCrossUser", "HIGH",
-                            $"Task '{taskName}' ownership can be taken by non-admin user '{user.Name}' (via {via})",
-                            $"As {user.Name}: take ownership of {taskFile}, rewrite the task action.");
-                        _findingCount++;
-                    }
-                }
-            }
         }
 
         // ── Interpreter-aware argument parsing (from PEASS-ng) ──────────────

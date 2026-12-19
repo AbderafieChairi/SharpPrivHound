@@ -32,6 +32,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="build_lists\regexes.yaml" />
+    <EmbeddedResource Include="build_lists\sensitive_files.yaml" />
     <EmbeddedResource Include="build_lists\windows_version_exploits.json.gz" />
   </ItemGroup>
 

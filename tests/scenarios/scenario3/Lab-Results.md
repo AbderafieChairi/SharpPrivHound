@@ -59,9 +59,31 @@ Scripts: [Setup-Lab.ps1](Setup-Lab.ps1), [Set-TearDownLab.ps1](Set-TearDownLab.p
 
 ## Actual run
 
-> **Status: PENDING** — run `.\build-and-deploy.ps1 -RunAsScenario -Scenario 3`
-> and paste `vm_results\ph_scenario3\verdict.json` + the
-> `=== LOG (interesting files findings) ===` block to finalize this section.
+> **Status: PASS** — rerun captured on DESKTOP-6H5K57J (LAB
+> `192.168.36.142`) with `SharpPriv.exe -M GPPPasswords,UnattendedInstall,InterestingFiles`.
+
+```text
+=== SCENARIO 3 VERDICT (interesting files) ===
+  GPP_NodePresent       = True
+  GPP_HasUsername       = True
+  GPP_ReadEdge          = True
+  GPP_ExtractedCred     = True
+  Unattend_NodePresent  = True
+  Unattend_HasPasswords = True
+  Unattend_ReadEdge     = True
+  Unattend_CredEdge     = True
+  Unattend_ExtractedCred = True
+  HiveBackup_NodePresent = True
+  HiveBackup_ReadEdge    = True
+  HiveBackup_CredEdge    = True
+  RecycleBin_NodePresent = False
+  RecycleBin_RecoverEdge = False
+  LinuxShell_NodePresent = True
+  Pass                  = True
+```
+
+Recycle-bin nodes/edges were environment-dependent and are non-required. Teardown
+completed successfully.
 
 ## Notes / correctness checks
 
