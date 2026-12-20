@@ -19,6 +19,16 @@ namespace SharpPrivHound.Utils
 
     public static class AclHelpers
     {
+        public sealed class EffectiveWriteAssessment
+        {
+            public bool MatchingAllow { get; set; }
+            public bool MatchingDeny { get; set; }
+            public bool EffectiveWritable { get; set; }
+            public bool InheritedAllow { get; set; }
+            public bool ReparsePoint { get; set; }
+            public bool OwnerRightsOnly { get; set; }
+            public string Reason { get; set; }
+        }
         // Raw access-mask constants (matches PEASS-ng PrivilegedScheduledTasks).
         internal const uint RawFileWriteData  = 0x00000002;
         internal const uint RawFileAppendData = 0x00000004;
@@ -180,76 +190,140 @@ namespace SharpPrivHound.Utils
 
         public static bool TestWritableAcl(string path, WindowsIdentity identity = null)
         {
-            if (string.IsNullOrEmpty(path) || (!File.Exists(path) && !Directory.Exists(path))) return false;
+            return AssessEffectiveWrite(path, identity).EffectiveWritable;
+        }
+
+        public static EffectiveWriteAssessment AssessEffectiveWrite(
+            string path, WindowsIdentity identity = null)
+        {
+            var result = new EffectiveWriteAssessment
+            {
+                Reason = "Path unavailable"
+            };
+            if (string.IsNullOrWhiteSpace(path))
+                return result;
+
+            bool isFile = File.Exists(path);
+            bool isDirectory = Directory.Exists(path);
+            if (!isFile && !isDirectory)
+                return result;
+
+            try
+            {
+                result.ReparsePoint = (File.GetAttributes(path) &
+                    FileAttributes.ReparsePoint) != 0;
+            }
+            catch
+            {
+                return result;
+            }
+            if (result.ReparsePoint)
+            {
+                result.Reason = "Reparse point; effective write not asserted";
+                return result;
+            }
 
             try
             {
                 identity = identity ?? WindowsIdentity.GetCurrent();
-                AuthorizationRuleCollection rules;
-                if (File.Exists(path))
-                {
-                    rules = new FileInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
-                }
-                else
-                {
-                    rules = new DirectoryInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
-                }
-
-                var groups = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                {
-                    "Everyone",
-                    "Authenticated Users",
-                    "BUILTIN\\Users",
-                    identity.Name
-                };
-
+                var enabled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (identity.User != null)
+                    enabled.Add(identity.User.Value);
+                enabled.Add(identity.Name);
                 if (identity.Groups != null)
                 {
-                    foreach (var group in identity.Groups)
+                    foreach (IdentityReference group in identity.Groups)
                     {
+                        enabled.Add(group.Value);
                         try
                         {
-                            groups.Add(group.Value); // Add SID
-                            var ntAccount = group.Translate(typeof(NTAccount));
-                            if (ntAccount != null) groups.Add(ntAccount.Value); // Add Name
+                            IdentityReference translated = group.Translate(typeof(NTAccount));
+                            if (translated != null)
+                                enabled.Add(translated.Value);
                         }
                         catch { }
                     }
                 }
 
+                AuthorizationRuleCollection rules = isFile
+                    ? new FileInfo(path).GetAccessControl().GetAccessRules(
+                        true, true, typeof(SecurityIdentifier))
+                    : new DirectoryInfo(path).GetAccessControl().GetAccessRules(
+                        true, true, typeof(SecurityIdentifier));
+
                 foreach (FileSystemAccessRule rule in rules)
                 {
-                    if (rule.AccessControlType == AccessControlType.Allow)
+                    if (!IdentityMatches(rule.IdentityReference, enabled))
+                        continue;
+
+                    FileSystemRights rights = rule.FileSystemRights;
+                    bool writeRight =
+                        (rights & (FileSystemRights.WriteData |
+                                   FileSystemRights.AppendData |
+                                   FileSystemRights.Modify |
+                                   FileSystemRights.FullControl)) != 0;
+                    bool contentRight =
+                        (rights & (FileSystemRights.WriteData |
+                                   FileSystemRights.AppendData |
+                                   FileSystemRights.Modify |
+                                   FileSystemRights.FullControl)) != 0;
+
+                    if (rule.IsInherited)
+                        result.InheritedAllow |= rule.AccessControlType ==
+                                                AccessControlType.Allow && writeRight;
+
+                    if (rule.AccessControlType == AccessControlType.Deny && writeRight)
                     {
-                        bool isWritableRight = (rule.FileSystemRights & FileSystemRights.WriteData) == FileSystemRights.WriteData ||
-                                               (rule.FileSystemRights & FileSystemRights.Modify) == FileSystemRights.Modify ||
-                                               (rule.FileSystemRights & FileSystemRights.FullControl) == FileSystemRights.FullControl;
-
-                        if (isWritableRight)
-                        {
-                            try
-                            {
-                                var sid = rule.IdentityReference.Value;
-                                if (groups.Contains(sid)) return true;
-
-                                var ntAccount = rule.IdentityReference.Translate(typeof(NTAccount)).Value;
-                                if (groups.Any(g => ntAccount.IndexOf(g, StringComparison.OrdinalIgnoreCase) >= 0))
-                                {
-                                    return true;
-                                }
-                            }
-                            catch { }
-                        }
+                        result.MatchingDeny = true;
+                        continue;
                     }
+                    if (rule.AccessControlType == AccessControlType.Allow &&
+                        writeRight)
+                        result.MatchingAllow = true;
+                    if (rule.AccessControlType == AccessControlType.Allow &&
+                        contentRight &&
+                        !result.MatchingDeny)
+                        result.EffectiveWritable = true;
                 }
+
+                if (result.MatchingDeny)
+                {
+                    result.EffectiveWritable = false;
+                    result.Reason = "Matching deny ACE overrides write Allow ACE";
+                    return result;
+                }
+                if (!result.MatchingAllow)
+                {
+                    result.Reason = "No matching Allow ACE for write rights";
+                    return result;
+                }
+
+                result.EffectiveWritable = true;
+                result.Reason = "Matching non-inherited or inherited Allow ACE";
+            }
+            catch (Exception ex)
+            {
+                result.Reason = ex.GetType().Name;
+            }
+            return result;
+        }
+
+        private static bool IdentityMatches(
+            IdentityReference reference, ISet<string> enabled)
+        {
+            if (reference == null) return false;
+            if (enabled.Contains(reference.Value)) return true;
+            try
+            {
+                IdentityReference translated = reference.Translate(typeof(NTAccount));
+                return translated != null && enabled.Contains(translated.Value);
             }
             catch
             {
                 return false;
             }
-
-            return false;
         }
+
 
         // ── PEASS-ng-style raw security descriptor analysis ──────────────────
 

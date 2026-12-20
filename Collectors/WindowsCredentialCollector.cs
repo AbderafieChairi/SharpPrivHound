@@ -135,7 +135,7 @@ namespace SharpPrivHound.Collectors
 
                     if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
                     {
-                        graph.ExtractedCreds.Add(new Dictionary<string, string>
+                        graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "WindowsCredentialManager" },
                             { "username", username },
@@ -207,7 +207,7 @@ namespace SharpPrivHound.Collectors
 
                     if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
                     {
-                        graph.ExtractedCreds.Add(new Dictionary<string, string>
+                        graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "UWPPasswordVault" },
                             { "username", username },
@@ -335,7 +335,7 @@ namespace SharpPrivHound.Collectors
 
                         if (!string.IsNullOrEmpty(identity) && !string.IsNullOrEmpty(password))
                         {
-                            graph.ExtractedCreds.Add(new Dictionary<string, string>
+                            graph.AddExtractedCredential(new Dictionary<string, string>
                             {
                                 { "source", "WindowsVault" },
                                 { "username", identity },

@@ -25,7 +25,7 @@ These tools report findings in isolation. In reality, privilege escalation is a 
 
 ## The Solution
 
-**SharpPrivHound** is a high-performance C# port of `PrivHound.ps1`. Built on BloodHound's OpenGraph framework, it enumerates **29 categories** of Windows privilege escalation vectors—from weak service permissions and COM hijacking to WebClient relay—and outputs them as interconnected nodes and edges.
+**SharpPrivHound** is a high-performance C# port of `PrivHound.ps1`. Built on BloodHound's OpenGraph framework, it enumerates **40+ categories** of Windows privilege escalation vectors—from weak service permissions and COM hijacking to WebClient relay—and outputs them as interconnected nodes and edges.
 
 As a native binary, it offers several advantages over the PowerShell original:
 - **Zero Dependencies**: Relying exclusively on Windows API and P/Invoke.
@@ -134,19 +134,7 @@ This is what separates SharpPrivHound from traditional tools. Instead of listing
 .\SharpPrivHound.exe -NoCredTest
 ```
 
-### 2. Register custom node icons (once per BH instance)
-
-Custom icons give your nodes distinct visuals instead of the default "?" icon. SharpPrivHound can now automate this process.
-
-```powershell
-# OPTION A: Standalone Upload (Recommended)
-.\SharpPriv.exe upload-icons -BURL http://192.168.1.10:8080 -Token "your_jwt_token"
-
-# OPTION B: Automatic Upload (During Collection)
-.\SharpPriv.exe -BURL http://192.168.1.10:8080 -Token "your_jwt_token"
-```
-
-### 3. Output Formats
+### 2. Output Formats
 
 ```powershell
 # Basic JSON output (default)
@@ -156,7 +144,7 @@ Custom icons give your nodes distinct visuals instead of the default "?" icon. S
 .\SharpPriv.exe -OutputFormat Zip
 ```
 
-### 4. Upload and Query
+### 3. Upload and Query
 
 - Navigate to **Administration → File Ingest** in BloodHound.
 - Drag and drop the generated `.json` file.
@@ -183,6 +171,34 @@ RETURN p
 ![](./assets/privesc3.png)
 
 ![](./assets/privesc4.png)
+
+---
+
+## Tested LABs
+
+The repository includes end-to-end Windows LAB scenarios with positive controls,
+negative controls where applicable, and JSON verdict validation.
+
+| Scenario | Target module | What was tested | Result |
+|---|---|---|---|
+| [1 — Weak service permissions](docs/scenarios/scenario1.md) | `Services`, `CrossUserPrivileges` | Cross-user service DACL and writable-binary attribution to SYSTEM | PASS |
+| [2 — Scheduled task permissions](docs/scenarios/scenario2.md) | `ScheduledTasks` | Writable task definitions, atomic ACL rights, and SYSTEM task binaries | PASS |
+| [3 — Interesting files](docs/scenarios/scenario3.md) | `GPPPasswords`, `UnattendedInstall`, `InterestingFiles` | GPP passwords, unattended credentials, hive backups, recycle-bin and WSL evidence | PASS |
+| [4 — Named pipe permissions](docs/scenarios/scenario4.md) | `NamedPipes` | SYSTEM pipe servers and permissive pipe DACL attribution | PASS |
+| [5 — Process DLL sideloading](docs/scenarios/scenario5.md) | `Processes` | Writable process directories and missing loaded-DLL side-load candidates | PASS |
+| [6 — PEASS file analysis](docs/scenarios/scenario6.md) | `FileAnalysis` | Sensitive-file catalog and secret regex findings with negative controls | PASS |
+| [7 — COM object hijacking](docs/scenarios/scenario7.md) | `COMHijacking` | Positive and negative HKLM/HKCU CLSID controls | PASS |
+
+Run all hosts and scenarios from the repository host:
+
+```powershell
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 1
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 7
+.\build-and-deploy.ps1 -TearDown -Scenario 7
+```
+
+See [the LAB scenarios index](docs/scenarios/index.md) for setup, SharpPrivHound
+commands, expected nodes/findings, verdicts, and teardown instructions.
 
 ---
 

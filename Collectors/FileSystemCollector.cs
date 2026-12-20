@@ -162,7 +162,7 @@ namespace SharpPrivHound.Collectors
                                         var m = Regex.Match(line, @"https?://([^:]+):([^@]+)@");
                                         if (m.Success)
                                         {
-                                            graph.ExtractedCreds.Add(new Dictionary<string, string>
+                                            graph.AddExtractedCredential(new Dictionary<string, string>
                                             {
                                                 { "source", "CrossUserGitCreds" },
                                                 { "username", m.Groups[1].Value },

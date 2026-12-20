@@ -26,6 +26,7 @@ namespace SharpPrivHound
         public bool StandaloneQueryUpload { get; private set; }
         public bool ExportCustomNodes { get; private set; }
         public bool ZipOutput { get; private set; }
+        public bool IncludeSecrets { get; private set; }
         public Dictionary<string, string> ExtraOptions { get; } =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public bool ShowHelp { get; private set; }
@@ -90,6 +91,10 @@ namespace SharpPrivHound
                 else if (arg.Equals("-NoCredTest", StringComparison.OrdinalIgnoreCase))
                 {
                     options.NoCredTest = true;
+                }
+                else if (arg.Equals("-IncludeSecrets", StringComparison.OrdinalIgnoreCase))
+                {
+                    options.IncludeSecrets = true;
                 }
                 else if (arg.Equals("-SkipChecks", StringComparison.OrdinalIgnoreCase) ||
                          arg.Equals("--skip", StringComparison.OrdinalIgnoreCase))
