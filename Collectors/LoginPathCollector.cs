@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Principal;
+using System.Security.Cryptography;
+using System.Text;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
 
@@ -44,7 +46,7 @@ namespace SharpPrivHound.Collectors
 
                 foreach (var user in localUsers)
                 {
-                    string pairKey = $"{user.Name}:{password}";
+                    string pairKey = user.Name + ":" + PasswordFingerprint(password);
                     if (testedPairs.Contains(pairKey)) continue;
                     testedPairs.Add(pairKey);
 
@@ -78,7 +80,7 @@ namespace SharpPrivHound.Collectors
                         }
 
                         // Store for cross-user privilege escalation collector
-                        graph.ValidatedCreds.Add(new Dictionary<string, string>
+                        graph.AddValidatedCredential(new Dictionary<string, string>
                         {
                             { "username", user.Name },
                             { "password", password },
@@ -102,6 +104,16 @@ namespace SharpPrivHound.Collectors
         private string currentUserId(GraphBuilder graph)
         {
             return graph.NewId("user", Environment.UserName);
+        }
+
+        private static string PasswordFingerprint(string password)
+        {
+            if (string.IsNullOrEmpty(password)) return "empty";
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+                return BitConverter.ToString(bytes).Replace("-", "").Substring(0, 32);
+            }
         }
 
         private bool TestCredential(string username, string password)

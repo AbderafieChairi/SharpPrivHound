@@ -68,7 +68,8 @@ namespace SharpPrivHound
                 new SharpPrivHound.Collectors.DeepAdCollector(),
                 new SharpPrivHound.Collectors.PatchCveCollector(),
                 new SharpPrivHound.Collectors.EventsUserCollector(),
-                new SharpPrivHound.Collectors.PowerShell4104Collector(options.ExtraOptions)
+                new SharpPrivHound.Collectors.PowerShell4104Collector(options.ExtraOptions),
+                new SharpPrivHound.Collectors.KerberosCollector(options.ExtraOptions)
             };
 
             foreach (ICollector collector in collectors)
@@ -109,7 +110,14 @@ namespace SharpPrivHound
                 options.Format == OutputFormat.Console);
 
             if (options.Format == OutputFormat.Json)
-                engine.Export(outputPath);
+            {
+                bool includeSecrets = options.IncludeSecrets;
+                if (options.ExtraOptions.TryGetValue("INCLUDE_SECRETS", out string includeSecretsValue))
+                    includeSecrets = includeSecrets ||
+                        includeSecretsValue.Equals("TRUE", StringComparison.OrdinalIgnoreCase) ||
+                        includeSecretsValue == "1";
+                engine.Export(outputPath, includeSecrets);
+            }
             else
                 Logger.Summary("\n  === CONSOLE COLLECTION COMPLETE ===",
                     ConsoleColor.Green);
@@ -141,10 +149,13 @@ namespace SharpPrivHound
             Console.WriteLine("  -f, --format     Output format: console or json (default: json)");
             Console.WriteLine("  -o, --output     JSON output filename (requires -f json)");
             Console.WriteLine("  -NoCredTest      Skip credential validation and cross-user credential checks");
+            Console.WriteLine("  -IncludeSecrets  Include plaintext secrets in JSON (default: redacted)");
             Console.WriteLine("  -SkipChecks      Skip comma-separated modules");
             Console.WriteLine("  -e KEY=VALUE     Set collector option (e.g. ROOT_DIR=C:\\path for FileAnalysis)");
             Console.WriteLine("                   FETCH_SCRIPT=TRUE  Show full script text in console for PowerShell4104");
             Console.WriteLine("                   SAVE_SCRIPT=path   Save reconstructed scripts as <hash>.txt to path");
+            Console.WriteLine("                   ALL_USERS=TRUE    Enumerate ticket caches as an elevated process");
+            Console.WriteLine("                   EXPORT_TICKET_METADATA=TRUE  Include metadata-only export marker");
         }
     }
 }

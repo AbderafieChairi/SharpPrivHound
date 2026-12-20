@@ -169,7 +169,7 @@ namespace SharpPrivHound.Collectors
 
                         if (!string.IsNullOrEmpty(username))
                         {
-                            graph.ExtractedCreds.Add(new Dictionary<string, string>
+                            graph.AddExtractedCredential(new Dictionary<string, string>
                             {
                                 { "source", "IISAppCmd" },
                                 { "username", username },

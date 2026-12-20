@@ -37,6 +37,15 @@ nav:
       - Overview: architecture.md
       - Collectors: collectors.md
       - Output Format: output.md
+  - LAB Scenarios:
+      - Overview: scenarios/index.md
+      - 1 - Weak Service Permissions: scenarios/scenario1.md
+      - 2 - Scheduled Task Permissions: scenarios/scenario2.md
+      - 3 - Interesting Files: scenarios/scenario3.md
+      - 4 - Named Pipe Permissions: scenarios/scenario4.md
+      - 5 - Process DLL Sideloading: scenarios/scenario5.md
+      - 6 - PEASS File Analysis: scenarios/scenario6.md
+      - 7 - COM Object Hijacking: scenarios/scenario7.md
   - Development:
       - Building: building.md
       - Catalog Maintenance: catalog.md

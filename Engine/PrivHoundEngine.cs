@@ -66,11 +66,11 @@ namespace SharpPrivHound.Engine
             }
         }
 
-        public void Export(string path)
+        public void Export(string path, bool includeSecrets = false)
         {
             try
             {
-                ExportHelpers.ExportOpenGraphJson(_graph, path);
+                ExportHelpers.ExportOpenGraphJson(_graph, path, includeSecrets);
                 Logger.Summary("\n  === COLLECTION COMPLETE ===", ConsoleColor.Green);
                 Logger.Status($"Nodes: {_graph.Nodes.Count} | Edges: {_graph.Edges.Count} | Findings: {_graph.Findings.Count}", "info");
                 Logger.Summary($"\n  Output: {path}", ConsoleColor.Green);

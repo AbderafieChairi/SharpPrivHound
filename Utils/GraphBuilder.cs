@@ -21,6 +21,46 @@ namespace SharpPrivHound.Utils
         public List<Dictionary<string, string>> ExtractedCreds { get; } = new();
         public List<Dictionary<string, string>> ValidatedCreds { get; } = new();
         public List<Diagnostic> Diagnostics { get; } = new();
+        private readonly HashSet<string> _extractedCredentialIds = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _validatedCredentialIds = new(StringComparer.Ordinal);
+
+        public void AddExtractedCredential(Dictionary<string, string> credential)
+        {
+            if (credential == null) return;
+            string fingerprint = CredentialHandling.Fingerprint(credential);
+            if (_extractedCredentialIds.Add(fingerprint))
+                ExtractedCreds.Add(credential);
+        }
+
+        public void AddValidatedCredential(Dictionary<string, string> credential)
+        {
+            if (credential == null) return;
+            string fingerprint = CredentialHandling.Fingerprint(credential);
+            if (_validatedCredentialIds.Add(fingerprint))
+                ValidatedCreds.Add(credential);
+        }
+
+        public IReadOnlyList<Dictionary<string, string>> GetExtractedCredentials(
+            bool includeSecrets)
+        {
+            if (includeSecrets) return ExtractedCreds;
+
+            var redacted = new List<Dictionary<string, string>>();
+            foreach (var credential in ExtractedCreds)
+                redacted.Add(CredentialHandling.Redact(credential));
+            return redacted;
+        }
+
+        public IReadOnlyList<Dictionary<string, string>> GetValidatedCredentials(
+            bool includeSecrets)
+        {
+            if (includeSecrets) return ValidatedCreds;
+
+            var redacted = new List<Dictionary<string, string>>();
+            foreach (var credential in ValidatedCreds)
+                redacted.Add(CredentialHandling.Redact(credential));
+            return redacted;
+        }
 
         public void AddDiagnostic(string collector, string operation, string code,
             string severity, string message, string path = null,

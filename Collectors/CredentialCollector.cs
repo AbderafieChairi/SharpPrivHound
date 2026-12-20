@@ -81,7 +81,7 @@ namespace SharpPrivHound.Collectors
                     if (currentUser != null)
                     {
                         // Add to extracted creds for cross-user pipeline
-                        graph.ExtractedCreds.Add(new Dictionary<string, string>
+                        graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "cmdkey" }, { "username", currentUser }, { "password", null }, { "nodeId", nid }
                         });
@@ -133,9 +133,9 @@ namespace SharpPrivHound.Collectors
                     graph.AddEdge(currentUserId, nid, "PHCanReadCreds");
                     graph.AddFinding("AutoLogon", "CRITICAL", $"AutoLogon credentials: {autoDomain}\\{autoUser}", "reg query HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon");
 
-                    graph.ExtractedCreds.Add(new Dictionary<string, string>
+                    graph.AddExtractedCredential(new Dictionary<string, string>
                     {
-                        { "source", "AutoLogon" }, { "username", autoUser },
+                        { "source", "Winlogon" }, { "username", autoUser },
                         { "password", autoPassword }, { "nodeId", nid }
                     });
                     count++;
@@ -194,7 +194,7 @@ namespace SharpPrivHound.Collectors
                                 if (!string.IsNullOrEmpty(decrypted))
                                 {
                                     string usr = Regex.Match(content, @"userName=""([^""]+)""").Groups[1].Value;
-                                    graph.ExtractedCreds.Add(new Dictionary<string, string>
+                                    graph.AddExtractedCredential(new Dictionary<string, string>
                                     {
                                         { "source", "GPP" }, { "username", usr },
                                         { "password", decrypted }, { "nodeId", nid }
@@ -311,7 +311,7 @@ namespace SharpPrivHound.Collectors
                             string un = UserGroup > 0 ? m.Groups[UserGroup].Value : null;
                             if (!string.IsNullOrEmpty(pw))
                             {
-                                graph.ExtractedCreds.Add(new Dictionary<string, string>
+                                graph.AddExtractedCredential(new Dictionary<string, string>
                                 {
                                     { "source", "PSHistory" }, { "username", un },
                                     { "password", pw }, { "nodeId", nid }
@@ -412,7 +412,7 @@ namespace SharpPrivHound.Collectors
                             {
                                 string usr = m.Groups[1].Value;
                                 string pass = m.Groups[2].Value;
-                                graph.ExtractedCreds.Add(new Dictionary<string, string>
+                                graph.AddExtractedCredential(new Dictionary<string, string>
                                 {
                                     { "source", "GitCredentials" }, { "username", usr },
                                     { "password", pass }, { "nodeId", nid }

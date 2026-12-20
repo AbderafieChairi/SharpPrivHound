@@ -53,7 +53,7 @@ namespace SharpPrivHound.Collectors.InterestingFiles
 
                     foreach (string pwd in passwords)
                     {
-                        graph.ExtractedCreds.Add(new Dictionary<string, string>
+                        graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "Unattended" },
                             { "file", file },

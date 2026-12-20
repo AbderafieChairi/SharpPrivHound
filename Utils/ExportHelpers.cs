@@ -9,7 +9,8 @@ namespace SharpPrivHound.Utils
 {
     public static class ExportHelpers
     {
-        public static void ExportOpenGraphJson(GraphBuilder graph, string path)
+        public static void ExportOpenGraphJson(GraphBuilder graph, string path,
+            bool includeSecrets = false)
         {
             ValidateGraph(graph);
             // Reverted to match original PrivHound.ps1 format for generic ingestion support
@@ -66,8 +67,8 @@ namespace SharpPrivHound.Utils
                 { "metadata", new Dictionary<string, object> { { "source_kind", "" } } },
                 { "graph", new Dictionary<string, object>
                     { { "nodes", nodes }, { "edges", edges } } },
-                { "extracted_credentials", graph.ExtractedCreds },
-                { "validated_credentials", graph.ValidatedCreds },
+                { "extracted_credentials", graph.GetExtractedCredentials(includeSecrets) },
+                { "validated_credentials", graph.GetValidatedCredentials(includeSecrets) },
                 { "findings", findings },
                 { "diagnostics", diagnostics }
             };

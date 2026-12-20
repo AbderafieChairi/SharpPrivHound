@@ -88,7 +88,7 @@ namespace SharpPrivHound.Collectors
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "WiFi" } });
 
-                    graph.ExtractedCreds.Add(new Dictionary<string, string>
+                    graph.AddExtractedCredential(new Dictionary<string, string>
                     {
                         { "source", $"WiFi:{ssid}" }, { "username", ssid },
                         { "password", password }, { "nodeId", nid }
@@ -140,7 +140,7 @@ namespace SharpPrivHound.Collectors
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "WinSCP" } });
 
                     if (!string.IsNullOrEmpty(user))
-                        graph.ExtractedCreds.Add(new Dictionary<string, string>
+                        graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "WinSCP" }, { "username", user },
                             { "password", null }, { "nodeId", nid }
@@ -290,7 +290,7 @@ namespace SharpPrivHound.Collectors
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "PuTTY" } });
 
-                    graph.ExtractedCreds.Add(new Dictionary<string, string>
+                    graph.AddExtractedCredential(new Dictionary<string, string>
             {
                 { "source", "PuTTY" }, { "username", user },
                 { "password", password }, { "nodeId", nid }

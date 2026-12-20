@@ -53,7 +53,7 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 graph.AddFinding("GPPPassword", severity, desc,
                     $"Credentials for '{info["UserName"]}' recoverable from Group Policy Preferences XML");
 
-                graph.ExtractedCreds.Add(new Dictionary<string, string>
+                graph.AddExtractedCredential(new Dictionary<string, string>
                 {
                     { "source", "GPP" },
                     { "file", file },
