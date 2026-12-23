@@ -24,6 +24,9 @@ namespace SharpPrivHound.Collectors.NamedPipes
         public string OwnerSid { get; set; }
         public int ServerPid { get; set; }
         public List<PipeAce> LowPrivAces { get; } = new List<PipeAce>();
+        // ACEs that grant an unprivileged principal FILE_CREATE_PIPE_INSTANCE (0x0004),
+        // enabling named-pipe instance creation / squatting (pre-create a well-known pipe).
+        public List<PipeAce> CreateInstanceAces { get; } = new List<PipeAce>();
         public List<PipeProcessInfo> ServerProcesses { get; } = new List<PipeProcessInfo>();
         public bool HasPrivilegedServer => ServerProcesses.Exists(p => p.IsHighPrivilege);
 
@@ -41,6 +44,7 @@ namespace SharpPrivHound.Collectors.NamedPipes
         public string Sid { get; set; } = "";
         public string Rights { get; set; } = "";
         public bool IsWrite { get; set; }
+        public bool IsCreateInstance { get; set; }
     }
 
     internal class PipeProcessInfo

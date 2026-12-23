@@ -28,6 +28,7 @@ param(
     [string]$PipeUser       = 'PHUser2',
     [string]$PipePassword   = 'PHl@b-7h2M-2025!',
     [string]$PipeName       = 'CustomVulnPipe',
+    [string]$SquatPipeName  = 'PHSquatPipe',
     [string]$LabDir         = 'C:\PHLab4'
 )
 $ErrorActionPreference = 'Stop'
@@ -132,6 +133,39 @@ try {
         `$pipes += `$pipe
         `$waits += `$pipe.WaitForConnectionAsync()
     }
+    # ── Squat pipe: DACL grants Users FILE_CREATE_PIPE_INSTANCE only (no full write) ──
+    # This specifically exercises the named-pipe instance creation / squatting path.
+    `$squatSecurity = New-Object System.IO.Pipes.PipeSecurity
+
+    `$squatSecurity.AddAccessRule((New-Object System.IO.Pipes.PipeAccessRule(
+        `$systemSid, [System.IO.Pipes.PipeAccessRights]::FullControl,
+        [System.Security.AccessControl.AccessControlType]::Allow)))
+    `$squatSecurity.AddAccessRule((New-Object System.IO.Pipes.PipeAccessRule(
+        `$adminSid, [System.IO.Pipes.PipeAccessRights]::FullControl,
+        [System.Security.AccessControl.AccessControlType]::Allow)))
+
+    # Users (S-1-5-32-545): CreateNewInstance + ReadAttributes + ReadPermissions — NO ReadData/Write.
+    # CreateNewInstance == FILE_CREATE_PIPE_INSTANCE (0x0004) is the squat primitive.
+    # ReadAttributes (0x80) + ReadPermissions (READ_CONTROL 0x20000) let the low-priv scanner
+    # OPEN the pipe (CreateFile wants READ_CONTROL|FILE_READ_ATTRIBUTES) and read its DACL — without
+    # them the pipe is not SDDL-readable as the runner and the analyzer never sees the squat ACE.
+    `$squatSecurity.AddAccessRule((New-Object System.IO.Pipes.PipeAccessRule(
+        `$usersSid, ([System.IO.Pipes.PipeAccessRights]::CreateNewInstance -bor [System.IO.Pipes.PipeAccessRights]::ReadAttributes -bor [System.IO.Pipes.PipeAccessRights]::ReadPermissions),
+        [System.Security.AccessControl.AccessControlType]::Allow)))
+
+    for (`$i = 0; `$i -lt 5; `$i++) {
+        `$squatPipe = New-Object System.IO.Pipes.NamedPipeServerStream(
+            '$SquatPipeName',
+            [System.IO.Pipes.PipeDirection]::InOut,
+            5,
+            [System.IO.Pipes.PipeTransmissionMode]::Byte,
+            [System.IO.Pipes.PipeOptions]::Asynchronous,
+            4096, 4096,
+            `$squatSecurity)
+        `$pipes += `$squatPipe
+        `$waits += `$squatPipe.WaitForConnectionAsync()
+    }
+
     Set-Content -Path `$signalFile -Value 'READY' -Encoding ASCII
     Start-Sleep -Seconds 300
     foreach (`$pipe in `$pipes) { `$pipe.Dispose() }
@@ -177,11 +211,17 @@ if (-not (Test-Path $signalFile)) {
     Write-Host "[setup] WARNING: pipe server signal not received within 30s" -ForegroundColor Yellow
 }
 
-# Verify the pipe exists
-if ([System.IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$PipeName") {
+# Verify the pipes exist
+$pipeList = [System.IO.Directory]::GetFiles('\\.\pipe\')
+if ($pipeList -contains "\\.\pipe\$PipeName") {
     Info "Verified: \\.\pipe\$PipeName exists"
 } else {
     Write-Host "[setup] WARNING: pipe \\.\pipe\$PipeName not found" -ForegroundColor Yellow
 }
+if ($pipeList -contains "\\.\pipe\$SquatPipeName") {
+    Info "Verified: \\.\pipe\$SquatPipeName exists (create-instance / squat)"
+} else {
+    Write-Host "[setup] WARNING: pipe \\.\pipe\$SquatPipeName not found" -ForegroundColor Yellow
+}
 
-Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) pipeuser=$PipeUser($pipeSid) pipe=$PipeName" -ForegroundColor Green
+Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) pipeuser=$PipeUser($pipeSid) pipe=$PipeName squatpipe=$SquatPipeName" -ForegroundColor Green

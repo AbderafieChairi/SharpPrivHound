@@ -95,6 +95,12 @@ if (Test-Path $json) {
     }
     $verdict['GPP_ExtractedCred'] = [bool]($g.extracted_credentials | Where-Object { $_.source -eq 'GPP' })
 
+    # ── GPP multi-entry: >=2 distinct PHGPPPassword nodes OR >=2 distinct GPP usernames ──
+    $gppNodes = @($nodes | Where-Object { $_.kinds -contains 'PHGPPPassword' })
+    $gppCreds = @($g.extracted_credentials | Where-Object { $_.source -eq 'GPP' })
+    $gppUserNames = @($gppCreds | ForEach-Object { $_.username } | Where-Object { $_ } | Sort-Object -Unique)
+    $verdict['GPP_MultiEntry'] = (($gppNodes.Count -ge 2) -or ($gppUserNames.Count -ge 2))
+
     # ── Unattended ──
     $unattendNode = $nodes | Where-Object { $_.kinds -contains 'PHUnattendedFile' } | Select-Object -First 1
     $verdict['Unattend_NodePresent'] = [bool]$unattendNode
@@ -110,6 +116,18 @@ if (Test-Path $json) {
         $verdict['Unattend_CredEdge']     = $false
     }
     $verdict['Unattend_ExtractedCred'] = [bool]($g.extracted_credentials | Where-Object { $_.source -eq 'Unattended' })
+
+    # ── Unattended INI (.inf) AdminPassword: extracted cred or node sourced from a .inf file ──
+    $infCred = $g.extracted_credentials | Where-Object {
+        $_.source -eq 'Unattended' -and (
+            ($_.file -and $_.file -match '\.inf$') -or
+            ($_.password_xml -and $_.password_xml -match 'AdminPassword')
+        )
+    }
+    $infNode = $nodes | Where-Object {
+        $_.kinds -contains 'PHUnattendedFile' -and $_.properties.file_path -and
+        $_.properties.file_path -match '\.inf$' -and $_.properties.has_passwords }
+    $verdict['Unattend_InfPassword'] = ([bool]$infCred -or [bool]$infNode)
 
     # ── Hive backup ──
     $hiveNode = $nodes | Where-Object { $_.kinds -contains 'PHRegistryHiveBackup' } | Select-Object -First 1
@@ -140,6 +158,8 @@ if (Test-Path $json) {
 
 } else {
     $verdict['GPP_NodePresent']        = $false
+    $verdict['GPP_MultiEntry']         = $false
+    $verdict['Unattend_InfPassword']   = $false
     $verdict['Unattend_NodePresent']   = $false
     $verdict['HiveBackup_NodePresent'] = $false
     $verdict['RecycleBin_NodePresent'] = $false
@@ -156,7 +176,9 @@ $verdict['Pass'] = ($verdict['GPP_NodePresent']        -and
                     $verdict['Unattend_HasPasswords']   -and
                     $verdict['Unattend_ReadEdge']       -and
                     $verdict['HiveBackup_NodePresent']  -and
-                    $verdict['HiveBackup_ReadEdge'])
+                    $verdict['HiveBackup_ReadEdge']      -and
+                    $verdict['GPP_MultiEntry']           -and
+                    $verdict['Unattend_InfPassword'])
 
 $verdict | ConvertTo-Json | Set-Content (Join-Path $ResultsDir 'verdict.json')
 

@@ -30,6 +30,8 @@ param(
     [string]$InitTaskName   = 'PHLabInit7',
     [string]$PosClsid       = '{0f87369f-a4e5-4cfc-bd3e-73e6154572dd}',
     [string]$NegClsid       = '{4590F811-1D3A-11D0-891F-00AA004B2E24}',
+    [string]$PhantomClsid   = '{b7c8d9e0-1a2b-3c4d-5e6f-708192a3b4c5}',
+    [string]$WritableClsid  = '{c8d9e0f1-2b3c-4d5e-6f70-8192a3b4c5d6}',
     [string]$ResultsDir     = "$env:TEMP\ph_scenario7"
 )
 $ErrorActionPreference = 'Stop'
@@ -41,7 +43,8 @@ New-Item -ItemType Directory -Path $ResultsDir -Force | Out-Null
 try {
 # 1. Setup
 & "$here\Setup-Lab.ps1" -RunnerUser $RunnerUser -RunnerPassword $RunnerPassword `
-    -LabDir $LabDir -InitTaskName $InitTaskName -PosClsid $PosClsid -NegClsid $NegClsid
+    -LabDir $LabDir -InitTaskName $InitTaskName -PosClsid $PosClsid -NegClsid $NegClsid `
+    -PhantomClsid $PhantomClsid -WritableClsid $WritableClsid
 
 $posHklmPresent = Test-Path "HKLM:\SOFTWARE\Classes\CLSID\$PosClsid\InprocServer32"
 
@@ -148,6 +151,26 @@ if (Test-Path $json) {
         $_.check -eq 'COMHijack' -and $_.description -match [regex]::Escape($NegClsid)
     })
     $verdict['NegClsid_NotFlagged'] = ($negNodes.Count -eq 0 -and $negFindings.Count -eq 0)
+
+    # Vector B: phantom (missing, plantable) COM server module
+    $phantomNode = $nodes | Where-Object {
+        ($_.kinds -contains 'PHCOMHijack') -and ($_.properties.clsid -ieq $PhantomClsid)
+    } | Select-Object -First 1
+    $verdict['Phantom_NodePresent'] = [bool]$phantomNode
+    $verdict['Phantom_Method']      = if ($phantomNode) { "$($phantomNode.properties.method)" -eq 'phantom_server' } else { $false }
+    $verdict['Phantom_Finding']     = [bool]($findings | Where-Object {
+        $_.check -eq 'COMHijackPhantom' -and $_.description -match [regex]::Escape($PhantomClsid)
+    })
+
+    # Vector B: writable (resident, overwritable) COM server module
+    $writableNode = $nodes | Where-Object {
+        ($_.kinds -contains 'PHCOMHijack') -and ($_.properties.clsid -ieq $WritableClsid)
+    } | Select-Object -First 1
+    $verdict['Writable_NodePresent'] = [bool]$writableNode
+    $verdict['Writable_Method']      = if ($writableNode) { "$($writableNode.properties.method)" -eq 'writable_server' } else { $false }
+    $verdict['Writable_Finding']     = [bool]($findings | Where-Object {
+        $_.check -eq 'COMHijackWritable' -and $_.description -match [regex]::Escape($WritableClsid)
+    })
 
     $verdict['TotalCOMHijackNodes']    = @($nodes | Where-Object { $_.kinds -contains 'PHCOMHijack' }).Count
     $verdict['TotalCanHijackCOMEdges'] = @($edges | Where-Object { $_.kind -eq 'PHCanHijackCOM' }).Count

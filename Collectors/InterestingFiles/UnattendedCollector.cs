@@ -62,8 +62,8 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                     }
 
                     graph.AddFinding("UnattendPwd", "CRITICAL",
-                        $"Unattended install file with password(s): {file} ({passwords.Count} password element(s))",
-                        "Extract credentials from <Password> elements in the XML file");
+                        $"Unattended install file with password(s): {file} ({passwords.Count} credential entr(y/ies))",
+                        "Extract credentials from <Password> elements (XML) or AdminPassword/Password keys (INI/.inf)");
                 }
                 else
                 {
@@ -83,10 +83,42 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             var results = new List<string>();
             try
             {
-                string text = File.ReadAllText(path);
-                text = text.Replace("\n", "").Replace("\r", "");
-                foreach (Match match in Regex.Matches(text, @"<Password>.*?</Password>"))
-                    results.Add(match.Value);
+                string ext = Path.GetExtension(path).ToLowerInvariant();
+
+                if (ext == ".inf" || ext == ".ini")
+                {
+                    // INI-style key=value credential lines (sysprep.inf and similar)
+                    foreach (string rawLine in File.ReadAllLines(path))
+                    {
+                        string line = rawLine.Trim();
+                        if (line.Length == 0 || line.StartsWith(";") || line.StartsWith("#") || line.StartsWith("["))
+                            continue;
+
+                        int eq = line.IndexOf('=');
+                        if (eq <= 0) continue;
+
+                        string key = line.Substring(0, eq).Trim();
+                        string value = line.Substring(eq + 1).Trim();
+                        if (value.Length == 0) continue;
+
+                        if (key.Equals("AdminPassword", StringComparison.OrdinalIgnoreCase)
+                            || key.Equals("Password", StringComparison.OrdinalIgnoreCase)
+                            || key.Equals("DomainAdminPassword", StringComparison.OrdinalIgnoreCase)
+                            || key.Equals("DomainAdmin", StringComparison.OrdinalIgnoreCase)
+                            || key.Equals("ProductKey", StringComparison.OrdinalIgnoreCase))
+                        {
+                            results.Add($"{key}={value}");
+                        }
+                    }
+                }
+                else
+                {
+                    // XML-style <Password>...</Password> elements
+                    string text = File.ReadAllText(path);
+                    text = text.Replace("\n", "").Replace("\r", "");
+                    foreach (Match match in Regex.Matches(text, @"<Password>.*?</Password>"))
+                        results.Add(match.Value);
+                }
             }
             catch (Exception ex)
             {
@@ -103,6 +135,9 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 var winDir = Environment.GetEnvironmentVariable("windir");
                 if (string.IsNullOrEmpty(winDir)) return results;
 
+                var systemDrive = Environment.GetEnvironmentVariable("SystemDrive");
+                if (string.IsNullOrEmpty(systemDrive)) systemDrive = "C:";
+
                 string[] searchLocations =
                 {
                     $"{winDir}\\sysprep\\sysprep.xml",
@@ -112,10 +147,14 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                     $"{winDir}\\Panther\\Unattend.xml",
                     $"{winDir}\\Panther\\Unattend\\Unattend.xml",
                     $"{winDir}\\Panther\\Unattend\\Unattended.xml",
+                    $"{winDir}\\Panther\\unattend\\autounattend.xml",
                     $"{winDir}\\System32\\Sysprep\\unattend.xml",
                     $"{winDir}\\System32\\Sysprep\\Panther\\unattend.xml",
+                    $"{winDir}\\System32\\Sysprep\\Unattend\\unattend.xml",
                     $"{winDir}\\..\\unattend.xml",
                     $"{winDir}\\..\\unattend.inf",
+                    $"{systemDrive}\\autounattend.xml",
+                    "C:\\autounattend.xml",
                 };
 
                 foreach (string loc in searchLocations)

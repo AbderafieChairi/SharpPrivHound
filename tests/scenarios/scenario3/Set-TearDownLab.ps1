@@ -52,6 +52,17 @@ if ($state -and $state.CreatedUnattend) {
     Info "Skipping unattend.xml removal (not created by this lab or no state file)"
 }
 
+# ── Sysprep.inf cleanup (only if we created it) ──
+if ($state -and $state.CreatedSysprepInf) {
+    $sysprepInf = $state.SysprepInf
+    if (Test-Path $sysprepInf) {
+        Remove-Item $sysprepInf -Force -ErrorAction SilentlyContinue
+        Info "Removed planted sysprep.inf at $sysprepInf"
+    }
+} else {
+    Info "Skipping sysprep.inf removal (not created by this lab or no state file)"
+}
+
 # ── SAM backup cleanup (only if we created it) ──
 if ($state -and $state.CreatedSAM) {
     $samBackup = $state.SAMBackup

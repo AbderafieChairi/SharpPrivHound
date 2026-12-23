@@ -69,17 +69,46 @@ $gppDir = Join-Path $env:ALLUSERSPROFILE 'Microsoft\Group Policy\History\PHLabGP
 if (-not (Test-Path $gppDir)) { New-Item -ItemType Directory -Path $gppDir -Force | Out-Null }
 $gppXml = Join-Path $gppDir 'Groups.xml'
 # cpassword value = AES-256-CBC encrypted "P@ssw0rd123" with the MS-published GPP key
-# (the well-known test cpassword from Microsoft's own documentation)
+# (the well-known test cpassword from Microsoft's own documentation).
+# TWO <User> entries (different userName each, each with its own cpassword) so the
+# collector's multi-entry parsing (SelectNodes over /Groups/User) is exercised.
 @'
 <?xml version="1.0" encoding="utf-8"?>
 <Groups clsid="{3125E937-EB16-4b4c-9934-544FC6D24D26}">
   <User clsid="{DF5F1855-51E5-4d24-8B1A-D9BDE98BA1D1}" name="PHLabGPPUser" changed="2024-01-15 10:30:00" uid="{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}">
     <Properties action="U" newName="" fullName="" description="" cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw" userName="PHLabAdmin" />
   </User>
+  <User clsid="{DF5F1855-51E5-4d24-8B1A-D9BDE98BA1D1}" name="PHLabGPPUser2" changed="2024-02-20 14:45:00" uid="{B2C3D4E5-F6A7-8901-BCDE-F23456789012}">
+    <Properties action="U" newName="" fullName="" description="" cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw" userName="PHLabSvc" />
+  </User>
 </Groups>
 '@ | Set-Content $gppXml -Encoding UTF8
 icacls $gppDir /grant:r "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
-Info "GPP Groups.xml planted at $gppXml"
+Info "GPP Groups.xml planted at $gppXml (2 users: PHLabAdmin, PHLabSvc)"
+
+# ── Unattended (INI): sysprep.inf with an AdminPassword= line ──────
+$sysprepDir = Join-Path $env:windir 'sysprep'
+if (-not (Test-Path $sysprepDir)) { New-Item -ItemType Directory -Path $sysprepDir -Force | Out-Null }
+$sysprepInf = Join-Path $sysprepDir 'sysprep.inf'
+$createdSysprepInf = $false
+if (-not (Test-Path $sysprepInf)) {
+    @'
+[GuiUnattended]
+AdminPassword=PHLab-InfSecret123
+OEMSkipRegional=1
+TimeZone=4
+
+[UserData]
+FullName="PHLab User"
+OrgName="PHLab"
+ComputerName=PHLABHOST
+'@ | Set-Content $sysprepInf -Encoding ASCII
+    $createdSysprepInf = $true
+    Info "sysprep.inf planted at $sysprepInf (INI AdminPassword=)"
+} else {
+    Info "sysprep.inf already exists at $sysprepInf (not overwritten)"
+}
+icacls $sysprepInf /grant:r "*S-1-5-32-545:(R)" | Out-Null
 
 # ── Unattended: fake unattend.xml with password ───────────────────
 $unattendDir = Join-Path $env:windir 'Panther'
@@ -161,6 +190,8 @@ $state = @{
     GPPXml          = $gppXml
     UnattendXml     = $unattendXml
     CreatedUnattend = $createdUnattend
+    SysprepInf          = $sysprepInf
+    CreatedSysprepInf   = $createdSysprepInf
     SAMBackup       = $samBackup
     CreatedSAM      = $createdSAM
     LabDir          = $LabDir

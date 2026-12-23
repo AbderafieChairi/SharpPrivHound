@@ -84,6 +84,11 @@ namespace SharpPrivHound.Collectors.NamedPipes
             FileSystemRights.FullControl | FileSystemRights.Modify |
             FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
 
+        // FILE_CREATE_PIPE_INSTANCE (0x0004): right to create an additional instance of a
+        // named pipe. Granting this to an unprivileged principal enables pipe squatting /
+        // pre-creation of a well-known pipe, which can then impersonate a privileged client.
+        private const int FileCreatePipeInstance = 0x0004;
+
         public static List<NamedPipeInfo> EnumeratePipes()
         {
             var result = new List<NamedPipeInfo>();
@@ -225,6 +230,22 @@ namespace SharpPrivHound.Collectors.NamedPipes
 
                     var rights = (FileSystemRights)ace.AccessMask;
                     bool isWrite = (rights & WriteMask) != 0;
+                    bool isCreateInstance = (ace.AccessMask & FileCreatePipeInstance) != 0;
+
+                    // Named-pipe instance creation / squatting signal: an unprivileged
+                    // principal can create a new instance of this pipe (or pre-create it).
+                    if (isCreateInstance)
+                    {
+                        issue.CreateInstanceAces.Add(new PipeAce
+                        {
+                            Principal = ResolveSid(sid),
+                            Sid = sid.Value,
+                            Rights = DescribeRights(ace.AccessMask),
+                            IsCreateInstance = true,
+                            IsWrite = isWrite
+                        });
+                    }
+
                     if (!isWrite) continue;
 
                     issue.LowPrivAces.Add(new PipeAce
@@ -236,7 +257,7 @@ namespace SharpPrivHound.Collectors.NamedPipes
                     });
                 }
 
-                if (issue.LowPrivAces.Count > 0)
+                if (issue.LowPrivAces.Count > 0 || issue.CreateInstanceAces.Count > 0)
                     issues.Add(issue);
             }
 
@@ -417,7 +438,8 @@ namespace SharpPrivHound.Collectors.NamedPipes
             if ((rights & FileSystemRights.Modify) == FileSystemRights.Modify) labels.Add("Modify");
             if ((rights & FileSystemRights.Write) == FileSystemRights.Write) labels.Add("Write");
             if ((rights & FileSystemRights.WriteData) == FileSystemRights.WriteData && !labels.Contains("Write")) labels.Add("WriteData");
-            if ((rights & FileSystemRights.AppendData) == FileSystemRights.AppendData) labels.Add("AppendData");
+            // 0x0004 is AppendData on files but FILE_CREATE_PIPE_INSTANCE on named pipes.
+            if ((accessMask & FileCreatePipeInstance) != 0) labels.Add("CreatePipeInstance");
             if ((rights & FileSystemRights.ChangePermissions) == FileSystemRights.ChangePermissions) labels.Add("ChangePerm");
             if ((rights & FileSystemRights.TakeOwnership) == FileSystemRights.TakeOwnership) labels.Add("TakeOwnership");
             if ((rights & FileSystemRights.Delete) == FileSystemRights.Delete) labels.Add("Delete");

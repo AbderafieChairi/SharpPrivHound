@@ -21,12 +21,11 @@ namespace SharpPrivHound.Collectors.InterestingFiles
 
             var results = GetCachedGPPPassword();
 
-            foreach (var kvp in results)
+            foreach (var info in results)
             {
-                string file = kvp.Key;
-                var info = kvp.Value;
+                string file = info["File"];
 
-                string nid = graph.NewId("gpp", file);
+                string nid = graph.NewId("gpp", info["IdKey"]);
                 graph.AddNode(nid, new[] { "PHGPPPassword" }, new Dictionary<string, object>
                 {
                     { "name", $"GPP:{Path.GetFileName(file)}@{graph.Hostname}" },
@@ -68,9 +67,9 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             Logger.Status($"Found {count} cached GPP password(s)", count > 0 ? "finding" : "info");
         }
 
-        private Dictionary<string, Dictionary<string, string>> GetCachedGPPPassword()
+        private List<Dictionary<string, string>> GetCachedGPPPassword()
         {
-            var results = new Dictionary<string, Dictionary<string, string>>();
+            var results = new List<Dictionary<string, string>>();
 
             try
             {
@@ -106,32 +105,44 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                         if (!xmlDoc.InnerXml.Contains("cpassword"))
                             continue;
 
-                        string cPassword = "";
-                        string userName = "";
-                        string newName = "";
-                        string changed = "";
+                        var entries = ParseGPPXml(file, xmlDoc);
 
-                        ParseGPPXml(file, xmlDoc, ref cPassword, ref userName, ref newName, ref changed);
-
-                        if (string.IsNullOrEmpty(userName)) userName = "[BLANK]";
-                        if (string.IsNullOrEmpty(newName)) newName = "[BLANK]";
-                        if (string.IsNullOrEmpty(changed)) changed = "[BLANK]";
-
-                        if (!string.IsNullOrEmpty(cPassword))
+                        int index = 0;
+                        foreach (var entry in entries)
                         {
-                            try { cPassword = DecryptGPP(cPassword); }
-                            catch { cPassword = "[ENCRYPTED]"; }
+                            string cPassword = entry["cPassword"];
+                            string userName = entry["UserName"];
+                            string newName = entry["NewName"];
+                            string changed = entry["Changed"];
+
+                            if (string.IsNullOrEmpty(userName)) userName = "[BLANK]";
+                            if (string.IsNullOrEmpty(newName)) newName = "[BLANK]";
+                            if (string.IsNullOrEmpty(changed)) changed = "[BLANK]";
+
+                            if (!string.IsNullOrEmpty(cPassword))
+                            {
+                                try { cPassword = DecryptGPP(cPassword); }
+                                catch { cPassword = "[ENCRYPTED]"; }
+                            }
+                            else
+                                cPassword = "[BLANK]";
+
+                            // Unique id key per entry: file + username (fallback to index)
+                            string idKey = userName != "[BLANK]"
+                                ? $"{file}|{userName}"
+                                : $"{file}|#{index}";
+
+                            results.Add(new Dictionary<string, string>
+                            {
+                                ["File"] = file,
+                                ["IdKey"] = idKey,
+                                ["UserName"] = userName,
+                                ["NewName"] = newName,
+                                ["cPassword"] = cPassword,
+                                ["Changed"] = changed
+                            });
+                            index++;
                         }
-                        else
-                            cPassword = "[BLANK]";
-
-                        results[file] = new Dictionary<string, string>
-                        {
-                            ["UserName"] = userName,
-                            ["NewName"] = newName,
-                            ["cPassword"] = cPassword,
-                            ["Changed"] = changed
-                        };
                     }
                     catch (Exception ex)
                     {
@@ -146,88 +157,115 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             return results;
         }
 
-        private void ParseGPPXml(string file, XmlDocument xmlDoc,
-            ref string cPassword, ref string userName, ref string newName, ref string changed)
+        private List<Dictionary<string, string>> ParseGPPXml(string file, XmlDocument xmlDoc)
         {
-            string propsXPath;
+            var entries = new List<Dictionary<string, string>>();
+
             string parentXPath;
             string userAttr;
 
             if (file.Contains("Groups.xml"))
             {
-                propsXPath = "/Groups/User/Properties";
                 parentXPath = "/Groups/User";
                 userAttr = "userName";
             }
             else if (file.Contains("Services.xml"))
             {
-                propsXPath = "/NTServices/NTService/Properties";
                 parentXPath = "/NTServices/NTService";
                 userAttr = "accountName";
             }
             else if (file.Contains("Scheduledtasks.xml"))
             {
-                propsXPath = "/ScheduledTasks/Task/Properties";
                 parentXPath = "/ScheduledTasks/Task";
                 userAttr = "runAs";
             }
             else if (file.Contains("DataSources.xml"))
             {
-                propsXPath = "/DataSources/DataSource/Properties";
                 parentXPath = "/DataSources/DataSource";
                 userAttr = "username";
             }
             else if (file.Contains("Printers.xml"))
             {
-                propsXPath = "/Printers/SharedPrinter/Properties";
                 parentXPath = "/Printers/SharedPrinter";
                 userAttr = "username";
             }
             else
             {
-                propsXPath = "/Drives/Drive/Properties";
                 parentXPath = "/Drives/Drive";
                 userAttr = "username";
             }
 
-            XmlNode props = xmlDoc.SelectSingleNode(propsXPath);
-            XmlNode parent = xmlDoc.SelectSingleNode(parentXPath);
+            XmlNodeList parents = xmlDoc.SelectNodes(parentXPath);
 
-            if (props?.Attributes != null)
+            if (parents != null && parents.Count > 0)
             {
-                foreach (XmlAttribute attr in props.Attributes)
+                foreach (XmlNode parent in parents)
                 {
-                    if (attr.Name.Equals("cpassword", StringComparison.OrdinalIgnoreCase))
-                        cPassword = attr.Value;
-                    if (attr.Name.Equals(userAttr, StringComparison.OrdinalIgnoreCase))
-                        userName = attr.Value;
-                    if (attr.Name.Equals("newName", StringComparison.OrdinalIgnoreCase))
-                        newName = attr.Value;
+                    string cPassword = "";
+                    string userName = "";
+                    string newName = "";
+                    string changed = "";
+
+                    // Properties is a child of each parent entry
+                    XmlNode props = parent.SelectSingleNode("Properties");
+                    if (props?.Attributes != null)
+                    {
+                        foreach (XmlAttribute attr in props.Attributes)
+                        {
+                            if (attr.Name.Equals("cpassword", StringComparison.OrdinalIgnoreCase))
+                                cPassword = attr.Value;
+                            if (attr.Name.Equals(userAttr, StringComparison.OrdinalIgnoreCase))
+                                userName = attr.Value;
+                            if (attr.Name.Equals("newName", StringComparison.OrdinalIgnoreCase))
+                                newName = attr.Value;
+                        }
+                    }
+
+                    if (parent.Attributes != null)
+                    {
+                        foreach (XmlAttribute attr in parent.Attributes)
+                        {
+                            if (attr.Name.Equals("changed", StringComparison.OrdinalIgnoreCase))
+                                changed = attr.Value;
+                        }
+                    }
+
+                    // Only emit entries that actually carry a cpassword attribute.
+                    if (string.IsNullOrEmpty(cPassword))
+                        continue;
+
+                    entries.Add(new Dictionary<string, string>
+                    {
+                        ["cPassword"] = cPassword,
+                        ["UserName"] = userName,
+                        ["NewName"] = newName,
+                        ["Changed"] = changed
+                    });
                 }
             }
-            else
+
+            // Fallback: XPath matched nothing (e.g. namespace issues). Regex over raw XML,
+            // capturing every cpassword occurrence so multiple entries are still surfaced.
+            if (entries.Count == 0)
             {
-                // Fallback: XPath didn't match (e.g. namespace issues). Extract via regex on raw XML.
                 var xml = xmlDoc.InnerXml;
-                var cpMatch = System.Text.RegularExpressions.Regex.Match(xml, @"cpassword=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                if (cpMatch.Success) cPassword = cpMatch.Groups[1].Value;
-                var unMatch = System.Text.RegularExpressions.Regex.Match(xml, @"(?:userName|accountName|runAs|username)=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                if (unMatch.Success) userName = unMatch.Groups[1].Value;
-            }
+                var cpMatches = System.Text.RegularExpressions.Regex.Matches(xml, @"cpassword=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                var unMatches = System.Text.RegularExpressions.Regex.Matches(xml, @"(?:userName|accountName|runAs|username)=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                var chMatches = System.Text.RegularExpressions.Regex.Matches(xml, @"changed=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
-            if (parent?.Attributes != null)
-            {
-                foreach (XmlAttribute attr in parent.Attributes)
+                for (int i = 0; i < cpMatches.Count; i++)
                 {
-                    if (attr.Name.Equals("changed", StringComparison.OrdinalIgnoreCase))
-                        changed = attr.Value;
+                    entries.Add(new Dictionary<string, string>
+                    {
+                        ["cPassword"] = cpMatches[i].Groups[1].Value,
+                        ["UserName"] = i < unMatches.Count ? unMatches[i].Groups[1].Value : "",
+                        ["NewName"] = "",
+                        ["Changed"] = i < chMatches.Count ? chMatches[i].Groups[1].Value : ""
+                    });
                 }
             }
-            else
-            {
-                var chMatch = System.Text.RegularExpressions.Regex.Match(xmlDoc.InnerXml, @"changed=""([^""]*)""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                if (chMatch.Success) changed = chMatch.Groups[1].Value;
-            }
+
+            return entries;
         }
 
         private static string DecryptGPP(string cPassword)

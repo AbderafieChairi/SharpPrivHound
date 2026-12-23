@@ -81,7 +81,7 @@ if ($TearDown) {
         Invoke-Command -Session $session -ScriptBlock {
             if (-not (Test-Path $using:vmScenDir)) { New-Item -ItemType Directory -Path $using:vmScenDir -Force | Out-Null }
         }
-        if ([int]$Scenario -le 7) {
+        if ([int]$Scenario -le 8) {
             Copy-Item -Path (Join-Path $localScen 'Set-TearDownLab.ps1') -Destination $vmScenDir -ToSession $session -Force
             Invoke-Command -Session $session -ScriptBlock {
                 powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $using:vmScenDir 'Set-TearDownLab.ps1')
@@ -139,7 +139,7 @@ try {
         Invoke-Command -Session $session -ScriptBlock {
             if (-not (Test-Path $using:vmScenDir)) { New-Item -ItemType Directory -Path $using:vmScenDir -Force | Out-Null }
         }
-        if ([int]$Scenario -le 7) {
+        if ([int]$Scenario -le 8) {
             Copy-Item -ToSession $session -Destination $vmScenDir -Force -Path @(
                 (Join-Path $localScen 'Setup-Lab.ps1'),
                 (Join-Path $localScen 'Set-TearDownLab.ps1'),

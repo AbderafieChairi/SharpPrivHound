@@ -21,7 +21,9 @@ param(
     [string]$LabDir         = 'C:\PHLab7',
     [string]$InitTaskName   = 'PHLabInit7',
     [string]$PosClsid       = '{0f87369f-a4e5-4cfc-bd3e-73e6154572dd}',
-    [string]$NegClsid       = '{4590F811-1D3A-11D0-891F-00AA004B2E24}'
+    [string]$NegClsid       = '{4590F811-1D3A-11D0-891F-00AA004B2E24}',
+    [string]$PhantomClsid   = '{b7c8d9e0-1a2b-3c4d-5e6f-708192a3b4c5}',
+    [string]$WritableClsid  = '{c8d9e0f1-2b3c-4d5e-6f70-8192a3b4c5d6}'
 )
 $ErrorActionPreference = 'Stop'
 function Info($m) { Write-Host "[setup] $m" -ForegroundColor Cyan }
@@ -120,14 +122,37 @@ if ($initResult -ne 0) {
 }
 Info "Seeded HKCU override for negative-control CLSID: $NegClsid (and ensured no HKCU override for $PosClsid)"
 
+# 4. Vector B controls: HKLM CLSID server-module weaknesses (enumeration path).
+#    Phantom: InprocServer32 -> a MISSING DLL in the PHUser1-writable lab dir
+#    (plantable). Writable: InprocServer32 -> a RESIDENT DLL in the lab dir that
+#    PHUser1 can overwrite. Both are detectable by a low-priv enumeration.
+$phantomDll  = Join-Path $LabDir 'phantomcom.dll'
+$writableDll = Join-Path $LabDir 'writablecom.dll'
+
+Remove-Item -LiteralPath $phantomDll -Force -ErrorAction SilentlyContinue  # ensure MISSING
+Copy-Item -LiteralPath (Join-Path ([Environment]::SystemDirectory) 'winhttp.dll') `
+    -Destination $writableDll -Force                                        # RESIDENT + writable (inherits PHUser1 Modify)
+
+$hklmPhantom = "HKLM:\SOFTWARE\Classes\CLSID\$PhantomClsid\InprocServer32"
+New-Item -Path $hklmPhantom -Force | Out-Null
+Set-ItemProperty -Path $hklmPhantom -Name '(default)' -Value $phantomDll -Force
+Info "Seeded phantom COM server CLSID $PhantomClsid -> $phantomDll (missing = plantable)"
+
+$hklmWritable = "HKLM:\SOFTWARE\Classes\CLSID\$WritableClsid\InprocServer32"
+New-Item -Path $hklmWritable -Force | Out-Null
+Set-ItemProperty -Path $hklmWritable -Name '(default)' -Value $writableDll -Force
+Info "Seeded writable COM server CLSID $WritableClsid -> $writableDll (resident = overwritable)"
+
 $state = [ordered]@{
     RunnerUser      = $RunnerUser
     RunnerSid       = $runnerSid
     PosClsid        = $PosClsid
     NegClsid        = $NegClsid
+    PhantomClsid    = $PhantomClsid
+    WritableClsid   = $WritableClsid
     CreatedHklmPos  = $createdHklmPos
     CreatedHklmNeg  = $createdHklmNeg
 }
 $state | ConvertTo-Json | Set-Content (Join-Path $LabDir 'lab_state.json') -Encoding UTF8
 
-Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) pos=$PosClsid neg=$NegClsid" -ForegroundColor Green
+Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) pos=$PosClsid neg=$NegClsid phantom=$PhantomClsid writable=$WritableClsid" -ForegroundColor Green

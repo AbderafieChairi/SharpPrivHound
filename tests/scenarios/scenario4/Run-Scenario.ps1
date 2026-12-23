@@ -25,6 +25,7 @@ param(
     [string]$PipeUser       = 'PHUser2',
     [string]$PipePassword   = 'PHl@b-7h2M-2025!',
     [string]$PipeName       = 'CustomVulnPipe',
+    [string]$SquatPipeName  = 'PHSquatPipe',
     [string]$LabDir         = 'C:\PHLab4',
     [string]$RunTaskName    = 'PHLabRun4',
     [string]$ResultsDir     = "$env:TEMP\ph_scenario4"
@@ -39,7 +40,7 @@ try {
 # 1. Setup
 & "$here\Setup-Lab.ps1" -RunnerUser $RunnerUser -RunnerPassword $RunnerPassword `
     -PipeUser $PipeUser -PipePassword $PipePassword `
-    -PipeName $PipeName -LabDir $LabDir
+    -PipeName $PipeName -SquatPipeName $SquatPipeName -LabDir $LabDir
 
 # 2. Stage the exe
 if (-not (Test-Path $ExePath)) { throw "SharpPriv.exe not found at $ExePath" }
@@ -144,6 +145,9 @@ if (Test-Path $json) {
         $verdict['PipeServer_ServesEdge']  = $false
     }
 
+    # Squat-pipe defaults are set below the write-edge block; initialize here too in
+    # case the squat node is absent (leave as $false until evaluated).
+
     # ── Count all pipe nodes (sanity: should be > 1 since system pipes exist) ──
     $allPipeNodes = @($nodes | Where-Object { $_.kinds -contains 'PHNamedPipe' })
     $verdict['TotalPipeNodes'] = $allPipeNodes.Count
@@ -152,18 +156,45 @@ if (Test-Path $json) {
     $allWriteEdges = @($edges | Where-Object { $_.kind -eq 'PHCanWritePipe' })
     $verdict['TotalWritePipeEdges'] = $allWriteEdges.Count
 
+    # ── Squat pipe: PHNamedPipe node for PHSquatPipe (deterministic, DACL-based) ──
+    $squatNode = $nodes | Where-Object {
+        $_.kinds -contains 'PHNamedPipe' -and $_.properties.pipe_name -eq $SquatPipeName
+    } | Select-Object -First 1
+    $verdict['SquatPipe_NodePresent'] = [bool]$squatNode
+
+    # ── PHCanCreatePipeInstance edge (current user → squat pipe) ──
+    if ($squatNode) {
+        $verdict['CanCreatePipeInstance_Edge'] = [bool]($edges | Where-Object {
+            $_.kind -eq 'PHCanCreatePipeInstance' -and $_.end.value -eq $squatNode.id })
+    } else {
+        $verdict['CanCreatePipeInstance_Edge'] = $false
+    }
+
+    # ── NamedPipeSquat finding present ──
+    $verdict['SquatFinding'] = [bool](@($g.findings | Where-Object { $_.check -eq 'NamedPipeSquat' }).Count -gt 0)
+
+    # ── Count all create-instance edges ──
+    $verdict['TotalCreateInstanceEdges'] = @($edges | Where-Object { $_.kind -eq 'PHCanCreatePipeInstance' }).Count
+
 } else {
     $verdict['PipeNode_Present'] = $false
+    $verdict['SquatPipe_NodePresent']     = $false
+    $verdict['CanCreatePipeInstance_Edge'] = $false
+    $verdict['SquatFinding']              = $false
     Write-Host "[verify] ERROR: no JSON produced - did the task run as $RunnerUser?" -ForegroundColor Red
 }
 
-# Core pass: the planted pipe must be found with DACL analysis, cross-user attribution,
-# and SYSTEM server identification. PipeServer node/edge are optional since process
-# matching is heuristic.
-$verdict['Pass'] = ($verdict['PipeNode_Present']       -and
-                    $verdict['PipeNode_HasSddl']       -and
-                    $verdict['Impersonate_Edge']       -and
-                    $verdict['RunsAs_Edge'])
+# Core pass: the planted write pipe must be found with DACL analysis + SYSTEM server
+# identification, AND the squat pipe must be detected via its create-instance ACE
+# (deterministic, DACL-based). PipeServer node/edge and cross-user attribution remain
+# optional since process matching is heuristic.
+$verdict['Pass'] = ($verdict['PipeNode_Present']             -and
+                    $verdict['PipeNode_HasSddl']             -and
+                    $verdict['Impersonate_Edge']             -and
+                    $verdict['RunsAs_Edge']                  -and
+                    $verdict['SquatPipe_NodePresent']        -and
+                    $verdict['CanCreatePipeInstance_Edge']   -and
+                    $verdict['SquatFinding'])
 
 $verdict | ConvertTo-Json | Set-Content (Join-Path $ResultsDir 'verdict.json')
 
@@ -172,7 +203,7 @@ $verdict.GetEnumerator() | ForEach-Object { "  {0,-28} = {1}" -f $_.Key, $_.Valu
 
 Write-Host "`n=== LOG (named pipe findings) ===" -ForegroundColor Magenta
 if (Test-Path $log) {
-    Select-String -Path $log -Pattern 'pipe|Pipe|SYSTEM|PHUser|writable|Found \d|impersonat|DACL|CustomVulnPipe' -CaseSensitive:$false |
+    Select-String -Path $log -Pattern 'pipe|Pipe|SYSTEM|PHUser|writable|Found \d|impersonat|DACL|CustomVulnPipe|PHSquatPipe|squat|CreatePipeInstance' -CaseSensitive:$false |
         ForEach-Object { '  ' + $_.Line.Trim() }
 }
 }

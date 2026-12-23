@@ -98,6 +98,41 @@ namespace SharpPrivHound.Collectors.NamedPipes
                     }
                 }
 
+                // ── Named-pipe instance creation / squatting ──
+                if (issue.CreateInstanceAces.Count > 0)
+                {
+                    string squatSeverity = issue.HasPrivilegedServer ? "HIGH" : "MEDIUM";
+                    string squatDesc = string.Join("; ",
+                        issue.CreateInstanceAces.Select(a => $"{a.Principal}:{a.Rights}"));
+
+                    graph.AddEdge(currentUserId, pipeNodeId, "PHCanCreatePipeInstance",
+                        new Dictionary<string, object>
+                        {
+                            { "mitre", "T1134.001" },
+                            { "technique", "Named pipe instance creation/squatting" },
+                            { "severity", squatSeverity },
+                            { "create_instance_access", squatDesc }
+                        });
+                    edgeCount++;
+
+                    if (issue.HasPrivilegedServer)
+                    {
+                        var serverDesc = string.Join(", ", issue.ServerProcesses
+                            .Where(p => p.IsHighPrivilege)
+                            .Select(p => $"{p.ProcessName}({p.UserName})"));
+
+                        graph.AddFinding("NamedPipeSquat", "HIGH",
+                            $"Pipe '\\\\.\\ pipe\\{issue.Name}' grants FILE_CREATE_PIPE_INSTANCE to low-priv ({squatDesc}); privileged server: {serverDesc}",
+                            $"Create an additional instance of \\\\.\\ pipe\\{issue.Name} (or pre-create it before the service), then call ImpersonateNamedPipeClient when a privileged client connects.");
+                    }
+                    else
+                    {
+                        graph.AddFinding("NamedPipeSquat", "MEDIUM",
+                            $"Pipe '\\\\.\\ pipe\\{issue.Name}' grants FILE_CREATE_PIPE_INSTANCE to low-priv ({squatDesc}); no privileged server identified",
+                            "Pre-create or add an instance of this pipe name; if a privileged client later connects, ImpersonateNamedPipeClient may yield its token.");
+                    }
+                }
+
                 // Cross-user attribution: which specific non-admin users can write to this pipe
                 AttributePipeToUsers(graph, issue, pipeNodeId, systemNodeId, lowPrivUsers, ref edgeCount);
             }
@@ -151,6 +186,50 @@ namespace SharpPrivHound.Collectors.NamedPipes
                         { "rights", ace.Rights },
                         { "granted_via", ace.Principal },
                         { "severity", severity },
+                        { "mitre", "T1134.001" }
+                    });
+                    edgeCount++;
+                }
+            }
+
+            // Cross-user attribution for named-pipe instance creation / squatting
+            foreach (var ace in issue.CreateInstanceAces)
+            {
+                List<LocalAccountHelper.LocalUser> grantedUsers = null;
+
+                if (ace.Sid.StartsWith("S-1-5-21-", StringComparison.OrdinalIgnoreCase))
+                {
+                    var match = lowPrivUsers.Find(u =>
+                        string.Equals(u.SID, ace.Sid, StringComparison.OrdinalIgnoreCase));
+                    if (match != null)
+                        grantedUsers = new List<LocalAccountHelper.LocalUser> { match };
+                }
+                else if (IsBroadLowPrivSid(ace.Sid))
+                {
+                    grantedUsers = lowPrivUsers;
+                }
+
+                if (grantedUsers == null) continue;
+
+                foreach (var user in grantedUsers)
+                {
+                    string userNodeId = graph.NewId("user", user.Name);
+                    graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+                    {
+                        { "name", $"USER:{user.Name}@{graph.Hostname}" },
+                        { "username", user.Name },
+                        { "sid", user.SID },
+                        { "is_admin", false },
+                        { "hostname", graph.Hostname }
+                    });
+
+                    string severity = issue.HasPrivilegedServer ? "HIGH" : "MEDIUM";
+                    graph.AddEdge(userNodeId, pipeNodeId, "PHCanCreatePipeInstance", new Dictionary<string, object>
+                    {
+                        { "rights", ace.Rights },
+                        { "granted_via", ace.Principal },
+                        { "severity", severity },
+                        { "technique", "Named pipe instance creation/squatting" },
                         { "mitre", "T1134.001" }
                     });
                     edgeCount++;

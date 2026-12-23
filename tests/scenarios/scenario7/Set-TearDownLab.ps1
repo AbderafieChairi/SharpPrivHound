@@ -42,6 +42,13 @@ if (Test-Path $stateFile) {
         Remove-Item "HKLM:\SOFTWARE\Classes\CLSID\$($state.NegClsid)" -Recurse -Force -ErrorAction SilentlyContinue
         Info "Removed seeded HKLM CLSID $($state.NegClsid)"
     }
+    # Vector B controls are always seeded by Setup, so always removed here.
+    foreach ($cv in @($state.PhantomClsid, $state.WritableClsid)) {
+        if ($cv) {
+            Remove-Item "HKLM:\SOFTWARE\Classes\CLSID\$cv" -Recurse -Force -ErrorAction SilentlyContinue
+            Info "Removed seeded HKLM CLSID $cv"
+        }
+    }
 }
 
 Remove-LocalUser -Name $RunnerUser -ErrorAction SilentlyContinue
