@@ -100,23 +100,43 @@ icacls $safeDir /inheritance:r `
     /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
 Info "Locked process dir:   $safeDir (Users have RX only)"
 
-# 3. Compile a minimal sleeping .NET console stub for both processes
+# 3. Compile a minimal sleeping .NET console stub for both processes.
+#    The stub loads two DLLs so the collector sees both hijack methods:
+#      * winhttp.dll  -> a non-KnownDLL that resolves to System32 and is absent
+#                        from the app dir (SHADOW / search-order plant target),
+#      * phnative.dll -> a real DLL resident in the app dir (OVERWRITE target
+#                        when the app dir is writable).
 $vulnExe = Join-Path $vulnDir "$VulnProcName.exe"
 $safeExe = Join-Path $safeDir "$SafeProcName.exe"
 $source = @'
 using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 public static class Program
 {
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern IntPtr LoadLibrary(string name);
     public static void Main()
     {
+        try { LoadLibrary("winhttp.dll"); } catch { }
+        try {
+            string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            LoadLibrary(Path.Combine(dir, "phnative.dll"));
+        } catch { }
         Thread.Sleep(300000);
     }
 }
 '@
 Add-Type -TypeDefinition $source -OutputAssembly $vulnExe -OutputType ConsoleApplication
 Copy-Item -LiteralPath $vulnExe -Destination $safeExe -Force
-Info "Compiled stub executables: $vulnExe and $safeExe"
+
+# Stage a real native DLL as phnative.dll in each dir (the overwrite target).
+$seedDll = Join-Path ([Environment]::SystemDirectory) 'winhttp.dll'
+Copy-Item -LiteralPath $seedDll -Destination (Join-Path $vulnDir 'phnative.dll') -Force
+Copy-Item -LiteralPath $seedDll -Destination (Join-Path $safeDir 'phnative.dll') -Force
+Info "Compiled stub executables and staged phnative.dll (overwrite target)"
 
 # 4. Launch both processes as PHUser1 via LIMITED scheduled tasks
 $actionVuln = New-ScheduledTaskAction -Execute $vulnExe

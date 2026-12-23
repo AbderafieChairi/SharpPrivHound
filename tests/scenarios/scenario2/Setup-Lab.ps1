@@ -27,7 +27,12 @@ param(
     [string]$BinPassword    = 'PHl@b-5k8Q-2025!',
     [string]$AclUser        = 'PHUser4',
     [string]$AclPassword    = 'PHl@b-3w6N-2025!',
+    [string]$AdminUser      = 'PHAdmin',
+    [string]$AdminPassword  = 'PHl@b-1a4Z-2025!',
     [string]$TaskName       = 'PHVulnTask',
+    [string]$AdminTaskName  = 'PHVulnTaskAdmin',
+    [string]$ComTaskName    = 'PHVulnTaskCom',
+    [string]$ComClsid       = 'b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40',
     [string]$LabDir         = 'C:\PHLab2'
 )
 $ErrorActionPreference = 'Stop'
@@ -150,4 +155,94 @@ if (-not (Test-Path $taskFile)) {
     icacls "$taskFile"
 }
 
-Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) conf=$ConfUser($confSid) bin=$BinUser($binSid) acl=$AclUser($aclSid) task=$TaskName" -ForegroundColor Green
+# ══════════════════════════════════════════════════════════════════════════
+# 8. Privileged NON-SYSTEM run account (local admin). Verifies the collector
+#    flags tasks that run as any privileged principal, not just SYSTEM.
+# ══════════════════════════════════════════════════════════════════════════
+$adminSid = New-LowPrivUser -Name $AdminUser -Password $AdminPassword
+Add-LocalGroupMember -Group 'Administrators' -Member $AdminUser -ErrorAction SilentlyContinue
+Info "Admin run account $AdminUser SID: $adminSid (member of Administrators)"
+
+# Binary for the admin task; writable by the (non-admin) BinUser only.
+$adminStub = Join-Path $LabDir 'vulntask_admin.exe'
+Copy-Item "$env:WINDIR\System32\cmd.exe" $adminStub -Force
+icacls $adminStub /inheritance:r `
+    /grant "*S-1-5-18:(F)" `
+    /grant "*S-1-5-32-544:(F)" `
+    /grant "*S-1-5-32-545:(RX)" `
+    /grant "${BinUser}:(M)" | Out-Null
+Info "Admin-task binary writable by $BinUser (cross-user, task runs as admin $AdminUser)"
+
+cmd /c "schtasks /end    /tn `"$AdminTaskName`" >nul 2>&1"
+cmd /c "schtasks /delete /tn `"$AdminTaskName`" /f >nul 2>&1"
+$adminAction = New-ScheduledTaskAction -Execute $adminStub
+Register-ScheduledTask -TaskName $AdminTaskName -Action $adminAction `
+    -User "$env:COMPUTERNAME\$AdminUser" -Password $AdminPassword -RunLevel Highest -Force | Out-Null
+Info "Scheduled task $AdminTaskName created (runs as $AdminUser, a local admin)"
+$adminTaskFile = Join-Path "$env:WINDIR\System32\Tasks" $AdminTaskName
+if (Test-Path $adminTaskFile) { icacls "$adminTaskFile" /grant "*S-1-5-32-545:(RX)" | Out-Null }
+
+# ══════════════════════════════════════════════════════════════════════════
+# 9. SYSTEM ComHandler task. Verifies the collector resolves the CLSID, finds
+#    the (missing -> plantable) server module AND the writable CLSID key.
+# ══════════════════════════════════════════════════════════════════════════
+$clsidReg = "HKLM:\SOFTWARE\Classes\CLSID\{$ComClsid}"
+if (Test-Path $clsidReg) { Remove-Item $clsidReg -Recurse -Force -ErrorAction SilentlyContinue }
+New-Item -Path $clsidReg -Force | Out-Null
+New-Item -Path "$clsidReg\InprocServer32" -Force | Out-Null
+# Point at a module that does NOT exist; LabDir is writable by PHUser1 (M),
+# so the collector should report a plantable COM-handler payload.
+$comModule = Join-Path $LabDir 'phcom.dll'
+Set-ItemProperty -Path "$clsidReg\InprocServer32" -Name '(default)' -Value $comModule
+Set-ItemProperty -Path "$clsidReg\InprocServer32" -Name 'ThreadingModel' -Value 'Both'
+Info "Registered CLSID {$ComClsid} -> $comModule (missing = plantable)"
+
+# Grant the (non-admin) runner write on the CLSID key => hijackable registration.
+try {
+    $rk = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SOFTWARE\Classes\CLSID\{$ComClsid}", $true)
+    $rs = $rk.GetAccessControl()
+    $sidObj = New-Object System.Security.Principal.SecurityIdentifier($runnerSid)
+    $rule = New-Object System.Security.AccessControl.RegistryAccessRule(
+        $sidObj, 'SetValue,CreateSubKey', 'None', 'None', 'Allow')
+    $rs.AddAccessRule($rule)
+    $rk.SetAccessControl($rs)
+    $rk.Close()
+    Info "Granted $RunnerUser SetValue/CreateSubKey on CLSID key (hijackable)"
+} catch {
+    Write-Host "[setup] WARNING: could not grant CLSID key write to $RunnerUser`: $_" -ForegroundColor Yellow
+}
+
+# Register the ComHandler task as SYSTEM via XML (New-ScheduledTaskAction can't
+# build a ComHandler action; schtasks can't either).
+cmd /c "schtasks /end    /tn `"$ComTaskName`" >nul 2>&1"
+cmd /c "schtasks /delete /tn `"$ComTaskName`" /f >nul 2>&1"
+$comXml = @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><URI>\$ComTaskName</URI></RegistrationInfo>
+  <Triggers />
+  <Principals>
+    <Principal id="Author">
+      <UserId>S-1-5-18</UserId>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <ComHandler>
+      <ClassId>{$ComClsid}</ClassId>
+    </ComHandler>
+  </Actions>
+</Task>
+"@
+Register-ScheduledTask -TaskName $ComTaskName -Xml $comXml -Force | Out-Null
+Info "Scheduled ComHandler task $ComTaskName created (runs as SYSTEM)"
+$comTaskFile = Join-Path "$env:WINDIR\System32\Tasks" $ComTaskName
+if (Test-Path $comTaskFile) { icacls "$comTaskFile" /grant "*S-1-5-32-545:(RX)" | Out-Null }
+
+Write-Host "SETUP_OK runner=$RunnerUser($runnerSid) conf=$ConfUser($confSid) bin=$BinUser($binSid) acl=$AclUser($aclSid) admin=$AdminUser($adminSid) task=$TaskName adminTask=$AdminTaskName comTask=$ComTaskName" -ForegroundColor Green

@@ -12,7 +12,11 @@ param(
     [string]$ConfUser    = 'PHUser2',
     [string]$BinUser     = 'PHUser3',
     [string]$AclUser     = 'PHUser4',
+    [string]$AdminUser   = 'PHAdmin',
     [string]$TaskName    = 'PHVulnTask',
+    [string]$AdminTaskName = 'PHVulnTaskAdmin',
+    [string]$ComTaskName   = 'PHVulnTaskCom',
+    [string]$ComClsid      = 'b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40',
     [string]$LabDir      = 'C:\PHLab2',
     [string]$RunTaskName = 'PHLabRun2'
 )
@@ -20,11 +24,19 @@ $ErrorActionPreference = 'SilentlyContinue'
 function Info($m) { Write-Host "[teardown] $m" -ForegroundColor Yellow }
 
 Unregister-ScheduledTask -TaskName $RunTaskName -Confirm:$false -ErrorAction SilentlyContinue
-schtasks /end    /tn $TaskName 2>$null | Out-Null
-schtasks /delete /tn $TaskName /f 2>$null | Out-Null
-Info "Removed tasks $RunTaskName, $TaskName"
+foreach ($t in @($TaskName, $AdminTaskName, $ComTaskName)) {
+    schtasks /end    /tn $t 2>$null | Out-Null
+    schtasks /delete /tn $t /f 2>$null | Out-Null
+}
+Info "Removed tasks $RunTaskName, $TaskName, $AdminTaskName, $ComTaskName"
 
-foreach ($u in @($RunnerUser, $ConfUser, $BinUser, $AclUser)) {
+# Remove the ComHandler CLSID registration.
+$clsidReg = "HKLM:\SOFTWARE\Classes\CLSID\{$ComClsid}"
+if (Test-Path $clsidReg) { Remove-Item $clsidReg -Recurse -Force -ErrorAction SilentlyContinue }
+Info "Removed CLSID {$ComClsid}"
+
+foreach ($u in @($RunnerUser, $ConfUser, $BinUser, $AclUser, $AdminUser)) {
+    Remove-LocalGroupMember -Group 'Administrators' -Member $u -ErrorAction SilentlyContinue
     Remove-LocalUser -Name $u -ErrorAction SilentlyContinue
 
     # Delete the user's profile(s) via Win32_UserProfile so BOTH the folder and the

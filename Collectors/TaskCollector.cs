@@ -16,7 +16,9 @@ namespace SharpPrivHound.Collectors
 {
     /// <summary>
     /// Covers check 6 from PrivHound.ps1:
-    ///   6. Scheduled Tasks — finds writable binaries for SYSTEM-run tasks.
+    ///   6. Scheduled Tasks — finds writable binaries/scripts/COM-handlers for
+    ///      tasks that run as a privileged principal (SYSTEM, LOCAL/NETWORK
+    ///      SERVICE, Administrators, or any local admin account).
     ///
     /// Enumeration strategy (mirrors PEASS-ng PrivilegedScheduledTasks):
     ///   1. COM API via TaskScheduler NuGet (Schedule.Service) — richest data
@@ -82,6 +84,13 @@ namespace SharpPrivHound.Collectors
         private int _findingCount;
         private Stopwatch _timer;
 
+        // Local administrator accounts, used to classify a non-SYSTEM task
+        // principal as privileged (escalation target) vs. a peer standard user.
+        private List<LocalAccountHelper.LocalUser> _adminUsers =
+            new List<LocalAccountHelper.LocalUser>();
+        // Unprivileged SIDs captured for registry (COM-handler) ACL checks.
+        private ISet<string> _unprivSids = new HashSet<string>();
+
         // Tasks already processed by COM (keyed by normalized path) so the
         // supplementary file scan doesn't duplicate them.
         private readonly HashSet<string> _comProcessedPaths =
@@ -98,7 +107,10 @@ namespace SharpPrivHound.Collectors
             _timer = Stopwatch.StartNew();
 
             var unprivSids = AclHelpers.BuildUnprivilegedSids();
-            var lowPrivUsers = LocalAccountHelper.GetLocalUsers().FindAll(u => !u.IsAdmin);
+            _unprivSids = unprivSids;
+            var allUsers = LocalAccountHelper.GetLocalUsers();
+            var lowPrivUsers = allUsers.FindAll(u => !u.IsAdmin);
+            _adminUsers = allUsers.FindAll(u => u.IsAdmin);
             string currentUserId = graph.NewId("user", Environment.UserName);
             string systemNodeId = graph.NewId("target", "SYSTEM");
 
@@ -135,27 +147,50 @@ namespace SharpPrivHound.Collectors
                 try
                 {
                     var diskTasks = new List<(string taskName, string exe, string args, string runAs, string taskFile)>();
+                    // ComHandler tasks have no Exec Command, so ParseTaskFile skips
+                    // them; collect them separately (taskName, clsid, runAs, file).
+                    var diskComTasks = new List<(string taskName, Guid clsid, string runAs, string taskFile)>();
                     foreach (string file in SafeEnumerateFiles(tasksDir))
                     {
                         string rel = file.Substring(tasksDir.Length).TrimStart('\\', '/');
                         string normalized = "\\" + rel.Replace('/', '\\');
                         if (_comProcessedPaths.Contains(normalized)) continue;
                         ParseTaskFile(file, rel, diskTasks);
+
+                        var handlers = new List<Guid>();
+                        try { ReadComHandlersFromTaskFile(file, handlers); } catch { }
+                        if (handlers.Count > 0)
+                        {
+                            string comRunAs = null;
+                            try { comRunAs = ReadPrincipalFromTaskFile(file); } catch { }
+                            foreach (Guid g in handlers)
+                                diskComTasks.Add((rel, g, comRunAs, file));
+                        }
                     }
 
-                    int newTasks = diskTasks.Count;
+                    int newTasks = diskTasks.Count + diskComTasks.Count;
                     if (newTasks > 0)
                         Logger.Status($"Supplementary file scan: {newTasks} action(s) from tasks not seen by COM", "info");
 
                     foreach (var (taskName, exe, args, runAs, tf) in diskTasks)
                     {
                         if (LimitReached()) break;
-                        if (!IsLocalSystemPrincipal(runAs)) continue;
+                        if (!IsPrivilegedRunAs(runAs)) continue;
                         _tasksInspected++;
                         fileSuppCount++;
                         ProcessTaskTargets("\\" + taskName.TrimStart('\\'), exe, args, null,
                             runAs, tf, unprivSids, lowPrivUsers,
                             currentUserId, systemNodeId, graph);
+                    }
+
+                    foreach (var (taskName, clsid, runAs, tf) in diskComTasks)
+                    {
+                        if (LimitReached()) break;
+                        if (!IsPrivilegedRunAs(runAs)) continue;
+                        _tasksInspected++;
+                        fileSuppCount++;
+                        ProcessComHandlerTarget("\\" + taskName.TrimStart('\\'), clsid, runAs, tf,
+                            unprivSids, lowPrivUsers, currentUserId, systemNodeId, graph);
                     }
                 }
                 catch (Exception ex)
@@ -163,7 +198,7 @@ namespace SharpPrivHound.Collectors
                     Logger.Status($"Supplementary file scan error: {ex.Message}", "info");
                 }
                 if (fileSuppCount > 0)
-                    Logger.Status($"Supplementary scan found {fileSuppCount} additional SYSTEM task(s)", "info");
+                    Logger.Status($"Supplementary scan found {fileSuppCount} additional privileged task(s)", "info");
             }
             else
             {
@@ -190,7 +225,7 @@ namespace SharpPrivHound.Collectors
                 foreach (var (taskName, exe, args, runAs, taskFile) in tasks)
                 {
                     if (LimitReached()) break;
-                    if (!IsLocalSystemPrincipal(runAs)) continue;
+                    if (!IsPrivilegedRunAs(runAs)) continue;
 
                     ProcessTaskTargets(taskName, exe, args, null, runAs, taskFile,
                         unprivSids, lowPrivUsers, currentUserId, systemNodeId, graph);
@@ -288,7 +323,7 @@ namespace SharpPrivHound.Collectors
                             principalName = principal.Account;
                     }
 
-                    if (!IsLocalSystemPrincipal(principalName)) return;
+                    if (!IsPrivilegedRunAs(principalName)) return;
 
                     // SDDL check on the task scheduler object.
                     ProcessComTaskSddl(task, taskPath, principalName, unprivSids,
@@ -303,15 +338,26 @@ namespace SharpPrivHound.Collectors
                             using (action)
                             {
                                 var exec = action as ExecAction;
-                                if (exec == null) continue;
+                                if (exec != null)
+                                {
+                                    string exe = ExpandAndTrim(exec.Path);
+                                    string args = ExpandAndTrim(exec.Arguments);
+                                    string workDir = ExpandAndTrim(exec.WorkingDirectory);
+                                    ProcessTaskTargets(taskPath, exe, args, workDir,
+                                        principalName, taskFile, unprivSids, lowPrivUsers,
+                                        currentUserId, systemNodeId, graph);
+                                    actionsProcessed = true;
+                                    continue;
+                                }
 
-                                string exe = ExpandAndTrim(exec.Path);
-                                string args = ExpandAndTrim(exec.Arguments);
-                                string workDir = ExpandAndTrim(exec.WorkingDirectory);
-                                ProcessTaskTargets(taskPath, exe, args, workDir,
-                                    principalName, taskFile, unprivSids, lowPrivUsers,
-                                    currentUserId, systemNodeId, graph);
-                                actionsProcessed = true;
+                                var com = action as ComHandlerAction;
+                                if (com != null)
+                                {
+                                    ProcessComHandlerTarget(taskPath, com.ClassId, principalName,
+                                        taskFile, unprivSids, lowPrivUsers,
+                                        currentUserId, systemNodeId, graph);
+                                    actionsProcessed = true;
+                                }
                             }
                         }
                     }
@@ -330,7 +376,7 @@ namespace SharpPrivHound.Collectors
                     try { principalName = ReadPrincipalFromTaskFile(taskFile); }
                     catch { }
                 }
-                if (!IsLocalSystemPrincipal(principalName)) return;
+                if (!IsPrivilegedRunAs(principalName)) return;
 
                 // SDDL check (may have been skipped if COM failed before it).
                 ProcessComTaskSddl(task, taskPath, principalName, unprivSids,
@@ -349,8 +395,19 @@ namespace SharpPrivHound.Collectors
                         currentUserId, systemNodeId, graph);
                 }
 
+                // COM-handler actions from the on-disk XML (COM path couldn't read them).
+                var fileComHandlers = new List<Guid>();
+                try { ReadComHandlersFromTaskFile(taskFile, fileComHandlers); }
+                catch { }
+                foreach (Guid clsid in fileComHandlers)
+                {
+                    if (LimitReached()) return;
+                    ProcessComHandlerTarget(taskPath, clsid, principalName, taskFile,
+                        unprivSids, lowPrivUsers, currentUserId, systemNodeId, graph);
+                }
+
                 // Even with no actions, check the task file writability.
-                if (fileActions.Count == 0)
+                if (fileActions.Count == 0 && fileComHandlers.Count == 0)
                 {
                     ProcessTaskFileWritability(taskPath, principalName, taskFile,
                         lowPrivUsers, systemNodeId, graph);
@@ -588,15 +645,18 @@ namespace SharpPrivHound.Collectors
                 if (LimitReached()) break;
                 _targetsInspected++;
 
-                // PEASS-ng-style raw SD analysis.
+                // PEASS-ng raw-SD analysis. writeReason is non-empty only when an
+                // UNPRIVILEGED principal (the scanning user when it is not an admin,
+                // or a broad low-priv group) can write the target. We deliberately
+                // do NOT use the token-based TestWritableAcl here: on a filtered
+                // admin token it counts deny-only / Administrators group ACEs and
+                // flags every System32 binary as writable (false positives).
                 string writeReason = AclHelpers.GetWritableTargetReason(target, unprivSids);
-                bool curBinWritable = target == resolvedExe && File.Exists(target) &&
-                                     AclHelpers.TestWritableAcl(target);
-                var binWriters = target == resolvedExe
-                    ? AclHelpers.GetNonAdminWriters(target, lowPrivUsers, runAs)
-                    : new List<Tuple<LocalAccountHelper.LocalUser, string>>();
+                // Cross-user writability applies to every target (binary and
+                // referenced scripts alike), not just the main executable.
+                var targetWriters = AclHelpers.GetNonAdminWriters(target, lowPrivUsers, runAs);
 
-                if (string.IsNullOrEmpty(writeReason) && !curBinWritable && binWriters.Count == 0)
+                if (string.IsNullOrEmpty(writeReason) && targetWriters.Count == 0)
                     continue;
 
                 string nid = EnsureTaskNode(graph, taskName, exe, runAs, taskFile, systemNodeId);
@@ -604,8 +664,8 @@ namespace SharpPrivHound.Collectors
 
                 if (target == resolvedExe)
                 {
-                    // Writable main executable.
-                    if (curBinWritable)
+                    // Writable main executable (unprivileged / current user).
+                    if (!string.IsNullOrEmpty(writeReason))
                     {
                         graph.AddEdge(currentUserId, nid, "PHCanWriteTaskBinary",
                             new Dictionary<string, object>
@@ -620,7 +680,7 @@ namespace SharpPrivHound.Collectors
                     }
 
                     // Cross-user binary writability check.
-                    foreach (var w in binWriters)
+                    foreach (var w in targetWriters)
                     {
                         string uid = AddLocalUserNode(graph, w.Item1);
                         graph.AddEdge(uid, nid, "PHCanWriteTaskBinary", new Dictionary<string, object>
@@ -636,17 +696,35 @@ namespace SharpPrivHound.Collectors
                 }
                 else
                 {
-                    // Writable referenced script/file.
-                    graph.AddEdge(currentUserId, nid, "PHCanWriteTaskScript",
-                        new Dictionary<string, object>
+                    // Writable referenced script/file (current user).
+                    if (!string.IsNullOrEmpty(writeReason))
+                    {
+                        graph.AddEdge(currentUserId, nid, "PHCanWriteTaskScript",
+                            new Dictionary<string, object>
+                            {
+                                { "script", target }, { "reason", reason }, { "mitre", "T1053.005" }
+                            });
+                        graph.AddFinding("TaskScript", "HIGH",
+                            $"Writable task script '{taskName}': {target} ({reason})",
+                            $"Replace/modify {target}. Task runs as {runAs} and invokes this script.");
+                        Logger.Status($"Writable task script: {taskName} -> {target}", "finding");
+                        _findingCount++;
+                    }
+
+                    // Cross-user script writability check.
+                    foreach (var w in targetWriters)
+                    {
+                        string uid = AddLocalUserNode(graph, w.Item1);
+                        graph.AddEdge(uid, nid, "PHCanWriteTaskScript", new Dictionary<string, object>
                         {
-                            { "script", target }, { "reason", reason }, { "mitre", "T1053.005" }
+                            { "script", target }, { "granted_via", w.Item2 },
+                            { "severity", "HIGH" }, { "mitre", "T1053.005" }
                         });
-                    graph.AddFinding("TaskScript", "HIGH",
-                        $"Writable task script '{taskName}': {target} ({reason})",
-                        $"Replace/modify {target}. Task runs as {runAs} and invokes this script.");
-                    Logger.Status($"Writable task script: {taskName} -> {target}", "finding");
-                    _findingCount++;
+                        graph.AddFinding("TaskScriptCrossUser", "HIGH",
+                            $"Task '{taskName}' script '{target}' is writable by non-admin user '{w.Item1.Name}' (via {w.Item2})",
+                            $"As {w.Item1.Name}: replace/modify {target}; task runs as {runAs} and invokes it.");
+                        _findingCount++;
+                    }
                 }
             }
 
@@ -898,6 +976,316 @@ namespace SharpPrivHound.Collectors
             catch { return false; }
         }
 
+        // ── Privileged-principal classification (escalation targets) ─────────
+
+        private bool IsPrivilegedRunAs(string principal)
+            => IsPrivilegedPrincipal(principal, _adminUsers);
+
+        /// <summary>
+        /// True when a task principal is a privilege-escalation target: SYSTEM,
+        /// LOCAL SERVICE, NETWORK SERVICE, the Administrators group, or any local
+        /// administrator account. A task running as a peer standard user is not
+        /// (no escalation), so those are skipped.
+        /// </summary>
+        internal static bool IsPrivilegedPrincipal(
+            string principal, List<LocalAccountHelper.LocalUser> adminUsers)
+        {
+            if (string.IsNullOrWhiteSpace(principal)) return false;
+            if (IsLocalSystemPrincipal(principal)) return true;
+
+            string n = principal.Trim().Replace('/', '\\');
+            string leaf = n;
+            int slash = n.LastIndexOf('\\');
+            if (slash >= 0) leaf = n.Substring(slash + 1);
+
+            // Well-known privileged service / group SIDs and names.
+            if (n.Equals("S-1-5-19", StringComparison.OrdinalIgnoreCase) ||   // LOCAL SERVICE
+                n.Equals("S-1-5-20", StringComparison.OrdinalIgnoreCase) ||   // NETWORK SERVICE
+                n.Equals("S-1-5-32-544", StringComparison.OrdinalIgnoreCase)) // Administrators
+                return true;
+            if (leaf.Equals("LocalService", StringComparison.OrdinalIgnoreCase) ||
+                leaf.Equals("NetworkService", StringComparison.OrdinalIgnoreCase) ||
+                leaf.Equals("Administrators", StringComparison.OrdinalIgnoreCase) ||
+                leaf.Equals("Administrator", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Known local administrator accounts (by SID or by name).
+            if (adminUsers != null)
+            {
+                foreach (var u in adminUsers)
+                {
+                    if (!string.IsNullOrEmpty(u.SID) &&
+                        n.Equals(u.SID, StringComparison.OrdinalIgnoreCase)) return true;
+                    if (!string.IsNullOrEmpty(u.Name) &&
+                        leaf.Equals(u.Name, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+            }
+
+            // Last resort: translate the principal to a SID and test for admin /
+            // high-integrity well-known SIDs.
+            try
+            {
+                var sid = (SecurityIdentifier)new NTAccount(n).Translate(typeof(SecurityIdentifier));
+                string sv = sid.Value;
+                if (sv.Equals("S-1-5-18", StringComparison.OrdinalIgnoreCase) ||
+                    sv.Equals("S-1-5-19", StringComparison.OrdinalIgnoreCase) ||
+                    sv.Equals("S-1-5-20", StringComparison.OrdinalIgnoreCase) ||
+                    sv.Equals("S-1-5-32-544", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (adminUsers != null)
+                    foreach (var u in adminUsers)
+                        if (!string.IsNullOrEmpty(u.SID) &&
+                            sv.Equals(u.SID, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            catch { }
+
+            return false;
+        }
+
+        // ── RunAs target node resolution ─────────────────────────────────────
+
+        private readonly HashSet<string> _createdRunAsNodes = new HashSet<string>();
+
+        /// <summary>
+        /// Returns the graph node a task "runs as". SYSTEM-class principals map to
+        /// the shared SYSTEM target node; any other privileged principal (an admin
+        /// account, LOCAL/NETWORK SERVICE) gets its own target node so the
+        /// escalation lands on the right identity.
+        /// </summary>
+        private string ResolveRunAsNode(GraphBuilder graph, string runAs, string systemNodeId)
+        {
+            if (string.IsNullOrWhiteSpace(runAs) || IsLocalSystemPrincipal(runAs))
+                return systemNodeId;
+
+            string label = PrincipalLabel(runAs);
+            string tid = graph.NewId("target", label);
+            if (_createdRunAsNodes.Add(tid))
+            {
+                graph.AddNode(tid, new[] { "PHTarget" }, new Dictionary<string, object>
+                {
+                    { "name", $"TARGET:{label}@{graph.Hostname}" },
+                    { "label", label },
+                    { "run_as", runAs },
+                    { "hostname", graph.Hostname }
+                });
+            }
+            return tid;
+        }
+
+        private static string PrincipalLabel(string principal)
+        {
+            string n = (principal ?? "").Trim().Replace('/', '\\');
+            int slash = n.LastIndexOf('\\');
+            return slash >= 0 ? n.Substring(slash + 1) : n;
+        }
+
+        // ── COM-handler (ComHandlerAction) targets ───────────────────────────
+
+        /// <summary>
+        /// A privileged task whose action is a ComHandler loads the in-proc (or
+        /// local) server registered for its CLSID. Two escalation vectors:
+        ///   1. the server DLL/EXE on disk is writable (or plantable), or
+        ///   2. the CLSID registration key is writable (repoint the server).
+        /// </summary>
+        private void ProcessComHandlerTarget(
+            string taskName, Guid classId, string runAs, string taskFile,
+            ISet<string> unprivSids, List<LocalAccountHelper.LocalUser> lowPrivUsers,
+            string currentUserId, string systemNodeId, GraphBuilder graph)
+        {
+            if (classId == Guid.Empty || LimitReached()) return;
+
+            string clsidRel = "CLSID\\{" + classId.ToString().ToUpperInvariant() + "}";
+            string module = ResolveComClassModule(classId);
+
+            // Vector 2: writable CLSID registration (repoint the COM server).
+            string regTrustee = GetUnprivWritableClsidKey(clsidRel, unprivSids);
+            if (!string.IsNullOrEmpty(regTrustee))
+            {
+                string nid = EnsureTaskNode(graph, taskName, module ?? clsidRel, runAs, taskFile, systemNodeId);
+                graph.AddEdge(currentUserId, nid, "PHCanHijackTaskComHandler", new Dictionary<string, object>
+                {
+                    { "clsid", classId.ToString() }, { "reason", "CLSID key writable by " + regTrustee },
+                    { "mitre", "T1546.015" }, { "severity", "HIGH" }
+                });
+                graph.AddFinding("TaskComHandler", "HIGH",
+                    $"Task '{taskName}' COM-handler CLSID {{{classId}}} registration is writable ({regTrustee})",
+                    $"Repoint the CLSID server to a payload DLL/EXE. Task runs as {runAs}.");
+                Logger.Status($"Hijackable task COM handler: {taskName} -> {{{classId}}}", "finding");
+                _findingCount++;
+            }
+
+            if (string.IsNullOrEmpty(module)) return;
+            _targetsInspected++;
+
+            // Vector 1: writable / plantable server module. Use the SID-based
+            // GetWritableTargetReason only (not the token-based TestWritableAcl,
+            // which false-positives on System32 under a filtered admin token).
+            string writeReason = AclHelpers.GetWritableTargetReason(module, unprivSids);
+            var modWriters = AclHelpers.GetNonAdminWriters(module, lowPrivUsers, runAs);
+
+            if (!string.IsNullOrEmpty(writeReason) || modWriters.Count > 0)
+            {
+                string nid = EnsureTaskNode(graph, taskName, module, runAs, taskFile, systemNodeId);
+                if (!string.IsNullOrEmpty(writeReason))
+                {
+                    graph.AddEdge(currentUserId, nid, "PHCanWriteTaskComHandler", new Dictionary<string, object>
+                    {
+                        { "module", module }, { "clsid", classId.ToString() },
+                        { "reason", writeReason ?? "current user can write module" },
+                        { "mitre", "T1546.015" }, { "severity", "HIGH" }
+                    });
+                    graph.AddFinding("TaskComHandler", "HIGH",
+                        $"Writable COM-handler module for task '{taskName}': {module} ({writeReason ?? "current user can write module"})",
+                        $"Replace {module}; task runs as {runAs} and loads this COM server.");
+                    Logger.Status($"Writable task COM module: {taskName} -> {module}", "finding");
+                    _findingCount++;
+                }
+                foreach (var w in modWriters)
+                {
+                    string uid = AddLocalUserNode(graph, w.Item1);
+                    graph.AddEdge(uid, nid, "PHCanWriteTaskComHandler", new Dictionary<string, object>
+                    {
+                        { "module", module }, { "clsid", classId.ToString() },
+                        { "granted_via", w.Item2 }, { "mitre", "T1546.015" }, { "severity", "HIGH" }
+                    });
+                    graph.AddFinding("TaskComHandlerCrossUser", "HIGH",
+                        $"Task '{taskName}' COM module '{module}' is writable by non-admin user '{w.Item1.Name}' (via {w.Item2})",
+                        $"As {w.Item1.Name}: replace {module}; task runs as {runAs}.");
+                    _findingCount++;
+                }
+            }
+
+            // Plantable missing module.
+            if (!File.Exists(module))
+            {
+                string parent = Path.GetDirectoryName(module);
+                if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent))
+                {
+                    string plantReason = AclHelpers.GetWritableTargetReason(module, unprivSids);
+                    if (!string.IsNullOrEmpty(plantReason))
+                    {
+                        string nid = EnsureTaskNode(graph, taskName, module, runAs, taskFile, systemNodeId);
+                        graph.AddEdge(currentUserId, nid, "PHCanPlantTaskComHandler", new Dictionary<string, object>
+                        {
+                            { "module", module }, { "clsid", classId.ToString() },
+                            { "reason", plantReason }, { "mitre", "T1546.015" }, { "severity", "HIGH" }
+                        });
+                        graph.AddFinding("TaskComHandlerMissing", "HIGH",
+                            $"Task '{taskName}' COM-handler module missing: {module} ({plantReason})",
+                            $"Plant a payload at {module}. Task runs as {runAs}.");
+                        _findingCount++;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Resolves a CLSID to its on-disk Inproc/Local server module.</summary>
+        private static string ResolveComClassModule(Guid classId)
+        {
+            string sub = "SOFTWARE\\Classes\\CLSID\\{" + classId.ToString().ToUpperInvariant() + "}";
+            foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            {
+                foreach (string server in new[] { "InprocServer32", "LocalServer32" })
+                {
+                    try
+                    {
+                        using (var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                        using (var k = baseKey.OpenSubKey(sub + "\\" + server))
+                        {
+                            string path = ExtractModulePath(k?.GetValue(null) as string);
+                            if (!string.IsNullOrEmpty(path)) return path;
+                        }
+                    }
+                    catch { }
+                }
+            }
+            return null;
+        }
+
+        private static string ExtractModulePath(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            string v = Environment.ExpandEnvironmentVariables(raw.Trim());
+            if (v.StartsWith("\"", StringComparison.Ordinal))
+            {
+                int end = v.IndexOf('"', 1);
+                if (end > 1) v = v.Substring(1, end - 1);
+            }
+            v = v.Trim();
+            if (string.IsNullOrEmpty(v)) return null;
+
+            // Bare module name (e.g. "scrobj.dll") -> resolve against System32.
+            if (!IsLocalAbsolutePath(v) && v.IndexOf('\\') < 0)
+            {
+                v = Path.Combine(
+                    Environment.GetEnvironmentVariable("WINDIR") ?? @"C:\Windows",
+                    "System32", v);
+            }
+            return v;
+        }
+
+        /// <summary>
+        /// Returns an unprivileged SID that can write the HKLM CLSID registration
+        /// key (SetValue / CreateSubKey / WRITE_DAC / WRITE_OWNER), or null.
+        /// </summary>
+        private static string GetUnprivWritableClsidKey(string clsidRel, ISet<string> unprivSids)
+        {
+            if (unprivSids == null || unprivSids.Count == 0) return null;
+            // NB: do NOT include RegistryRights.WriteKey here — its value (0x20006)
+            // carries the STANDARD_RIGHTS/READ_CONTROL bit (0x20000) which is also
+            // set in KEY_READ, so it would match every read-only ACE. Test the
+            // discrete write bits only.
+            var want = RegistryRights.SetValue | RegistryRights.CreateSubKey |
+                       RegistryRights.ChangePermissions | RegistryRights.TakeOwnership;
+
+            foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            {
+                try
+                {
+                    using (var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                    using (var k = baseKey.OpenSubKey("SOFTWARE\\Classes\\" + clsidRel,
+                        RegistryKeyPermissionCheck.ReadSubTree, RegistryRights.ReadPermissions))
+                    {
+                        if (k == null) continue;
+                        var sec = k.GetAccessControl(AccessControlSections.Access);
+                        foreach (RegistryAccessRule r in
+                            sec.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+                        {
+                            if (r.AccessControlType != AccessControlType.Allow) continue;
+                            string sid = (r.IdentityReference as SecurityIdentifier)?.Value;
+                            if (string.IsNullOrEmpty(sid) || !unprivSids.Contains(sid)) continue;
+                            if ((r.RegistryRights & want) != 0) return sid;
+                        }
+                    }
+                }
+                catch { }
+            }
+            return null;
+        }
+
+        /// <summary>Reads ComHandler CLSIDs from the on-disk task XML.</summary>
+        private static void ReadComHandlersFromTaskFile(string taskFile, List<Guid> results)
+        {
+            if (!File.Exists(taskFile)) return;
+            var doc = new XmlDocument();
+            using (var fs = File.OpenRead(taskFile)) doc.Load(fs);
+
+            var ns = new XmlNamespaceManager(doc.NameTable);
+            ns.AddNamespace("t", "http://schemas.microsoft.com/windows/2004/02/mit/task");
+
+            var ids = doc.SelectNodes("//t:Actions/t:ComHandler/t:ClassId", ns);
+            if (ids == null || ids.Count == 0) ids = doc.SelectNodes("//Actions/ComHandler/ClassId");
+            if (ids == null) return;
+
+            foreach (XmlNode node in ids)
+            {
+                string raw = node?.InnerText?.Trim();
+                if (string.IsNullOrEmpty(raw)) continue;
+                if (Guid.TryParse(raw.Trim('{', '}', ' '), out Guid g) && g != Guid.Empty)
+                    results.Add(g);
+            }
+        }
+
         private static string ExpandAndTrim(string value)
         {
             return string.IsNullOrWhiteSpace(value)
@@ -939,6 +1327,15 @@ namespace SharpPrivHound.Collectors
             string exe, string runAs, string taskFile, string systemNodeId)
         {
             string displayName = taskName.TrimStart('\\');
+            // The graph export rejects an empty task_file path. Some call sites
+            // (e.g. the SDDL-only path) have no on-disk file handy; derive the
+            // canonical task-store path from the task name so the node is valid.
+            if (string.IsNullOrEmpty(taskFile))
+            {
+                taskFile = Path.Combine(
+                    Environment.GetEnvironmentVariable("WINDIR") ?? @"C:\Windows",
+                    "System32", "Tasks", displayName.Replace('/', '\\'));
+            }
             string nid = graph.NewId("task", displayName);
             if (_createdTaskNodes.Add(nid))
             {
@@ -951,7 +1348,7 @@ namespace SharpPrivHound.Collectors
                     { "run_as", runAs ?? "" },
                     { "hostname", graph.Hostname }
                 });
-                graph.AddEdge(nid, systemNodeId, "PHRunsAs");
+                graph.AddEdge(nid, ResolveRunAsNode(graph, runAs, systemNodeId), "PHRunsAs");
             }
             return nid;
         }

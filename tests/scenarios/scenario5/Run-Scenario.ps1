@@ -118,6 +118,20 @@ if (Test-Path $json) {
         [int]$vulnNode.properties.process_id -gt 0
     } else { $false }
 
+    # New coverage: both hijack methods and owner attribution.
+    $vMethods = if ($vulnNode) { "$($vulnNode.properties.hijack_methods)" } else { '' }
+    $vDlls    = if ($vulnNode) { "$($vulnNode.properties.hijackable_dlls)".ToLowerInvariant() } else { '' }
+    $verdict['VulnProc_ShadowMethod'] = if ($vulnNode) {
+        ($vMethods -match 'shadow') -and ($vDlls -match 'winhttp\.dll')
+    } else { $false }
+    $verdict['VulnProc_OverwriteMethod'] = if ($vulnNode) {
+        ($vMethods -match 'overwrite') -and ($vDlls -match 'phnative\.dll')
+    } else { $false }
+    $verdict['VulnProc_OwnerAttributed'] = if ($vulnNode) {
+        ($vulnNode.properties.runs_as_current_user -eq $true) -and
+        ("$($vulnNode.properties.process_owner_sid)" -match '^S-1-5-21-')
+    } else { $false }
+
     $runnerNode = $nodes | Where-Object {
         ($_.kinds -contains 'PHUser') -and ($_.properties.username -ieq $RunnerUser)
     } | Select-Object -First 1
@@ -166,6 +180,9 @@ $verdict['Pass'] = (
     $verdict['VulnProc_WritableBasePath'] -and
     $verdict['VulnProc_HasHijackableDll'] -and
     $verdict['VulnProc_HasPid'] -and
+    $verdict['VulnProc_ShadowMethod'] -and
+    $verdict['VulnProc_OverwriteMethod'] -and
+    $verdict['VulnProc_OwnerAttributed'] -and
     $verdict['Runner_NodePresent'] -and
     $verdict['CanSideload_Edge'] -and
     $verdict['CanSideload_MitreValid'] -and

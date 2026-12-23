@@ -26,7 +26,12 @@ param(
     [string]$BinPassword    = 'PHl@b-5k8Q-2025!',
     [string]$AclUser        = 'PHUser4',
     [string]$AclPassword    = 'PHl@b-3w6N-2025!',
+    [string]$AdminUser      = 'PHAdmin',
+    [string]$AdminPassword  = 'PHl@b-1a4Z-2025!',
     [string]$TaskName       = 'PHVulnTask',
+    [string]$AdminTaskName  = 'PHVulnTaskAdmin',
+    [string]$ComTaskName    = 'PHVulnTaskCom',
+    [string]$ComClsid       = 'b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40',
     [string]$LabDir         = 'C:\PHLab2',
     [string]$RunTaskName    = 'PHLabRun2',
     [string]$ResultsDir     = "$env:TEMP\ph_scenario2"
@@ -43,7 +48,9 @@ try {
     -ConfUser $ConfUser -ConfPassword $ConfPassword `
     -BinUser $BinUser -BinPassword $BinPassword `
     -AclUser $AclUser -AclPassword $AclPassword `
-    -TaskName $TaskName -LabDir $LabDir
+    -AdminUser $AdminUser -AdminPassword $AdminPassword `
+    -TaskName $TaskName -AdminTaskName $AdminTaskName `
+    -ComTaskName $ComTaskName -ComClsid $ComClsid -LabDir $LabDir
 
 # 2. Stage the exe where the Users group can read+execute it
 if (-not (Test-Path $ExePath)) { throw "SharpPriv.exe not found at $ExePath" }
@@ -93,6 +100,8 @@ if (Test-Path $json) {
     $edges = $g.graph.edges
 
     $taskNode = $nodes | Where-Object { $_.properties.task_name -eq $TaskName } | Select-Object -First 1
+    $adminTaskNode = $nodes | Where-Object { $_.properties.task_name -eq $AdminTaskName } | Select-Object -First 1
+    $comTaskNode   = $nodes | Where-Object { $_.properties.task_name -eq $ComTaskName } | Select-Object -First 1
     $nodeFor  = { param($name) $nodes | Where-Object { $_.properties.username -eq $name } | Select-Object -First 1 }
     $confNode = & $nodeFor $ConfUser
     $binNode  = & $nodeFor $BinUser
@@ -104,6 +113,13 @@ if (Test-Path $json) {
         if (-not $node) { return $false }
         [bool]($edges | Where-Object {
             $_.kind -eq $kind -and $_.start.value -eq $node.id -and $_.end.value -eq $taskNode.id })
+    }
+    # Edge test against an arbitrary target task node.
+    $edgeTo = {
+        param($node, $kind, $target)
+        if (-not $node -or -not $target) { return $false }
+        [bool]($edges | Where-Object {
+            $_.kind -eq $kind -and $_.start.value -eq $node.id -and $_.end.value -eq $target.id })
     }
 
     $verdict['TaskNodePresent']            = [bool]$taskNode
@@ -118,6 +134,24 @@ if (Test-Path $json) {
     # PHUser3 (binary write) -> replace binary
     $verdict['PHUser3_WriteTaskBinary']    = & $edge $binNode  'PHCanWriteTaskBinary'
     $verdict['RunsAsSystemEdge']           = [bool]($edges | Where-Object { $_.kind -eq 'PHRunsAs' -and $_.start.value -eq $taskNode.id })
+
+    # ── NEW: privileged NON-SYSTEM run account (local admin) ──────────────
+    $verdict['AdminTaskNodePresent']       = [bool]$adminTaskNode
+    # PHUser3 can write the admin task's binary (cross-user), task runs as admin.
+    $verdict['PHUser3_WriteAdminTaskBin']  = & $edgeTo $binNode 'PHCanWriteTaskBinary' $adminTaskNode
+    # The admin task is attributed to its admin principal, not SYSTEM (proves the
+    # collector no longer gates on SYSTEM-only; the task was detected at all).
+    $verdict['AdminTaskRunsAsNonSystem']   = [bool]($adminTaskNode -and
+        $adminTaskNode.properties.run_as -and
+        $adminTaskNode.properties.run_as -notmatch 'S-1-5-18|SYSTEM|LocalSystem')
+    $verdict['AdminTaskRunsAsEdge']        = [bool]($adminTaskNode -and ($edges | Where-Object { $_.kind -eq 'PHRunsAs' -and $_.start.value -eq $adminTaskNode.id }))
+
+    # ── NEW: SYSTEM ComHandler task ───────────────────────────────────────
+    $verdict['ComTaskNodePresent']         = [bool]$comTaskNode
+    # PHUser1 (current user) can plant the missing COM server module.
+    $verdict['PHUser1_PlantComHandler']    = & $edgeTo $runNode 'PHCanPlantTaskComHandler' $comTaskNode
+    # PHUser1 can repoint the writable CLSID registration key.
+    $verdict['PHUser1_HijackComHandler']   = & $edgeTo $runNode 'PHCanHijackTaskComHandler' $comTaskNode
 } else {
     $verdict['TaskNodePresent'] = $false
     Write-Host "[verify] ERROR: no JSON produced - did the task run as $RunnerUser?" -ForegroundColor Red
@@ -130,7 +164,14 @@ $verdict['Pass'] = ($verdict['TaskNodePresent'] -and
                     $verdict['PHUser4_ChangeTaskACL']     -and
                     $verdict['PHUser1_TakeTaskOwnership'] -and
                     $verdict['PHUser3_WriteTaskBinary']   -and
-                    $verdict['RunsAsSystemEdge'])
+                    $verdict['RunsAsSystemEdge']          -and
+                    $verdict['AdminTaskNodePresent']      -and
+                    $verdict['PHUser3_WriteAdminTaskBin'] -and
+                    $verdict['AdminTaskRunsAsNonSystem']  -and
+                    $verdict['AdminTaskRunsAsEdge']       -and
+                    $verdict['ComTaskNodePresent']        -and
+                    $verdict['PHUser1_PlantComHandler']   -and
+                    $verdict['PHUser1_HijackComHandler'])
 $verdict | ConvertTo-Json | Set-Content (Join-Path $ResultsDir 'verdict.json')
 
 Write-Host "`n=== SCENARIO 2 VERDICT (scheduled task, cross-user) ===" -ForegroundColor Magenta
