@@ -34,7 +34,9 @@ namespace SharpPrivHound.Collectors
             CheckWeakServicePermissions(graph, services, ref count);
             CheckUnquotedPaths(graph, services, ref count);
             CheckDLLHijacking(graph);
+            CheckServiceDirectoryHijacking(graph, services);
             CheckServiceRecoveryActions(graph, services);
+            CheckWritableServiceRegistryKeys(graph, services);
             AttributeServicePrivsToLowPrivUsers(graph, services);
             AttributeWritableBinariesToUsers(graph, services);
         }
@@ -129,13 +131,13 @@ namespace SharpPrivHound.Collectors
 
             foreach (var svc in services)
             {
-                string bin = ExtractBinaryFromPathName(svc.PathName);
-                if (string.IsNullOrEmpty(bin) || !File.Exists(bin)) continue;
-
-                foreach (var w in AclHelpers.GetNonAdminWriters(bin, lowPrivUsers, svc.StartName))
+                foreach (var b in GetServiceBinaries(svc))
                 {
-                    if (AddUserWritableBinary(graph, w.Item1, svc, bin, w.Item2, systemNodeId))
-                        count++;
+                    foreach (var w in AclHelpers.GetNonAdminWriters(b.Item1, lowPrivUsers, svc.StartName))
+                    {
+                        if (AddUserWritableBinary(graph, w.Item1, svc, b.Item1, w.Item2, systemNodeId))
+                            count++;
+                    }
                 }
             }
 
@@ -274,7 +276,21 @@ namespace SharpPrivHound.Collectors
             return true;
         }
 
+        // sc.exe sdshow is spawned per service by both CanModifyServiceSddl and the
+        // attribution pass; on a box with hundreds of services that is a lot of
+        // process launches (slow as a low-priv user). Memoise per service name.
+        private readonly Dictionary<string, string> _sddlCache =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         private string GetServiceSddl(string serviceName)
+        {
+            if (_sddlCache.TryGetValue(serviceName, out string cached)) return cached;
+            string result = QueryServiceSddl(serviceName);
+            _sddlCache[serviceName] = result;
+            return result;
+        }
+
+        private string QueryServiceSddl(string serviceName)
         {
             try
             {
@@ -302,15 +318,24 @@ namespace SharpPrivHound.Collectors
         {
             string currentUserId = graph.NewId("user", Environment.UserName);
             string systemNodeId = graph.NewId("target", "SYSTEM");
+            var unprivSids = AclHelpers.BuildUnprivilegedSids();
 
             foreach (var svc in services)
             {
                 bool canModify = CanModifyServiceSddl(svc.Name);
-                bool binWritable = false;
 
-                string bin = ExtractBinaryFromPathName(svc.PathName);
-                if (!string.IsNullOrEmpty(bin) && File.Exists(bin))
-                    binWritable = AclHelpers.TestWritableAcl(bin);
+                // Each (path,label,reason) binary an unprivileged principal can
+                // overwrite — includes the svchost ServiceDll, and (via
+                // GetWritableTargetReason) a binary that is itself read-only but
+                // sits in a directory that permits file replacement.
+                var writableBins = new List<Tuple<string, string, string>>();
+                foreach (var b in GetServiceBinaries(svc))
+                {
+                    string reason = AclHelpers.GetWritableTargetReason(b.Item1, unprivSids);
+                    if (!string.IsNullOrEmpty(reason))
+                        writableBins.Add(Tuple.Create(b.Item1, b.Item2, reason));
+                }
+                bool binWritable = writableBins.Count > 0;
 
                 if (!canModify && !binWritable) continue;
 
@@ -336,15 +361,24 @@ namespace SharpPrivHound.Collectors
                 {
                     graph.AddEdge(currentUserId, nid, "PHCanModifyService",
                         new Dictionary<string, object> { { "technique", "sc config binpath" }, { "mitre", "T1574.011" } });
-                    graph.AddFinding("SvcConfig", "HIGH", $"Modifiable service configuration for '{svc.Name}' (Check 32)", "sc config binpath= \"cmd.exe /c payload\"");
+                    graph.AddFinding("SvcConfig", "HIGH", $"Modifiable service configuration for '{svc.Name}' (Check 1)", "sc config binpath= \"cmd.exe /c payload\"");
                     count++;
                 }
 
-                if (binWritable)
+                foreach (var wb in writableBins)
                 {
                     graph.AddEdge(currentUserId, nid, "PHCanWriteServiceBinary",
-                        new Dictionary<string, object> { { "technique", "Replace binary" }, { "mitre", "T1574.010" } });
-                    graph.AddFinding("SvcBin", "HIGH", $"Writable service binary for '{svc.Name}': {bin} (Check 1)", "Replace binary with payload");
+                        new Dictionary<string, object>
+                        {
+                            { "technique", "Replace binary" },
+                            { "binary", wb.Item1 },
+                            { "binary_kind", wb.Item2 },
+                            { "writable_via", wb.Item3 },
+                            { "mitre", "T1574.010" }
+                        });
+                    graph.AddFinding("SvcBin", "HIGH",
+                        $"Writable service {wb.Item2} for '{svc.Name}': {wb.Item1} ({wb.Item3})",
+                        "Replace binary with payload");
                     count++;
                 }
             }
@@ -451,6 +485,66 @@ namespace SharpPrivHound.Collectors
             Logger.Status($"Found {count} writable PATH dir(s)", count > 0 ? "finding" : "info");
         }
 
+        // ── Service binary-directory DLL planting ─────────────────────
+        // A service's own binary directory is searched first for DLLs it loads.
+        // If that directory lets an unprivileged principal create files, a planted
+        // DLL (matching one the binary imports or lazily loads, or a side-by-side
+        // name) is loaded into a SYSTEM-run process. This complements the %PATH%
+        // scan, which only looks at PATH directories, not the service's own folder.
+        private void CheckServiceDirectoryHijacking(GraphBuilder graph, List<ServiceInfo> services)
+        {
+            Logger.Status("Checking service binary directories for DLL planting...", "info");
+            int count = 0;
+            string currentUserId = graph.NewId("user", Environment.UserName);
+            string systemNodeId = graph.NewId("target", "SYSTEM");
+            var unprivSids = AclHelpers.BuildUnprivilegedSids();
+            var seenDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var svc in services)
+            {
+                // Only privileged run accounts make the dir worth planting against.
+                if (!IsSystemAccount(svc.StartName)) continue;
+
+                foreach (var b in GetServiceBinaries(svc))
+                {
+                    string dir = Path.GetDirectoryName(b.Item1);
+                    if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                    // System dirs are protected; skip to avoid noise.
+                    if (dir.StartsWith(@"C:\Windows", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!seenDirs.Add(dir)) continue;
+
+                    // A non-existent DLL path makes GetWritableTargetReason test the
+                    // directory's create rights — i.e. "can an unpriv user plant here".
+                    string probe = Path.Combine(dir, "__privhound_probe.dll");
+                    string reason = AclHelpers.GetWritableTargetReason(probe, unprivSids);
+                    if (string.IsNullOrEmpty(reason)) continue;
+
+                    string nid = graph.NewId("svcdir", dir);
+                    graph.AddNode(nid, new[] { "PHWritableServiceDir" }, new Dictionary<string, object>
+                    {
+                        { "name", $"SVCDIR:{dir}@{graph.Hostname}" },
+                        { "directory", dir },
+                        { "service_name", svc.Name },
+                        { "start_name", svc.StartName },
+                        { "hostname", graph.Hostname }
+                    });
+
+                    graph.AddEdge(currentUserId, nid, "PHCanWriteTo",
+                        new Dictionary<string, object> { { "granted_via", reason }, { "mitre", "T1574.001" } });
+                    graph.AddEdge(nid, systemNodeId, "PHDLLHijackTo",
+                        new Dictionary<string, object> { { "via_service", svc.Name } });
+
+                    graph.AddFinding("SvcDirHijack", "HIGH",
+                        $"Service '{svc.Name}' ({svc.StartName}) {b.Item2} directory is writable: {dir} ({reason})",
+                        $"Plant a DLL loaded by {Path.GetFileName(b.Item1)} into {dir}, then restart {svc.Name}");
+                    count++;
+                    Logger.Status($"Writable service dir: {svc.Name} -> {dir}", "finding");
+                }
+            }
+
+            Logger.Status($"Found {count} writable service binary director(ies)", count > 0 ? "finding" : "info");
+        }
+
         // ── CHECK 29 ─────────────────────────────────────────────────
         private void CheckServiceRecoveryActions(GraphBuilder graph, List<ServiceInfo> services)
         {
@@ -458,6 +552,7 @@ namespace SharpPrivHound.Collectors
             int count = 0;
             string currentUserId = graph.NewId("user", Environment.UserName);
             string systemNodeId = graph.NewId("target", "SYSTEM");
+            var unprivSids = AclHelpers.BuildUnprivilegedSids();
 
             foreach (var svc in services)
             {
@@ -485,10 +580,11 @@ namespace SharpPrivHound.Collectors
                     string cmdLine = match.Groups[1].Value.Trim();
                     if (string.IsNullOrEmpty(cmdLine)) continue;
 
-                    string recoveryBin = ExtractBinaryFromPathName(cmdLine);
+                    string recoveryBin = NormalizeNtPath(ExtractBinaryFromPathName(cmdLine));
                     if (string.IsNullOrEmpty(recoveryBin) || !File.Exists(recoveryBin)) continue;
 
-                    if (AclHelpers.TestWritableAcl(recoveryBin))
+                    string recoveryReason = AclHelpers.GetWritableTargetReason(recoveryBin, unprivSids);
+                    if (!string.IsNullOrEmpty(recoveryReason))
                     {
                         bool isSystem = IsSystemAccount(svc.StartName);
                         string nid = graph.NewId("service", svc.Name);
@@ -512,11 +608,12 @@ namespace SharpPrivHound.Collectors
                             {
                                 { "recovery_binary", recoveryBin },
                                 { "recovery_command", cmdLine },
+                                { "writable_via", recoveryReason },
                                 { "mitre", "T1574.010" }
                             });
 
                         graph.AddFinding("SvcRecovery", "HIGH",
-                            $"Service '{svc.Name}' recovery binary writable: {recoveryBin}",
+                            $"Service '{svc.Name}' recovery binary writable: {recoveryBin} ({recoveryReason})",
                             $"Replace {recoveryBin}, crash service with 'sc stop {svc.Name}'");
                         count++;
                         Logger.Status($"Writable recovery binary: {svc.Name} -> {recoveryBin}", "finding");
@@ -528,8 +625,85 @@ namespace SharpPrivHound.Collectors
             Logger.Status($"Found {count} writable service recovery binary(ies)", count > 0 ? "finding" : "info");
         }
 
+        // ── Writable service registry keys ───────────────────────────
+        // The service configuration lives under
+        // HKLM\SYSTEM\CurrentControlSet\Services\<name>. If a non-admin can set
+        // values on that key, they can repoint ImagePath (or ServiceDll) with no
+        // SERVICE_CHANGE_CONFIG right on the service object at all — invisible to
+        // the sc.exe sdshow DACL checks above. Common via sloppy GPO/installer ACLs.
+        private void CheckWritableServiceRegistryKeys(GraphBuilder graph, List<ServiceInfo> services)
+        {
+            Logger.Status("Checking service registry keys for unprivileged write access...", "info");
+            int count = 0;
+            string currentUserId = graph.NewId("user", Environment.UserName);
+            string systemNodeId = graph.NewId("target", "SYSTEM");
+
+            var unprivSids = AclHelpers.BuildUnprivilegedSids();
+            // KEY_SET_VALUE (0x2) == RawFileWriteData; plus WRITE_DAC / WRITE_OWNER.
+            uint desired = AclHelpers.RawFileWriteData | AclHelpers.RawWriteDac | AclHelpers.RawWriteOwner;
+
+            foreach (var svc in services)
+            {
+                try
+                {
+                    using var key = Registry.LocalMachine.OpenSubKey(
+                        $@"SYSTEM\CurrentControlSet\Services\{svc.Name}",
+                        RegistryKeyPermissionCheck.ReadSubTree,
+                        RegistryRights.ReadPermissions);
+                    if (key == null) continue;
+
+                    byte[] sdBin = key.GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner)
+                        .GetSecurityDescriptorBinaryForm();
+                    if (sdBin == null || sdBin.Length == 0) continue;
+
+                    var desc = new RawSecurityDescriptor(sdBin, 0);
+                    string trustee = AclHelpers.FindWriteTrustee(desc, unprivSids, desired);
+                    if (string.IsNullOrEmpty(trustee)) continue;
+
+                    bool isSystem = IsSystemAccount(svc.StartName);
+                    string nid = graph.NewId("service", svc.Name);
+                    graph.AddNode(nid, new[] { "PHService" }, new Dictionary<string, object>
+                    {
+                        { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
+                        { "service_name", svc.Name },
+                        { "display_name", svc.DisplayName },
+                        { "start_name", svc.StartName },
+                        { "binary_path", svc.PathName },
+                        { "hostname", graph.Hostname },
+                        { "regkey_writable", true }
+                    });
+
+                    if (isSystem)
+                        graph.AddEdge(nid, systemNodeId, "PHRunsAs",
+                            new Dictionary<string, object> { { "run_account", svc.StartName } });
+
+                    graph.AddEdge(currentUserId, nid, "PHCanWriteServiceRegistry",
+                        new Dictionary<string, object>
+                        {
+                            { "technique", "Set ImagePath value on service registry key" },
+                            { "granted_via", trustee },
+                            { "mitre", "T1574.011" }
+                        });
+
+                    graph.AddFinding("SvcRegKey", "HIGH",
+                        $"Service '{svc.Name}' registry key is writable by unprivileged SID {trustee}",
+                        $"reg add HKLM\\SYSTEM\\CurrentControlSet\\Services\\{svc.Name} /v ImagePath /t REG_EXPAND_SZ /d \"cmd /c payload\" /f, then restart {svc.Name}");
+                    count++;
+                    Logger.Status($"Writable service registry key: {svc.Name} (via {trustee})", "finding");
+                }
+                catch { }
+            }
+
+            Logger.Status($"Found {count} writable service registry key(s)", count > 0 ? "finding" : "info");
+        }
+
         // ── HELPERS ──────────────────────────────────────────────────
 
+        // True if the current user (directly, via a group SID, or via a broad
+        // low-priv alias) holds a *takeover-grade* right over the service object.
+        // Parses every allow ACE and reuses GetServicePrivEdges so it recognises
+        // DC/WD/WO/GA/GW and packed SERVICE_ALL_ACCESS masks — the old regex only
+        // matched a fixed WP/DC/WD/CC + {BU,AU,WD,IU} shape and missed most of these.
         private bool CanModifyServiceSddl(string serviceName)
         {
             try
@@ -537,12 +711,40 @@ namespace SharpPrivHound.Collectors
                 string sddl = GetServiceSddl(serviceName);
                 if (string.IsNullOrEmpty(sddl)) return false;
 
-                string currentSid = WindowsIdentity.GetCurrent().User?.Value ?? "";
-                // Look for WP/DC/WD/CC ACEs for broad groups or the current user SID
-                bool match = Regex.IsMatch(sddl, @"\(A;;[A-Z]*(WP|DC|WD|CC)[A-Z]*;;(BU|AU|WD|IU)\)") ||
-                             (!string.IsNullOrEmpty(currentSid) &&
-                              Regex.IsMatch(sddl, $@"\(A;;[A-Z]*(WP|DC|WD|CC)[A-Z]*;;;{Regex.Escape(currentSid)}\)"));
-                return match;
+                string currentSid = "";
+                var myGroupSids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    using var id = WindowsIdentity.GetCurrent();
+                    currentSid = id.User?.Value ?? "";
+                    if (id.Groups != null)
+                        foreach (var g in id.Groups) myGroupSids.Add(g.Value);
+                }
+                catch { }
+
+                foreach (Match ace in Regex.Matches(sddl, @"\(A;[^;]*;([A-Za-z]*);[^;]*;[^;]*;([^)]+)\)"))
+                {
+                    string rights = ace.Groups[1].Value;
+                    string principal = ace.Groups[2].Value.Trim();
+                    if (string.IsNullOrEmpty(rights)) continue;
+
+                    bool high = false;
+                    foreach (var pe in GetServicePrivEdges(rights))
+                        if (pe.IsHigh) { high = true; break; }
+                    if (!high) continue;
+
+                    if (principal.StartsWith("S-1-", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (principal.Equals(currentSid, StringComparison.OrdinalIgnoreCase) ||
+                            myGroupSids.Contains(principal))
+                            return true;
+                    }
+                    else if (_broadLowPrivAliases.Contains(principal))
+                    {
+                        return true;
+                    }
+                }
+                return false;
             }
             catch { return false; }
         }
@@ -555,12 +757,55 @@ namespace SharpPrivHound.Collectors
             return false;
         }
 
+        // Every on-disk binary whose replacement leads to code execution in the
+        // service: the ImagePath executable and, for svchost shared services, the
+        // Parameters\ServiceDll. Each item is (path, label) where label names what
+        // the binary is ("binary" vs "ServiceDll"). De-duplicates case-insensitively.
+        private static List<Tuple<string, string>> GetServiceBinaries(ServiceInfo svc)
+        {
+            var result = new List<Tuple<string, string>>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            string bin = NormalizeNtPath(ExtractBinaryFromPathName(svc.PathName));
+            if (!string.IsNullOrEmpty(bin) && File.Exists(bin) && seen.Add(bin))
+                result.Add(Tuple.Create(bin, "binary"));
+
+            string dll = NormalizeNtPath(svc.ServiceDll);
+            if (!string.IsNullOrEmpty(dll) && File.Exists(dll) && seen.Add(dll))
+                result.Add(Tuple.Create(dll, "ServiceDll"));
+
+            return result;
+        }
+
+        // Resolve NT / registry-style image paths to a normal Win32 path so
+        // File.Exists and the ACL helpers work. Handles the \??\ object prefix,
+        // \SystemRoot\ and bare system32\ (both common for kernel drivers), and
+        // environment variables.
+        internal static string NormalizeNtPath(string p)
+        {
+            if (string.IsNullOrEmpty(p)) return p;
+            p = p.Trim().Trim('"');
+            if (p.StartsWith(@"\??\", StringComparison.Ordinal))
+                p = p.Substring(4);
+
+            string sysRoot = Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows";
+            if (p.StartsWith(@"\SystemRoot\", StringComparison.OrdinalIgnoreCase))
+                p = Path.Combine(sysRoot, p.Substring(@"\SystemRoot\".Length));
+            else if (p.StartsWith(@"system32\", StringComparison.OrdinalIgnoreCase))
+                p = Path.Combine(sysRoot, p);
+            else if (p.StartsWith(@"\system32\", StringComparison.OrdinalIgnoreCase))
+                p = Path.Combine(sysRoot, p.Substring(1));
+
+            try { p = Environment.ExpandEnvironmentVariables(p); } catch { }
+            return p;
+        }
+
         public static string ExtractBinaryFromPathName(string pathName)
         {
             if (string.IsNullOrEmpty(pathName)) return null;
             var m = Regex.Match(pathName, @"^""([^""]+)""");
             if (m.Success) return m.Groups[1].Value.Trim();
-            m = Regex.Match(pathName, @"(\S+\.exe)", RegexOptions.IgnoreCase);
+            m = Regex.Match(pathName, @"(\S+\.(?:exe|sys))", RegexOptions.IgnoreCase);
             if (m.Success) return m.Groups[1].Value.Trim();
             return pathName.Split(' ')[0].Trim();
         }
@@ -580,9 +825,13 @@ namespace SharpPrivHound.Collectors
                         using var key = servicesKey.OpenSubKey(name);
                         if (key == null) continue;
 
-                        // Type: 16=Win32OwnProcess, 32=Win32ShareProcess — skip kernel drivers
+                        // Type: 1=KernelDriver, 2=FSDriver, 16=Win32OwnProcess,
+                        // 32=Win32ShareProcess. Keep drivers (writable .sys => privesc/
+                        // persistence) and both Win32 kinds; skip 4/8 adapter/recognizer.
                         object typeVal = key.GetValue("Type");
-                        if (typeVal is int t && t < 16) continue;
+                        int svcType = typeVal is int tv ? tv : 0;
+                        if (svcType != 1 && svcType != 2 && svcType != 16 && svcType != 32) continue;
+                        bool isDriver = svcType == 1 || svcType == 2;
 
                         string imagePath = key.GetValue("ImagePath")?.ToString();
                         if (string.IsNullOrEmpty(imagePath)) continue;
@@ -591,12 +840,28 @@ namespace SharpPrivHound.Collectors
                         object startVal = key.GetValue("Start");
                         int start = startVal is int s ? s : 99;
 
+                        // For svchost-hosted shared services the ImagePath is just
+                        // svchost.exe; the real, replaceable code lives in
+                        // Parameters\ServiceDll. Resolve it so the binary-ACL checks
+                        // look at the DLL rather than at svchost.exe.
+                        string serviceDll = "";
+                        try
+                        {
+                            using var paramsKey = key.OpenSubKey("Parameters");
+                            serviceDll = paramsKey?.GetValue("ServiceDll")?.ToString() ?? "";
+                            if (!string.IsNullOrEmpty(serviceDll))
+                                serviceDll = Environment.ExpandEnvironmentVariables(serviceDll);
+                        }
+                        catch { }
+
                         result.Add(new ServiceInfo
                         {
                             Name = name,
                             DisplayName = key.GetValue("DisplayName")?.ToString() ?? name,
                             StartName = objectName,
                             PathName = imagePath,
+                            ServiceDll = serviceDll,
+                            IsDriver = isDriver,
                             StartMode = start <= 1 ? "Boot" : start == 2 ? "Auto" : start == 3 ? "Demand" : "Disabled",
                             State = "Unknown"
                         });
@@ -617,6 +882,8 @@ namespace SharpPrivHound.Collectors
             public string DisplayName { get; set; } = "";
             public string StartName { get; set; } = "";
             public string PathName { get; set; } = "";
+            public string ServiceDll { get; set; } = "";  // Parameters\ServiceDll — real code for svchost shared services
+            public bool IsDriver { get; set; }            // kernel / file-system driver (Type 1/2)
             public string StartMode { get; set; } = "";
             public string State { get; set; } = "";
         }
