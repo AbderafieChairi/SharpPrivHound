@@ -53,6 +53,7 @@ The setup must print `SETUP_OK` with `runner`, `privowner`, and `service`.
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 1
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 1 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

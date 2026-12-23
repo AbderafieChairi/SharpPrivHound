@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using SharpPrivHound.Interfaces;
@@ -32,16 +32,13 @@ namespace SharpPrivHound.Collectors.NamedPipes
 
             foreach (var issue in issues)
             {
-                string pipeNodeId = graph.NewId("pipe", issue.Name);
-                graph.AddNode(pipeNodeId, new[] { "PHNamedPipe" }, new Dictionary<string, object>
+                string pipeNodeId = graph.AddNode("pipe", issue.Name, new[] { "PHNamedPipe" }, new Dictionary<string, object>
                 {
-                    { "name", $"PIPE:{issue.Name}@{graph.Hostname}" },
                     { "pipe_name", issue.Name },
                     { "pipe_path", $@"\\.\pipe\{issue.Name}" },
                     { "sddl", issue.Sddl },
                     { "has_privileged_server", issue.HasPrivilegedServer },
                     { "server_count", issue.ServerProcesses.Count },
-                    { "hostname", graph.Hostname }
                 });
                 nodeCount++;
 
@@ -170,14 +167,11 @@ namespace SharpPrivHound.Collectors.NamedPipes
 
                 foreach (var user in grantedUsers)
                 {
-                    string userNodeId = graph.NewId("user", user.Name);
-                    graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+                    string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
                     {
-                        { "name", $"USER:{user.Name}@{graph.Hostname}" },
                         { "username", user.Name },
                         { "sid", user.SID },
                         { "is_admin", false },
-                        { "hostname", graph.Hostname }
                     });
 
                     string severity = issue.HasPrivilegedServer ? "HIGH" : "MEDIUM";
@@ -213,14 +207,11 @@ namespace SharpPrivHound.Collectors.NamedPipes
 
                 foreach (var user in grantedUsers)
                 {
-                    string userNodeId = graph.NewId("user", user.Name);
-                    graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+                    string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
                     {
-                        { "name", $"USER:{user.Name}@{graph.Hostname}" },
                         { "username", user.Name },
                         { "sid", user.SID },
                         { "is_admin", false },
-                        { "hostname", graph.Hostname }
                     });
 
                     string severity = issue.HasPrivilegedServer ? "HIGH" : "MEDIUM";
@@ -245,16 +236,13 @@ namespace SharpPrivHound.Collectors.NamedPipes
                 {
                     if (proc.Pid <= 0 || !proc.IsHighPrivilege) continue;
 
-                    string procNodeId = graph.NewId("pipeproc", $"{issue.Name}_{proc.Pid}");
-                    graph.AddNode(procNodeId, new[] { "PHPipeServer" }, new Dictionary<string, object>
+                    string procNodeId = graph.AddNode("pipeproc", $"{issue.Name}_{proc.Pid}", new[] { "PHPipeServer" }, new Dictionary<string, object>
                     {
-                        { "name", $"PIPESVR:{proc.ProcessName}({proc.Pid})@{graph.Hostname}" },
                         { "process_name", proc.ProcessName },
                         { "pid", proc.Pid },
                         { "run_account", proc.UserName },
                         { "pipe_name", issue.Name },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{proc.ProcessName}({proc.Pid})");
 
                     string pipeNodeId = graph.NewId("pipe", issue.Name);
                     graph.AddEdge(procNodeId, pipeNodeId, "PHServes", new Dictionary<string, object>

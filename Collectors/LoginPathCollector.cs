@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Principal;
@@ -54,14 +54,11 @@ namespace SharpPrivHound.Collectors
                     {
                         Logger.Status($"Valid credential found: {user.Name} works with password from {cred["source"]}", "finding");
 
-                        string userNodeId = graph.NewId("user", user.Name);
-                        graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+                        string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
                         {
-                            { "name", $"USER:{user.Name}@{graph.Hostname}" },
                             { "username", user.Name },
                             { "sid", user.SID },
                             { "is_admin", user.IsAdmin },
-                            { "hostname", graph.Hostname }
                         });
 
                         string sourceNodeId = cred.ContainsKey("nodeId") ? cred["nodeId"] : currentUserId(graph);

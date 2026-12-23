@@ -424,6 +424,70 @@ namespace SharpPrivHound.Utils
         }
 
         /// <summary>
+        /// Which non-admin local users (other than the given run account) can WRITE the
+        /// securable described by <paramref name="descriptor"/> — used for a service's
+        /// registry key (HKLM\...\Services\&lt;name&gt;). Mirrors GetNonAdminWriters but
+        /// works off a RawSecurityDescriptor rather than a file DACL. Tests the same
+        /// write primitives as the single-trustee registry check (KEY_SET_VALUE /
+        /// WRITE_DAC / WRITE_OWNER). Returns (user, via) where 'via' is the user name or
+        /// the broad group (Users / Authenticated Users / Everyone / Interactive) that
+        /// granted it.
+        /// </summary>
+        public static List<Tuple<LocalAccountHelper.LocalUser, string>> GetNonAdminRegistryWriters(
+            RawSecurityDescriptor descriptor, List<LocalAccountHelper.LocalUser> lowPrivUsers, string runAccount)
+        {
+            var result = new List<Tuple<LocalAccountHelper.LocalUser, string>>();
+            if (descriptor == null || lowPrivUsers == null || lowPrivUsers.Count == 0) return result;
+
+            var seen = new HashSet<string>();
+
+            void GrantBroad(string sid)
+            {
+                foreach (var u in lowPrivUsers)
+                    if (!IsRunAccount(u.Name, runAccount) && seen.Add(u.SID))
+                        result.Add(Tuple.Create(u, BroadSidName(sid)));
+            }
+
+            // No DACL present => everyone has full control.
+            if ((descriptor.ControlFlags & ControlFlags.DiscretionaryAclPresent) == 0 ||
+                descriptor.DiscretionaryAcl == null)
+            {
+                GrantBroad("S-1-1-0");
+                return result;
+            }
+
+            foreach (GenericAce ace in descriptor.DiscretionaryAcl)
+            {
+                if ((ace.AceFlags & AceFlags.InheritOnly) != 0) continue;
+
+                var qa = ace as QualifiedAce;
+                var ka = ace as KnownAce;
+                if (qa == null || ka == null || qa.SecurityIdentifier == null) continue;
+                if (qa.AceQualifier != AceQualifier.AccessAllowed) continue;
+
+                uint mask = unchecked((uint)ka.AccessMask);
+                bool grantsWrite = GrantsRight(mask, RawFileWriteData) ||
+                                   GrantsRight(mask, RawWriteDac) ||
+                                   GrantsRight(mask, RawWriteOwner);
+                if (!grantsWrite) continue;
+
+                string sid = qa.SecurityIdentifier.Value;
+                if (_broadWriteSids.Contains(sid))
+                {
+                    GrantBroad(sid);
+                }
+                else
+                {
+                    var u = lowPrivUsers.Find(x => string.Equals(x.SID, sid, StringComparison.OrdinalIgnoreCase));
+                    if (u != null && !IsRunAccount(u.Name, runAccount) && seen.Add(u.SID))
+                        result.Add(Tuple.Create(u, u.Name));
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Checks a task's SDDL for control vectors: writable definition,
         /// changeable permissions, changeable ownership, or unprivileged owner.
         /// Mirrors PEASS-ng PrivilegedScheduledTasks.FindTaskControlReason().

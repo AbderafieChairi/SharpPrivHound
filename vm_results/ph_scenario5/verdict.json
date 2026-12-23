@@ -1,0 +1,20 @@
+{
+    "VulnProc_Running":  true,
+    "SafeProc_Running":  true,
+    "VulnProc_NodePresent":  true,
+    "VulnProc_SingleNode":  true,
+    "VulnProc_WritableBasePath":  true,
+    "VulnProc_HasHijackableDll":  true,
+    "VulnProc_HasPid":  true,
+    "VulnProc_ShadowMethod":  true,
+    "VulnProc_OverwriteMethod":  true,
+    "VulnProc_OwnerAttributed":  true,
+    "Runner_NodePresent":  true,
+    "CanSideload_Edge":  true,
+    "CanSideload_MitreValid":  true,
+    "Finding_ProcHijack":  true,
+    "SafeProc_NotFlagged":  true,
+    "TotalProcessNodes":  2,
+    "TotalSideloadEdges":  2,
+    "Pass":  true
+}

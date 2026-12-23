@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -46,13 +46,10 @@ namespace SharpPrivHound.Collectors
                     category.IndexOf("Subcategory", StringComparison.OrdinalIgnoreCase) >= 0)
                     continue;
 
-                string nodeId = graph.NewId("audit", category.Trim());
-                graph.AddNode(nodeId, new[] { "PHAuditPolicy" },
+                string nodeId = graph.AddNode("audit", category.Trim(), new[] { "PHAuditPolicy" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"AUDIT:{category.Trim()}@{graph.Hostname}" },
                         { "audit_policy", category.Trim() },
-                        { "hostname", graph.Hostname }
                     });
                 graph.AddEdge(currentUserId, nodeId, "PHCanObserveAuditPolicy");
                 count++;
@@ -295,16 +292,13 @@ namespace SharpPrivHound.Collectors
         private int AddRegistryFinding(GraphBuilder graph, string currentUserId,
             string category, string name, string value, string severity)
         {
-            string nodeId = graph.NewId("config", $"{category}|{name}|{value}");
-            graph.AddNode(nodeId, new[] { "PHSystemConfiguration" },
+            string nodeId = graph.AddNode("config", $"{category}|{name}|{value}", new[] { "PHSystemConfiguration" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"CONFIG:{category}:{name}@{graph.Hostname}" },
                     { "category", category },
                     { "setting", name },
                     { "value", value },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{category}:{name}");
             graph.AddEdge(currentUserId, nodeId, "PHHasConfiguration",
                 new Dictionary<string, object>
                 {
@@ -319,16 +313,13 @@ namespace SharpPrivHound.Collectors
         private int AddTextFinding(GraphBuilder graph, string currentUserId,
             string category, string name, string value, string severity)
         {
-            string nodeId = graph.NewId("config", $"{category}|{name}|{value}");
-            graph.AddNode(nodeId, new[] { "PHSystemConfiguration" },
+            string nodeId = graph.AddNode("config", $"{category}|{name}|{value}", new[] { "PHSystemConfiguration" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"CONFIG:{category}:{name}@{graph.Hostname}" },
                     { "category", category },
                     { "setting", name },
                     { "value", value },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{category}:{name}");
             graph.AddEdge(currentUserId, nodeId, "PHCanObserveConfiguration");
             if (!severity.Equals("INFO", StringComparison.OrdinalIgnoreCase))
             {

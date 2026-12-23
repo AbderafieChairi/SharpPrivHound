@@ -38,6 +38,7 @@ names as running.
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 5
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 5 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

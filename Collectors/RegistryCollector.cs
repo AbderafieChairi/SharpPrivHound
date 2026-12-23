@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -48,12 +48,7 @@ namespace SharpPrivHound.Collectors
 
                 if (hklm == 1 && hkcu == 1)
                 {
-                    string nid = graph.NewId("regkey", "AIE");
-                    graph.AddNode(nid, new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
-                    {
-                        { "name", $"ALWAYSINSTALLELEVATED@{graph.Hostname}" },
-                        { "hostname", graph.Hostname }
-                    });
+                    string nid = graph.AddNode("regkey", "AIE", new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>(), "ALWAYSINSTALLELEVATED");
                     string currentUserId = graph.NewId("user", Environment.UserName);
                     string systemNodeId = graph.NewId("target", "SYSTEM");
                     graph.AddEdge(currentUserId, nid, "PHCanExploit",
@@ -121,14 +116,11 @@ namespace SharpPrivHound.Collectors
                     if (!AclHelpers.TestWritableAcl(exe)) continue;
 
                     string fullKeyPath = $"{hiveLabel}:\\{subKeyPath}";
-                    string nid = graph.NewId("autorun", $"{valName}_{fullKeyPath}");
-                    graph.AddNode(nid, new[] { "PHAutoRun" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("autorun", $"{valName}_{fullKeyPath}", new[] { "PHAutoRun" }, new Dictionary<string, object>
                     {
-                        { "name", $"AUTORUN:{valName}@{graph.Hostname}" },
                         { "reg_key", fullKeyPath },
                         { "executable", exe },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{valName}");
 
                     graph.AddEdge(currentUserId, nid, "PHCanWriteAutorun",
                         new Dictionary<string, object> { { "mitre", "T1547.001" } });
@@ -177,13 +169,10 @@ namespace SharpPrivHound.Collectors
                         int start = (int)startVal;
                         if (start > 3) continue; // Only auto/demand start
 
-                        string nid = graph.NewId("regservice", subName);
-                        graph.AddNode(nid, new[] { "PHWritableRegKey" }, new Dictionary<string, object>
+                        string nid = graph.AddNode("regservice", subName, new[] { "PHWritableRegKey" }, new Dictionary<string, object>
                         {
-                            { "name", $"REGKEY:{subName}@{graph.Hostname}" },
                             { "service", subName },
                             { "image_path", imagePathVal.ToString() },
-                            { "hostname", graph.Hostname }
                         });
 
                         graph.AddEdge(currentUserId, nid, "PHCanModifyRegKey",
@@ -235,14 +224,11 @@ namespace SharpPrivHound.Collectors
 
                 if (uacEnabled && (consentBehavior == 0))
                 {
-                    string nid = graph.NewId("uac", "UACBypass");
-                    graph.AddNode(nid, new[] { "PHUACBypass" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("uac", "UACBypass", new[] { "PHUACBypass" }, new Dictionary<string, object>
                     {
-                        { "name", $"UACBYPASS@{graph.Hostname}" },
                         { "uac_enabled", uacEnabled },
                         { "consent_behavior", consentBehavior },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, "UACBYPASS");
 
                     string currentUserId = graph.NewId("user", Environment.UserName);
                     string adminNodeId = graph.NewId("target", "LocalAdmin");
@@ -274,12 +260,9 @@ namespace SharpPrivHound.Collectors
                 if (string.IsNullOrEmpty(wsusServer)) return;
                 if (!wsusServer.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) return;
 
-                string nid = graph.NewId("wsus", wsusServer);
-                graph.AddNode(nid, new[] { "PHWSUSConfig" }, new Dictionary<string, object>
+                string nid = graph.AddNode("wsus", wsusServer, new[] { "PHWSUSConfig" }, new Dictionary<string, object>
                 {
-                    { "name", $"WSUS:{wsusServer}@{graph.Hostname}" },
                     { "wsus_server", wsusServer },
-                    { "hostname", graph.Hostname }
                 });
 
                 string currentUserId = graph.NewId("user", Environment.UserName);

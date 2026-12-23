@@ -31,13 +31,12 @@ namespace SharpPrivHound.Collectors
 
                 foreach (var listener in listeners)
                 {
-                    graph.AddNode(graph.NewId("network", $"Port_{listener.Port}"), new[] { "PHNamedPipe" }, new Dictionary<string, object>
+                    graph.AddNode("network", $"Port_{listener.Port}", new[] { "PHNamedPipe" }, new Dictionary<string, object>
                     {
-                        { "name", $"Listening Port: {listener.Port}" },
                         { "address", listener.Address.ToString() },
                         { "port", listener.Port },
                         { "protocol", "TCP" }
-                    });
+                    }, $"Listening Port: {listener.Port}", includeHostname: false);
                 }
             }
             catch (Exception ex) { Logger.Status($"Error listing ports: {ex.Message}", "error"); }
@@ -63,11 +62,10 @@ namespace SharpPrivHound.Collectors
                     {
                         if (line.Contains("dynamic") || line.Contains("static"))
                         {
-                            graph.AddNode(graph.NewId("network", $"ARP_{line.Trim()}"), new[] { "PHEndpoint" }, new Dictionary<string, object>
+                            graph.AddNode("network", $"ARP_{line.Trim()}", new[] { "PHEndpoint" }, new Dictionary<string, object>
                             {
-                                { "name", $"ARP Entry: {line.Trim()}" },
                                 { "raw_line", line.Trim() }
-                            });
+                            }, $"ARP Entry: {line.Trim()}", includeHostname: false);
                         }
                     }
                 }
@@ -91,11 +89,10 @@ namespace SharpPrivHound.Collectors
                     string output = process.StandardOutput.ReadToEnd();
                     if (output.Length > 1000) output = output.Substring(0, 1000) + "... [TRUNCATED]";
 
-                    graph.AddNode(graph.NewId("network", "DNSCache"), new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    graph.AddNode("network", "DNSCache", new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                     {
-                        { "name", "DNS Cache Snapshot" },
                         { "preview", output }
-                    });
+                    }, "DNS Cache Snapshot", includeHostname: false);
                 }
             }
             catch { }

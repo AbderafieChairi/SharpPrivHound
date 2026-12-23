@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -48,13 +48,13 @@ namespace SharpPrivHound.Collectors
                     {
                         if (!AclHelpers.TestWritableAcl(dir)) continue;
 
-                        string nid = graph.NewId("progdir", dir);
-                        graph.AddNode(nid, new[] { "PHWritableProgramDir" }, new Dictionary<string, object>
+                        string nid = graph.AddNode("progdir", dir, new[] { "PHDirectory" }, new Dictionary<string, object>
                         {
-                            { "name", $"PROGDIR:{Path.GetFileName(dir)}@{graph.Hostname}" },
                             { "directory", dir },
-                            { "hostname", graph.Hostname }
-                        });
+                            { "is_service_dir", false },
+                            { "is_program_dir", true },
+                            { "is_writable", true },
+                        }, $"{Path.GetFileName(dir)}");
 
                         graph.AddEdge(currentUserId, nid, "PHCanWriteProgDir",
                             new Dictionary<string, object> { { "mitre", "T1574.010" } });
@@ -109,13 +109,10 @@ namespace SharpPrivHound.Collectors
 
                 if (!accessible) continue;
 
-                string profileNodeId = graph.NewId("profile", profileUser);
-                graph.AddNode(profileNodeId, new[] { "PHUserProfile" }, new Dictionary<string, object>
+                string profileNodeId = graph.AddNode("profile", profileUser, new[] { "PHUserProfile" }, new Dictionary<string, object>
                 {
-                    { "name", $"PROFILE:{profileUser}@{graph.Hostname}" },
                     { "profile_user", profileUser },
                     { "profile_path", profileDir },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, profileNodeId, "PHCanAccessProfile");
@@ -137,14 +134,11 @@ namespace SharpPrivHound.Collectors
 
                         foreach (string f in found)
                         {
-                            string fileNodeId = graph.NewId("sensfile", f);
-                            graph.AddNode(fileNodeId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                            string fileNodeId = graph.AddNode("sensfile", f, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                             {
-                                { "name", $"FILE:{Path.GetFileName(f)}@{graph.Hostname}" },
                                 { "file_path", f },
                                 { "profile_user", profileUser },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{Path.GetFileName(f)}");
 
                             graph.AddEdge(profileNodeId, fileNodeId, "PHProfileContains");
                             graph.AddFinding("CrossUserProfile", "MEDIUM",
@@ -247,26 +241,20 @@ namespace SharpPrivHound.Collectors
                         // Create shadow copy node on first accessible file
                         if (scNodeId == null)
                         {
-                            scNodeId = graph.NewId("shadowcopy", shadowPath);
-                            graph.AddNode(scNodeId, new[] { "PHShadowCopy" }, new Dictionary<string, object>
+                            scNodeId = graph.AddNode("shadowcopy", shadowPath, new[] { "PHShadowCopy" }, new Dictionary<string, object>
                             {
-                                { "name", $"SHADOW:{shadowPath}@{graph.Hostname}" },
                                 { "shadow_path", shadowPath },
-                                { "hostname", graph.Hostname }
                             });
                             graph.AddEdge(currentUserId, scNodeId, "PHCanAccessShadowCopy",
                                 new Dictionary<string, object> { { "shadow_path", shadowPath }, { "mitre", "T1003.002" } });
                         }
 
-                        string fileNodeId = graph.NewId("sensfile", $"{shadowPath}\\{relPath}");
-                        graph.AddNode(fileNodeId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                        string fileNodeId = graph.AddNode("sensfile", $"{shadowPath}\\{relPath}", new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                         {
-                            { "name", $"SENSFILE:{relPath}@{graph.Hostname}" },
                             { "file_path", $"{shadowPath}\\{relPath}" },
                             { "shadow_path", shadowPath },
                             { "relative_path", relPath },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{relPath}");
 
                         graph.AddEdge(scNodeId, fileNodeId, "PHContainsSensitiveFile",
                             new Dictionary<string, object> { { "file_path", $"{shadowPath}\\{relPath}" } });

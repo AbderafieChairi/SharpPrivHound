@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.IO;
@@ -164,11 +164,9 @@ namespace SharpPrivHound.Collectors
                 string hash = kvp.Key;
                 ReconstructedScript script = kvp.Value;
 
-                string scriptNodeId = graph.NewId("ps4104script", hash);
-                graph.AddNode(scriptNodeId, new[] { "PHPowerShellScript" },
+                string scriptNodeId = graph.AddNode("ps4104script", hash, new[] { "PHPowerShellScript" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"PS4104:{hash.Substring(0, 12)}@{graph.Hostname}" },
                         { "script_hash", hash },
                         { "script_length", script.Text.Length },
                         { "execution_count", script.ExecutionCount },
@@ -176,8 +174,7 @@ namespace SharpPrivHound.Collectors
                         { "first_hostname", script.FirstHostname },
                         { "first_path", script.FirstPath },
                         { "is_complete", script.IsComplete },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{hash.Substring(0, 12)}");
                 graph.AddEdge(currentUserId, scriptNodeId, "PHCanObserveScript");
 
                 var matches = ScanScript(script.Text, regexRules);
@@ -195,19 +192,16 @@ namespace SharpPrivHound.Collectors
                 {
                     totalFindings++;
 
-                    string findingNodeId = graph.NewId("ps4104finding",
-                        hash + "|" + match.RuleName + "|" + match.MatchedValue.GetHashCode());
-                    graph.AddNode(findingNodeId, new[] { "PHScriptFinding" },
+                    string findingNodeId = graph.AddNode("ps4104finding",
+                        hash + "|" + match.RuleName + "|" + match.MatchedValue.GetHashCode(), new[] { "PHScriptFinding" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"SCRIPTFINDING:{match.RuleName}@{graph.Hostname}" },
                             { "rule_category", match.Category },
                             { "rule_name", match.RuleName },
                             { "matched_value_preview", Truncate(match.MatchedValue, 80) },
                             { "line_number", match.LineNumber },
                             { "script_hash", hash },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{match.RuleName}");
 
                     graph.AddEdge(scriptNodeId, findingNodeId, "PHContainsSecret",
                         new Dictionary<string, object>

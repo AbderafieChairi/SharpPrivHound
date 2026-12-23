@@ -42,6 +42,7 @@ The setup must print `SETUP_OK` with the catalog, regex, benign, and locked path
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 6
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 6 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

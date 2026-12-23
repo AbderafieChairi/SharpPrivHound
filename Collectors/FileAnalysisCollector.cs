@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -830,16 +830,13 @@ namespace SharpPrivHound.Collectors
                          catalog.LineGrep != null))
                         continue;
 
-                    string fileId = graph.NewId("sensfile", file);
-                    graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    string fileId = graph.AddNode("sensfile", file, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                     {
-                        { "name", $"FILE:{Path.GetFileName(file)}@{graph.Hostname}" },
                         { "file_path", file },
                         { "catalog_category", catalog.Category },
                         { "catalog_type", isDirectory ? "directory" : "file" },
                         { "line_match_count", lineMatches.MatchCount },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{Path.GetFileName(file)}");
                     graph.AddEdge(currentUserId, fileId, "PHCanReadSensitiveFile",
                         new Dictionary<string, object>
                         {
@@ -1180,13 +1177,10 @@ namespace SharpPrivHound.Collectors
             foreach (RegexMatchResult match in allMatches)
             {
                 if (matchCount >= MaxRegexMatches) break;
-                string fileId = graph.NewId("sensfile", match.File);
-                graph.AddNode(fileId, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                string fileId = graph.AddNode("sensfile", match.File, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                 {
-                    { "name", $"FILE:{Path.GetFileName(match.File)}@{graph.Hostname}" },
                     { "file_path", match.File },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{Path.GetFileName(match.File)}");
                 graph.AddEdge(currentUserId, fileId, "PHContainsSecret",
                     new Dictionary<string, object>
                     {

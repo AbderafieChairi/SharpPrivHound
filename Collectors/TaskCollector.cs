@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -1061,12 +1061,11 @@ namespace SharpPrivHound.Collectors
             string tid = graph.NewId("target", label);
             if (_createdRunAsNodes.Add(tid))
             {
-                graph.AddNode(tid, new[] { "PHTarget" }, new Dictionary<string, object>
+                graph.AddNode("target", label, new[] { "PHPrivTarget" }, new Dictionary<string, object>
                 {
-                    { "name", $"TARGET:{label}@{graph.Hostname}" },
                     { "label", label },
+                    { "account", runAs },
                     { "run_as", runAs },
-                    { "hostname", graph.Hostname }
                 });
             }
             return tid;
@@ -1339,14 +1338,12 @@ namespace SharpPrivHound.Collectors
             string nid = graph.NewId("task", displayName);
             if (_createdTaskNodes.Add(nid))
             {
-                graph.AddNode(nid, new[] { "PHScheduledTask" }, new Dictionary<string, object>
+                graph.AddNode("task", displayName, new[] { "PHScheduledTask" }, new Dictionary<string, object>
                 {
-                    { "name", $"TASK:{displayName}@{graph.Hostname}" },
                     { "task_name", displayName },
                     { "executable", exe ?? "" },
                     { "task_file", taskFile ?? "" },
                     { "run_as", runAs ?? "" },
-                    { "hostname", graph.Hostname }
                 });
                 graph.AddEdge(nid, ResolveRunAsNode(graph, runAs, systemNodeId), "PHRunsAs");
             }
@@ -1355,14 +1352,11 @@ namespace SharpPrivHound.Collectors
 
         private static string AddLocalUserNode(GraphBuilder graph, LocalAccountHelper.LocalUser u)
         {
-            string uid = graph.NewId("user", u.Name);
-            graph.AddNode(uid, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            string uid = graph.AddNode("user", u.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
             {
-                { "name", $"USER:{u.Name}@{graph.Hostname}" },
                 { "username", u.Name },
                 { "sid", u.SID },
                 { "is_admin", false },
-                { "hostname", graph.Hostname }
             });
             return uid;
         }

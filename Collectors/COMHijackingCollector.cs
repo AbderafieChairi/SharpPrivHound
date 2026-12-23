@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Win32;
@@ -45,18 +45,15 @@ namespace SharpPrivHound.Collectors
             int count = 0;
 
             string currentUserId = graph.NewId("user", Environment.UserName);
-            string adminNodeId = graph.NewId("target", "LocalAdmin");
             var unprivSids = AclHelpers.BuildUnprivilegedSids();
             var emitted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Materialize the privileged-context target node so PHExecutesAs edges
             // have a real endpoint even on a COMHijacking-only run.
-            graph.AddNode(adminNodeId, new[] { "PHPrivTarget" }, new Dictionary<string, object>
+            string adminNodeId = graph.AddNode("target", "LocalAdmin", new[] { "PHPrivTarget" }, new Dictionary<string, object>
             {
-                { "name", $"ADMIN:BUILTIN\\Administrators@{graph.Hostname}" },
                 { "account", "BUILTIN\\Administrators" },
-                { "hostname", graph.Hostname }
-            });
+            }, "BUILTIN\\Administrators");
 
             count += CheckKnownHkcuShadow(graph, currentUserId, adminNodeId, emitted);
             count += EnumerateHklmClsidServers(graph, currentUserId, adminNodeId, unprivSids, emitted);
@@ -103,16 +100,13 @@ namespace SharpPrivHound.Collectors
 
                     if (!emitted.Add(entry.CLSID)) continue;
 
-                    string nid = graph.NewId("comhijack", entry.CLSID);
-                    graph.AddNode(nid, new[] { "PHCOMHijack" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("comhijack", entry.CLSID, new[] { "PHCOMHijack" }, new Dictionary<string, object>
                     {
-                        { "name", $"COM:{entry.Description}@{graph.Hostname}" },
                         { "clsid", entry.CLSID },
                         { "description", entry.Description },
                         { "original_dll", dllPath },
                         { "method", "hkcu_shadow" },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{entry.Description}");
                     graph.AddEdge(currentUserId, nid, "PHCanHijackCOM", new Dictionary<string, object>
                     {
                         { "mitre", "T1546.015" }, { "clsid", entry.CLSID }, { "method", "hkcu_shadow" }
@@ -188,16 +182,13 @@ namespace SharpPrivHound.Collectors
 
                                         if (!emitted.Add(clsid)) continue;
 
-                                        string nid = graph.NewId("comhijack", clsid);
-                                        graph.AddNode(nid, new[] { "PHCOMHijack" }, new Dictionary<string, object>
+                                        string nid = graph.AddNode("comhijack", clsid, new[] { "PHCOMHijack" }, new Dictionary<string, object>
                                         {
-                                            { "name", $"COM:{clsid}@{graph.Hostname}" },
                                             { "clsid", clsid },
                                             { "description", server },
                                             { "original_dll", path },
                                             { "method", method },
                                             { "server_type", server },
-                                            { "hostname", graph.Hostname }
                                         });
                                         graph.AddEdge(currentUserId, nid, "PHCanHijackCOM", new Dictionary<string, object>
                                         {

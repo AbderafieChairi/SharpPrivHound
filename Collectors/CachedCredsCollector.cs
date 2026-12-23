@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -76,14 +76,12 @@ namespace SharpPrivHound.Collectors
 
                     string password = passMatch.Groups[1].Value.Trim();
 
-                    string nid = graph.NewId("cachedcreds", $"WiFi_{ssid}");
-                    graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("cachedcreds", $"WiFi_{ssid}", new[] { "PHCredential" }, new Dictionary<string, object>
                     {
-                        { "name", $"WIFI:{ssid}@{graph.Hostname}" },
+                        { "cred_type", "cached" },
                         { "source", "WiFi" },
                         { "ssid", ssid },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{ssid}");
 
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "WiFi" } });
@@ -125,16 +123,14 @@ namespace SharpPrivHound.Collectors
                     object passVal = sk.GetValue("Password");
                     if (passVal == null) continue;
 
-                    string nid = graph.NewId("cachedcreds", $"WinSCP_{sessionName}");
-                    graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("cachedcreds", $"WinSCP_{sessionName}", new[] { "PHCredential" }, new Dictionary<string, object>
                     {
-                        { "name", $"WINSCP:{sessionName}@{graph.Hostname}" },
+                        { "cred_type", "cached" },
                         { "source", "WinSCP" },
                         { "session", sessionName },
                         { "host", host },
                         { "username", user },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{sessionName}");
 
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "WinSCP" } });
@@ -179,14 +175,12 @@ namespace SharpPrivHound.Collectors
                     foreach (Match m in Regex.Matches(content, @"<Pass[^>]*>([^<]+)</Pass>", RegexOptions.IgnoreCase))
                     {
                         string fileName = Path.GetFileName(filePath);
-                        string nid = graph.NewId("cachedcreds", $"FileZilla_{fileName}");
-                        graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+                        string nid = graph.AddNode("cachedcreds", $"FileZilla_{fileName}", new[] { "PHCredential" }, new Dictionary<string, object>
                         {
-                            { "name", $"FILEZILLA:{fileName}@{graph.Hostname}" },
+                            { "cred_type", "cached" },
                             { "source", "FileZilla" },
                             { "file_path", filePath },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{fileName}");
 
                         graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                             new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "FileZilla" } });
@@ -225,7 +219,7 @@ namespace SharpPrivHound.Collectors
         //             string host = sk.GetValue("HostName")?.ToString() ?? "";
 
         //             string nid = graph.NewId("cachedcreds", $"PuTTY_{sessionName}");
-        //             graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+        //             graph.AddNode(nid, new[] { "PHCredential" }, new Dictionary<string, object>
         //             {
         //                 { "name", $"PUTTY:{sessionName}@{graph.Hostname}" },
         //                 { "source", "PuTTY" },
@@ -277,15 +271,13 @@ namespace SharpPrivHound.Collectors
                     string user = hostMatch.Success ? hostMatch.Groups[1].Value : "";
                     string host = hostMatch.Success ? hostMatch.Groups[2].Value : "";
 
-                    string nid = graph.NewId("cachedcreds", $"PuTTY_val_{valueName}");
-                    graph.AddNode(nid, new[] { "PHCachedCreds" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("cachedcreds", $"PuTTY_val_{valueName}", new[] { "PHCredential" }, new Dictionary<string, object>
             {
-                { "name", $"PUTTY:{valueName}@{graph.Hostname}" },
+                { "cred_type", "cached" },
                 { "source", "PuTTY" },
                 { "session", valueName },
                 { "host", host },
-                { "hostname", graph.Hostname }
-            });
+            }, $"{valueName}");
 
                     graph.AddEdge(currentUserId, nid, "PHHasCachedCreds",
                         new Dictionary<string, object> { { "mitre", "T1552.001" }, { "source", "PuTTY" } });

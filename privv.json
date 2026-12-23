@@ -1,0 +1,3604 @@
+{
+    "metadata": {
+      "source_kind": ""
+  },
+    "graph": {
+      "nodes": [
+        {
+          "id": "39F534FA768D446017442CF7A5A79391",
+          "kinds": [
+            "PHUser"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J\\PHUSER1@DESKTOP-6H5K57J",
+            "username": "PHUser1",
+            "domain": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "39F534FA768D446017442CF7A5A79391"
+        }
+      },
+        {
+          "id": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "NT AUTHORITY\\SYSTEM@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "NT AUTHORITY\\SYSTEM",
+            "objectid": "80E0056D6E3C3EF9785B2BC35AD7AA20"
+        }
+      },
+        {
+          "id": "D78F84119ED1801E08C8AE7873B9FCE5",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "LOCAL ADMINISTRATOR@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "BUILTIN\\Administrators",
+            "objectid": "D78F84119ED1801E08C8AE7873B9FCE5"
+        }
+      },
+        {
+          "id": "8FF0A3A300E4DA64BE197366598FDCFB",
+          "kinds": [
+            "PHEndpoint"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "os_version": "6.2.9200.0",
+            "objectid": "8FF0A3A300E4DA64BE197366598FDCFB"
+        }
+      },
+        {
+          "id": "8A981C4F6D0C3A9FE534AF31A91D7C6B",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:PHSVCDLLSVC@DESKTOP-6H5K57J",
+            "service_name": "PHSvcDllSvc",
+            "display_name": "PrivHound svchost ServiceDll",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k PHLabGroup",
+            "hostname": "DESKTOP-6H5K57J",
+            "can_modify": false,
+            "bin_writable": true,
+            "objectid": "8A981C4F6D0C3A9FE534AF31A91D7C6B"
+        }
+      },
+        {
+          "id": "38A29357D7B7CCBE49FBE59DE2BF6EBC",
+          "kinds": [
+            "PHWritablePath"
+        ],
+          "properties": {
+            "name": "PATH:C:\\USERS\\PHUSER1.DESKTOP-6H5K57J.000\\APPDATA\\LOCAL\\MICROSOFT\\WINDOWSAPPS@DESKTOP-6H5K57J",
+            "directory": "C:\\Users\\PHUser1.DESKTOP-6H5K57J.000\\AppData\\Local\\Microsoft\\WindowsApps",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "38A29357D7B7CCBE49FBE59DE2BF6EBC"
+        }
+      },
+        {
+          "id": "63D45D6BA361A11CF1B2658251685803",
+          "kinds": [
+            "PHWritableServiceDir"
+        ],
+          "properties": {
+            "name": "SVCDIR:C:\\PHLAB\\DIRSVC@DESKTOP-6H5K57J",
+            "directory": "C:\\PHLab\\dirsvc",
+            "service_name": "PHDirSvc",
+            "start_name": "LocalSystem",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "63D45D6BA361A11CF1B2658251685803"
+        }
+      },
+        {
+          "id": "495203B95E051D08BD47E9970B0B0FA0",
+          "kinds": [
+            "PHWritableServiceDir"
+        ],
+          "properties": {
+            "name": "SVCDIR:C:\\PHLAB\\SVCDLL@DESKTOP-6H5K57J",
+            "directory": "C:\\PHLab\\svcdll",
+            "service_name": "PHSvcDllSvc",
+            "start_name": "LocalSystem",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "495203B95E051D08BD47E9970B0B0FA0"
+        }
+      },
+        {
+          "id": "63BE13A71EC561A9E284C3341E27DB14",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:PHREGSVC@DESKTOP-6H5K57J",
+            "service_name": "PHRegSvc",
+            "display_name": "PrivHound RegKey Service",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\PHLab\\bin\\regsvc.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "regkey_writable": true,
+            "objectid": "63BE13A71EC561A9E284C3341E27DB14"
+        }
+      },
+        {
+          "id": "6B82639D3E6EC210F61F512B3C1EE3E5",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:APPMGMT@DESKTOP-6H5K57J",
+            "service_name": "AppMgmt",
+            "display_name": "@appmgmts.dll,-3250",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "6B82639D3E6EC210F61F512B3C1EE3E5"
+        }
+      },
+        {
+          "id": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+          "kinds": [
+            "PHLocalUser"
+        ],
+          "properties": {
+            "name": "USER:PHUSER2@DESKTOP-6H5K57J",
+            "username": "PHUser2",
+            "sid": "S-1-5-21-2933515106-3225434609-1686949737-1052",
+            "is_admin": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "59EE0DAF5852E6FEBC845BA7EAC16A69"
+        }
+      },
+        {
+          "id": "A29A8134DF7AC16AFE563372C45F1F8A",
+          "kinds": [
+            "PHLocalUser"
+        ],
+          "properties": {
+            "name": "USER:PHUSER3@DESKTOP-6H5K57J",
+            "username": "PHUser3",
+            "sid": "S-1-5-21-2933515106-3225434609-1686949737-1053",
+            "is_admin": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "A29A8134DF7AC16AFE563372C45F1F8A"
+        }
+      },
+        {
+          "id": "E3E2819D09A277E9F9A5CE859417D358",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:APPVCLIENT@DESKTOP-6H5K57J",
+            "service_name": "AppVClient",
+            "display_name": "@%systemroot%\\system32\\AppVClient.exe,-102",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\AppVClient.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "E3E2819D09A277E9F9A5CE859417D358"
+        }
+      },
+        {
+          "id": "1F7FB1027EAA120D6B79BECC4DE890D1",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:BDESVC@DESKTOP-6H5K57J",
+            "service_name": "BDESVC",
+            "display_name": "@%SystemRoot%\\system32\\bdesvc.dll,-100",
+            "start_name": "localSystem",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k netsvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "1F7FB1027EAA120D6B79BECC4DE890D1"
+        }
+      },
+        {
+          "id": "9BF1B11960A7B2416685C9745BC85816",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:BROKERINFRASTRUCTURE@DESKTOP-6H5K57J",
+            "service_name": "BrokerInfrastructure",
+            "display_name": "@%windir%\\system32\\bisrv.dll,-100",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k DcomLaunch -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "9BF1B11960A7B2416685C9745BC85816"
+        }
+      },
+        {
+          "id": "533234D230127D344CAEB60F0E83B0D1",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:CLOUDIDSVC@DESKTOP-6H5K57J",
+            "service_name": "cloudidsvc",
+            "display_name": "@%SystemRoot%\\system32\\cloudidsvc.dll,-100",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k CloudIdServiceGroup -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "533234D230127D344CAEB60F0E83B0D1"
+        }
+      },
+        {
+          "id": "F91A50D93C079EE229C65E8F7A943E20",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:DNSCACHE@DESKTOP-6H5K57J",
+            "service_name": "Dnscache",
+            "display_name": "@%SystemRoot%\\System32\\dnsapi.dll,-101",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k NetworkService -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "F91A50D93C079EE229C65E8F7A943E20"
+        }
+      },
+        {
+          "id": "ACE9DD14DBCE77528DEA15442839ECD2",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:DOSVC@DESKTOP-6H5K57J",
+            "service_name": "DoSvc",
+            "display_name": "@%systemroot%\\system32\\dosvc.dll,-100",
+            "start_name": "NT Authority\\NetworkService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k NetworkService -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "ACE9DD14DBCE77528DEA15442839ECD2"
+        }
+      },
+        {
+          "id": "0EFA62BFD12C99E6D3C5088D2A3FEE85",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:FAX@DESKTOP-6H5K57J",
+            "service_name": "Fax",
+            "display_name": "@%systemroot%\\system32\\fxsresm.dll,-118",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\system32\\fxssvc.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0EFA62BFD12C99E6D3C5088D2A3FEE85"
+        }
+      },
+        {
+          "id": "C7C7B5061674F6F67E2F146A78B57B2B",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:FHSVC@DESKTOP-6H5K57J",
+            "service_name": "fhsvc",
+            "display_name": "@%systemroot%\\system32\\fhsvc.dll,-101",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C7C7B5061674F6F67E2F146A78B57B2B"
+        }
+      },
+        {
+          "id": "97ADB46AC38EDDC4CCEF3E1C52098C83",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:HTTP@DESKTOP-6H5K57J",
+            "service_name": "HTTP",
+            "display_name": "@%SystemRoot%\\system32\\drivers\\http.sys,-1",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\HTTP.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "97ADB46AC38EDDC4CCEF3E1C52098C83"
+        }
+      },
+        {
+          "id": "97706F61993DE8045D462D542C07E954",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:KTMRM@DESKTOP-6H5K57J",
+            "service_name": "KtmRm",
+            "display_name": "@comres.dll,-2946",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k NetworkServiceAndNoImpersonation -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "97706F61993DE8045D462D542C07E954"
+        }
+      },
+        {
+          "id": "86FD2C061F30223BD052AC65C067AAFB",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:MDCORESVC@DESKTOP-6H5K57J",
+            "service_name": "MDCoreSvc",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-245",
+            "start_name": "LocalSystem",
+            "binary_path": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpDefenderCoreService.exe\"",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "86FD2C061F30223BD052AC65C067AAFB"
+        }
+      },
+        {
+          "id": "C5CD5FB9E6D7A81F3E2F222056F8E01E",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:MSDTC@DESKTOP-6H5K57J",
+            "service_name": "MSDTC",
+            "display_name": "@comres.dll,-2797",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\System32\\msdtc.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C5CD5FB9E6D7A81F3E2F222056F8E01E"
+        }
+      },
+        {
+          "id": "A2B3E61226D8AF054D0E2713EE027B45",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:MSQUIC@DESKTOP-6H5K57J",
+            "service_name": "MsQuic",
+            "display_name": "@%SystemRoot%\\system32\\drivers\\msquic.sys,-1",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\msquic.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "A2B3E61226D8AF054D0E2713EE027B45"
+        }
+      },
+        {
+          "id": "813C6734823ABF2B06B0E5F2F6843595",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:NETTCPPORTSHARING@DESKTOP-6H5K57J",
+            "service_name": "NetTcpPortSharing",
+            "display_name": "@%systemroot%\\Microsoft.NET\\Framework64\\v4.0.30319\\ServiceModelInstallRC.dll,-8201",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\SMSvcHost.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "813C6734823ABF2B06B0E5F2F6843595"
+        }
+      },
+        {
+          "id": "D59D067C3181676E1208B9735100DA8B",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:P2PIMSVC@DESKTOP-6H5K57J",
+            "service_name": "p2pimsvc",
+            "display_name": "@%SystemRoot%\\system32\\pnrpsvc.dll,-8004",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k LocalServicePeerNet",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "D59D067C3181676E1208B9735100DA8B"
+        }
+      },
+        {
+          "id": "C3A9272C44C6D24B642E84262E9190CF",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:P2PSVC@DESKTOP-6H5K57J",
+            "service_name": "p2psvc",
+            "display_name": "@%SystemRoot%\\system32\\p2psvc.dll,-8006",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k LocalServicePeerNet",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C3A9272C44C6D24B642E84262E9190CF"
+        }
+      },
+        {
+          "id": "17909B4064F7C9300F0E93EB14C6D62A",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:PEERDISTSVC@DESKTOP-6H5K57J",
+            "service_name": "PeerDistSvc",
+            "display_name": "@%SystemRoot%\\system32\\peerdistsvc.dll,-9000",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k PeerDist",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "17909B4064F7C9300F0E93EB14C6D62A"
+        }
+      },
+        {
+          "id": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:PHVULNSVC@DESKTOP-6H5K57J",
+            "service_name": "PHVulnSvc",
+            "display_name": "PrivHound Vulnerable Service",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\PHLab\\bin\\vulnsvc.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A"
+        }
+      },
+        {
+          "id": "9C4FF75206FAD2DD138D60DC2790EC3E",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:PNRPSVC@DESKTOP-6H5K57J",
+            "service_name": "PNRPsvc",
+            "display_name": "@%SystemRoot%\\system32\\pnrpsvc.dll,-8000",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k LocalServicePeerNet",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "9C4FF75206FAD2DD138D60DC2790EC3E"
+        }
+      },
+        {
+          "id": "E17DE8E952A93B1458726073A572321F",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:RASMAN@DESKTOP-6H5K57J",
+            "service_name": "RasMan",
+            "display_name": "@%Systemroot%\\system32\\rasmans.dll,-200",
+            "start_name": "localSystem",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k netsvcs",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "E17DE8E952A93B1458726073A572321F"
+        }
+      },
+        {
+          "id": "56E9AEAB22B06A32C0206E68803DDB0E",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:RMSVC@DESKTOP-6H5K57J",
+            "service_name": "RmSvc",
+            "display_name": "@%SystemRoot%\\system32\\RMapi.dll,-1001",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "56E9AEAB22B06A32C0206E68803DDB0E"
+        }
+      },
+        {
+          "id": "C4AAE8572B77FBFA274B87AD6D1FBCD3",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:RPCEPTMAPPER@DESKTOP-6H5K57J",
+            "service_name": "RpcEptMapper",
+            "display_name": "@%windir%\\system32\\RpcEpMap.dll,-1001",
+            "start_name": "NT AUTHORITY\\NetworkService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k RPCSS -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C4AAE8572B77FBFA274B87AD6D1FBCD3"
+        }
+      },
+        {
+          "id": "9963091D9ADABA2EC96B9FED3BECF259",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:SECLOGON@DESKTOP-6H5K57J",
+            "service_name": "seclogon",
+            "display_name": "@%SystemRoot%\\system32\\seclogon.dll,-7001",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "9963091D9ADABA2EC96B9FED3BECF259"
+        }
+      },
+        {
+          "id": "EB723646DAEA316D55C06A25E513D1D5",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:SECURITYHEALTHSERVICE@DESKTOP-6H5K57J",
+            "service_name": "SecurityHealthService",
+            "display_name": "@%systemroot%\\system32\\SecurityHealthAgent.dll,-1002",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\SecurityHealthService.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "EB723646DAEA316D55C06A25E513D1D5"
+        }
+      },
+        {
+          "id": "ECB74015AEDA34D71CA0E21E5D747AC9",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:SMSROUTER@DESKTOP-6H5K57J",
+            "service_name": "SmsRouter",
+            "display_name": "@%SystemRoot%\\System32\\SmsRouterSvc.dll,-10001",
+            "start_name": "NT Authority\\LocalService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "ECB74015AEDA34D71CA0E21E5D747AC9"
+        }
+      },
+        {
+          "id": "41FC7EF209111775EFA6702B6A7D5502",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:SSTPSVC@DESKTOP-6H5K57J",
+            "service_name": "SstpSvc",
+            "display_name": "@%SystemRoot%\\system32\\sstpsvc.dll,-200",
+            "start_name": "NT Authority\\LocalService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k LocalService -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "41FC7EF209111775EFA6702B6A7D5502"
+        }
+      },
+        {
+          "id": "429EA1A354707C7951DCB09B4D443F69",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:SYSTEMEVENTSBROKER@DESKTOP-6H5K57J",
+            "service_name": "SystemEventsBroker",
+            "display_name": "@%windir%\\system32\\SystemEventsBrokerServer.dll,-1001",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k DcomLaunch -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "429EA1A354707C7951DCB09B4D443F69"
+        }
+      },
+        {
+          "id": "F09D90C0D3479E8F9057FB30DA27A585",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:TIMEBROKERSVC@DESKTOP-6H5K57J",
+            "service_name": "TimeBrokerSvc",
+            "display_name": "@%windir%\\system32\\TimeBrokerServer.dll,-1001",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "F09D90C0D3479E8F9057FB30DA27A585"
+        }
+      },
+        {
+          "id": "2E9F79D459132CB15072C22C11B9F52D",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:UCPD@DESKTOP-6H5K57J",
+            "service_name": "UCPD",
+            "display_name": "@%SystemRoot%\\system32\\drivers\\UCPD.sys,-200",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\UCPD.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "2E9F79D459132CB15072C22C11B9F52D"
+        }
+      },
+        {
+          "id": "2FDFC6F9828DD2D86207BBBFF9EFA2BB",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:UEVAGENTSERVICE@DESKTOP-6H5K57J",
+            "service_name": "UevAgentService",
+            "display_name": "@%systemroot%\\system32\\AgentService.exe,-102",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\AgentService.exe",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "2FDFC6F9828DD2D86207BBBFF9EFA2BB"
+        }
+      },
+        {
+          "id": "C3FBA0989A6FCD5C86DB55FE638A1EFC",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:USOSVC@DESKTOP-6H5K57J",
+            "service_name": "UsoSvc",
+            "display_name": "@%systemroot%\\system32\\usosvc.dll,-101",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C3FBA0989A6FCD5C86DB55FE638A1EFC"
+        }
+      },
+        {
+          "id": "14F8DFCAAF8C38550494BDA462268158",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WAASMEDICSVC@DESKTOP-6H5K57J",
+            "service_name": "WaaSMedicSvc",
+            "display_name": "@WaaSMedicSvc.dll,-100",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k wusvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "14F8DFCAAF8C38550494BDA462268158"
+        }
+      },
+        {
+          "id": "0A41A4ACBC087B4F761BFFDE04E4A5AE",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WDAINISDRV@DESKTOP-6H5K57J",
+            "service_name": "WdAiNisDrv",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-430",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\wd\\WdAiNisDrv.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0A41A4ACBC087B4F761BFFDE04E4A5AE"
+        }
+      },
+        {
+          "id": "85A6303BE2E8C9275ABEF4924FB46EAF",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WDBOOT@DESKTOP-6H5K57J",
+            "service_name": "WdBoot",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-390",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\wd\\WdBoot.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "85A6303BE2E8C9275ABEF4924FB46EAF"
+        }
+      },
+        {
+          "id": "4E22CE8DD3A872EE344033E0FF7C58F0",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WDFILTER@DESKTOP-6H5K57J",
+            "service_name": "WdFilter",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-330",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\wd\\WdFilter.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "4E22CE8DD3A872EE344033E0FF7C58F0"
+        }
+      },
+        {
+          "id": "E74C1F2AC13B743A1A30C1538DD6E8C2",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WDNISDRV@DESKTOP-6H5K57J",
+            "service_name": "WdNisDrv",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-370",
+            "start_name": "LocalSystem",
+            "binary_path": "system32\\drivers\\wd\\WdNisDrv.sys",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "E74C1F2AC13B743A1A30C1538DD6E8C2"
+        }
+      },
+        {
+          "id": "836834B44BB206D41E033A435DF2F8D6",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WDNISSVC@DESKTOP-6H5K57J",
+            "service_name": "WdNisSvc",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-320",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\NisSrv.exe\"",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "836834B44BB206D41E033A435DF2F8D6"
+        }
+      },
+        {
+          "id": "0595D944433FD0DA3E954A13A7E337CB",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WINDEFEND@DESKTOP-6H5K57J",
+            "service_name": "WinDefend",
+            "display_name": "@C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpAsDesc.dll,-310",
+            "start_name": "LocalSystem",
+            "binary_path": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MsMpEng.exe\"",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0595D944433FD0DA3E954A13A7E337CB"
+        }
+      },
+        {
+          "id": "3CA0C7FBE4C8726DB6A42F817051EA27",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WINHTTPAUTOPROXYSVC@DESKTOP-6H5K57J",
+            "service_name": "WinHttpAutoProxySvc",
+            "display_name": "@%SystemRoot%\\system32\\winhttp.dll,-100",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "3CA0C7FBE4C8726DB6A42F817051EA27"
+        }
+      },
+        {
+          "id": "DD5C53EC682BF270A82906E2ED3DE968",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WSCSVC@DESKTOP-6H5K57J",
+            "service_name": "wscsvc",
+            "display_name": "@%SystemRoot%\\System32\\wscsvc.dll,-200",
+            "start_name": "NT AUTHORITY\\LocalService",
+            "binary_path": "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "DD5C53EC682BF270A82906E2ED3DE968"
+        }
+      },
+        {
+          "id": "A23C684FA7122A3745294831B4DCF008",
+          "kinds": [
+            "PHService"
+        ],
+          "properties": {
+            "name": "SVC:WUAUSERV@DESKTOP-6H5K57J",
+            "service_name": "wuauserv",
+            "display_name": "@%systemroot%\\system32\\wuaueng.dll,-105",
+            "start_name": "LocalSystem",
+            "binary_path": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "A23C684FA7122A3745294831B4DCF008"
+        }
+      }
+    ],
+      "edges": [
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D78F84119ED1801E08C8AE7873B9FCE5",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "kind": "PHHasSessionOn",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "8A981C4F6D0C3A9FE534AF31A91D7C6B",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8A981C4F6D0C3A9FE534AF31A91D7C6B",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteServiceBinary",
+          "properties": {
+            "technique": "Replace binary",
+            "binary": "C:\\PHLab\\svcdll\\phsvc.dll",
+            "binary_kind": "ServiceDll",
+            "writable_via": "file is writable by S-1-5-32-545",
+            "mitre": "T1574.010"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "38A29357D7B7CCBE49FBE59DE2BF6EBC",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTo",
+          "properties": {
+            "mitre": "T1574.001"
+        }
+      },
+        {
+          "start": {
+            "value": "38A29357D7B7CCBE49FBE59DE2BF6EBC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHDLLHijackTo",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "63D45D6BA361A11CF1B2658251685803",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTo",
+          "properties": {
+            "granted_via": "missing target can be created by S-1-5-32-545",
+            "mitre": "T1574.001"
+        }
+      },
+        {
+          "start": {
+            "value": "63D45D6BA361A11CF1B2658251685803",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHDLLHijackTo",
+          "properties": {
+            "via_service": "PHDirSvc"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "495203B95E051D08BD47E9970B0B0FA0",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTo",
+          "properties": {
+            "granted_via": "missing target can be created by S-1-5-32-545",
+            "mitre": "T1574.001"
+        }
+      },
+        {
+          "start": {
+            "value": "495203B95E051D08BD47E9970B0B0FA0",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHDLLHijackTo",
+          "properties": {
+            "via_service": "PHSvcDllSvc"
+        }
+      },
+        {
+          "start": {
+            "value": "63BE13A71EC561A9E284C3341E27DB14",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "63BE13A71EC561A9E284C3341E27DB14",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteServiceRegistry",
+          "properties": {
+            "technique": "Set ImagePath value on service registry key",
+            "granted_via": "S-1-5-32-545",
+            "mitre": "T1574.011"
+        }
+      },
+        {
+          "start": {
+            "value": "6B82639D3E6EC210F61F512B3C1EE3E5",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "6B82639D3E6EC210F61F512B3C1EE3E5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLO",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "6B82639D3E6EC210F61F512B3C1EE3E5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLO",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "6B82639D3E6EC210F61F512B3C1EE3E5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLO",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "E3E2819D09A277E9F9A5CE859417D358",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E3E2819D09A277E9F9A5CE859417D358",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E3E2819D09A277E9F9A5CE859417D358",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E3E2819D09A277E9F9A5CE859417D358",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "1F7FB1027EAA120D6B79BECC4DE890D1",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "localSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "1F7FB1027EAA120D6B79BECC4DE890D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "1F7FB1027EAA120D6B79BECC4DE890D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "1F7FB1027EAA120D6B79BECC4DE890D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "9BF1B11960A7B2416685C9745BC85816",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9BF1B11960A7B2416685C9745BC85816",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9BF1B11960A7B2416685C9745BC85816",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9BF1B11960A7B2416685C9745BC85816",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "533234D230127D344CAEB60F0E83B0D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "533234D230127D344CAEB60F0E83B0D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "533234D230127D344CAEB60F0E83B0D1",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F91A50D93C079EE229C65E8F7A943E20",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F91A50D93C079EE229C65E8F7A943E20",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F91A50D93C079EE229C65E8F7A943E20",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ACE9DD14DBCE77528DEA15442839ECD2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ACE9DD14DBCE77528DEA15442839ECD2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ACE9DD14DBCE77528DEA15442839ECD2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EFA62BFD12C99E6D3C5088D2A3FEE85",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "WD",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EFA62BFD12C99E6D3C5088D2A3FEE85",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "WD",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EFA62BFD12C99E6D3C5088D2A3FEE85",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "WD",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "C7C7B5061674F6F67E2F146A78B57B2B",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C7C7B5061674F6F67E2F146A78B57B2B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C7C7B5061674F6F67E2F146A78B57B2B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C7C7B5061674F6F67E2F146A78B57B2B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "97ADB46AC38EDDC4CCEF3E1C52098C83",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97ADB46AC38EDDC4CCEF3E1C52098C83",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97ADB46AC38EDDC4CCEF3E1C52098C83",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97ADB46AC38EDDC4CCEF3E1C52098C83",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97706F61993DE8045D462D542C07E954",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97706F61993DE8045D462D542C07E954",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97706F61993DE8045D462D542C07E954",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "86FD2C061F30223BD052AC65C067AAFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "86FD2C061F30223BD052AC65C067AAFB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "86FD2C061F30223BD052AC65C067AAFB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "86FD2C061F30223BD052AC65C067AAFB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C5CD5FB9E6D7A81F3E2F222056F8E01E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C5CD5FB9E6D7A81F3E2F222056F8E01E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C5CD5FB9E6D7A81F3E2F222056F8E01E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A2B3E61226D8AF054D0E2713EE027B45",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A2B3E61226D8AF054D0E2713EE027B45",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A2B3E61226D8AF054D0E2713EE027B45",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A2B3E61226D8AF054D0E2713EE027B45",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "813C6734823ABF2B06B0E5F2F6843595",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "813C6734823ABF2B06B0E5F2F6843595",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "813C6734823ABF2B06B0E5F2F6843595",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "LCRP",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D59D067C3181676E1208B9735100DA8B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D59D067C3181676E1208B9735100DA8B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D59D067C3181676E1208B9735100DA8B",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3A9272C44C6D24B642E84262E9190CF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3A9272C44C6D24B642E84262E9190CF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3A9272C44C6D24B642E84262E9190CF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "17909B4064F7C9300F0E93EB14C6D62A",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "17909B4064F7C9300F0E93EB14C6D62A",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "17909B4064F7C9300F0E93EB14C6D62A",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeServiceConf",
+          "properties": {
+            "rights": "DCRPWP",
+            "granted_via": "S-1-5-21-2933515106-3225434609-1686949737-1052",
+            "severity": "HIGH",
+            "mitre": "T1574.011"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "DCRPWP",
+            "granted_via": "S-1-5-21-2933515106-3225434609-1686949737-1052",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+            "match_by": "id"
+        },
+          "kind": "PHCanStopService",
+          "properties": {
+            "rights": "DCRPWP",
+            "granted_via": "S-1-5-21-2933515106-3225434609-1686949737-1052",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9C4FF75206FAD2DD138D60DC2790EC3E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9C4FF75206FAD2DD138D60DC2790EC3E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9C4FF75206FAD2DD138D60DC2790EC3E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "E17DE8E952A93B1458726073A572321F",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "localSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E17DE8E952A93B1458726073A572321F",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E17DE8E952A93B1458726073A572321F",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E17DE8E952A93B1458726073A572321F",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStopService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStopService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "56E9AEAB22B06A32C0206E68803DDB0E",
+            "match_by": "id"
+        },
+          "kind": "PHCanStopService",
+          "properties": {
+            "rights": "CCLCSWRPWPDTLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C4AAE8572B77FBFA274B87AD6D1FBCD3",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C4AAE8572B77FBFA274B87AD6D1FBCD3",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C4AAE8572B77FBFA274B87AD6D1FBCD3",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "9963091D9ADABA2EC96B9FED3BECF259",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9963091D9ADABA2EC96B9FED3BECF259",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPDTLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9963091D9ADABA2EC96B9FED3BECF259",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPDTLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "9963091D9ADABA2EC96B9FED3BECF259",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPDTLOCRRC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "EB723646DAEA316D55C06A25E513D1D5",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "EB723646DAEA316D55C06A25E513D1D5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "EB723646DAEA316D55C06A25E513D1D5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "EB723646DAEA316D55C06A25E513D1D5",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ECB74015AEDA34D71CA0E21E5D747AC9",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ECB74015AEDA34D71CA0E21E5D747AC9",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "ECB74015AEDA34D71CA0E21E5D747AC9",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "41FC7EF209111775EFA6702B6A7D5502",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "41FC7EF209111775EFA6702B6A7D5502",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "41FC7EF209111775EFA6702B6A7D5502",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "429EA1A354707C7951DCB09B4D443F69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "429EA1A354707C7951DCB09B4D443F69",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "429EA1A354707C7951DCB09B4D443F69",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "429EA1A354707C7951DCB09B4D443F69",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F09D90C0D3479E8F9057FB30DA27A585",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F09D90C0D3479E8F9057FB30DA27A585",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "F09D90C0D3479E8F9057FB30DA27A585",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCRPLO",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "2E9F79D459132CB15072C22C11B9F52D",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2E9F79D459132CB15072C22C11B9F52D",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2E9F79D459132CB15072C22C11B9F52D",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2E9F79D459132CB15072C22C11B9F52D",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "IU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "2FDFC6F9828DD2D86207BBBFF9EFA2BB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2FDFC6F9828DD2D86207BBBFF9EFA2BB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2FDFC6F9828DD2D86207BBBFF9EFA2BB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "2FDFC6F9828DD2D86207BBBFF9EFA2BB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "C3FBA0989A6FCD5C86DB55FE638A1EFC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3FBA0989A6FCD5C86DB55FE638A1EFC",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3FBA0989A6FCD5C86DB55FE638A1EFC",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C3FBA0989A6FCD5C86DB55FE638A1EFC",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "14F8DFCAAF8C38550494BDA462268158",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "14F8DFCAAF8C38550494BDA462268158",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "14F8DFCAAF8C38550494BDA462268158",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "14F8DFCAAF8C38550494BDA462268158",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "0A41A4ACBC087B4F761BFFDE04E4A5AE",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0A41A4ACBC087B4F761BFFDE04E4A5AE",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0A41A4ACBC087B4F761BFFDE04E4A5AE",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0A41A4ACBC087B4F761BFFDE04E4A5AE",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "85A6303BE2E8C9275ABEF4924FB46EAF",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "85A6303BE2E8C9275ABEF4924FB46EAF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "85A6303BE2E8C9275ABEF4924FB46EAF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "85A6303BE2E8C9275ABEF4924FB46EAF",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "4E22CE8DD3A872EE344033E0FF7C58F0",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4E22CE8DD3A872EE344033E0FF7C58F0",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4E22CE8DD3A872EE344033E0FF7C58F0",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4E22CE8DD3A872EE344033E0FF7C58F0",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "E74C1F2AC13B743A1A30C1538DD6E8C2",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E74C1F2AC13B743A1A30C1538DD6E8C2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E74C1F2AC13B743A1A30C1538DD6E8C2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E74C1F2AC13B743A1A30C1538DD6E8C2",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "836834B44BB206D41E033A435DF2F8D6",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "836834B44BB206D41E033A435DF2F8D6",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "836834B44BB206D41E033A435DF2F8D6",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "0595D944433FD0DA3E954A13A7E337CB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0595D944433FD0DA3E954A13A7E337CB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0595D944433FD0DA3E954A13A7E337CB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0595D944433FD0DA3E954A13A7E337CB",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLOCRRC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "3CA0C7FBE4C8726DB6A42F817051EA27",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "3CA0C7FBE4C8726DB6A42F817051EA27",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "3CA0C7FBE4C8726DB6A42F817051EA27",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "DD5C53EC682BF270A82906E2ED3DE968",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "DD5C53EC682BF270A82906E2ED3DE968",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "DD5C53EC682BF270A82906E2ED3DE968",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "BU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A23C684FA7122A3745294831B4DCF008",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {
+            "run_account": "LocalSystem"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A23C684FA7122A3745294831B4DCF008",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A23C684FA7122A3745294831B4DCF008",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "A23C684FA7122A3745294831B4DCF008",
+            "match_by": "id"
+        },
+          "kind": "PHCanStartService",
+          "properties": {
+            "rights": "CCLCSWRPLORC",
+            "granted_via": "AU",
+            "severity": "LOW",
+            "mitre": "T1569.002"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8A981C4F6D0C3A9FE534AF31A91D7C6B",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteServiceBinary",
+          "properties": {
+            "binary": "C:\\PHLab\\svcdll\\phsvc.dll",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1574.010"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8A981C4F6D0C3A9FE534AF31A91D7C6B",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteServiceBinary",
+          "properties": {
+            "binary": "C:\\PHLab\\svcdll\\phsvc.dll",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1574.010"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C71EBD4DCC15EB3AC7B14C5BD75FEF1A",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteServiceBinary",
+          "properties": {
+            "binary": "C:\\PHLab\\bin\\vulnsvc.exe",
+            "granted_via": "PHUser3",
+            "severity": "HIGH",
+            "mitre": "T1574.010"
+        }
+      }
+    ]
+  },
+    "extracted_credentials": [],
+    "validated_credentials": [],
+    "findings": [
+      {
+        "check": "SvcBin",
+        "severity": "HIGH",
+        "description": "Writable service ServiceDll for 'PHSvcDllSvc': C:\\PHLab\\svcdll\\phsvc.dll (file is writable by S-1-5-32-545)",
+        "abuse_info": "Replace binary with payload"
+    },
+      {
+        "check": "DLLHijack",
+        "severity": "MEDIUM",
+        "description": "Writable PATH dir: C:\\Users\\PHUser1.DESKTOP-6H5K57J.000\\AppData\\Local\\Microsoft\\WindowsApps",
+        "abuse_info": "Plant DLL matching a name searched by a SYSTEM service"
+    },
+      {
+        "check": "SvcDirHijack",
+        "severity": "HIGH",
+        "description": "Service 'PHDirSvc' (LocalSystem) binary directory is writable: C:\\PHLab\\dirsvc (missing target can be created by S-1-5-32-545)",
+        "abuse_info": "Plant a DLL loaded by dirsvc.exe into C:\\PHLab\\dirsvc, then restart PHDirSvc"
+    },
+      {
+        "check": "SvcDirHijack",
+        "severity": "HIGH",
+        "description": "Service 'PHSvcDllSvc' (LocalSystem) ServiceDll directory is writable: C:\\PHLab\\svcdll (missing target can be created by S-1-5-32-545)",
+        "abuse_info": "Plant a DLL loaded by phsvc.dll into C:\\PHLab\\svcdll, then restart PHSvcDllSvc"
+    },
+      {
+        "check": "SvcRegKey",
+        "severity": "HIGH",
+        "description": "Service 'PHRegSvc' registry key is writable by unprivileged SID S-1-5-32-545",
+        "abuse_info": "reg add HKLM\\SYSTEM\\CurrentControlSet\\Services\\PHRegSvc /v ImagePath /t REG_EXPAND_SZ /d \"cmd /c payload\" /f, then restart PHRegSvc"
+    },
+      {
+        "check": "SvcUserPriv",
+        "severity": "HIGH",
+        "description": "Non-admin user 'PHUser2' has config-control rights (DCRPWP) over service 'PHVulnSvc' via S-1-5-21-2933515106-3225434609-1686949737-1052",
+        "abuse_info": "As PHUser2: sc config PHVulnSvc binpath= \"cmd /c payload\""
+    },
+      {
+        "check": "SvcBinCrossUser",
+        "severity": "HIGH",
+        "description": "Service 'PHSvcDllSvc' binary 'C:\\PHLab\\svcdll\\phsvc.dll' is writable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: replace C:\\PHLab\\svcdll\\phsvc.dll, then (re)start PHSvcDllSvc"
+    },
+      {
+        "check": "SvcBinCrossUser",
+        "severity": "HIGH",
+        "description": "Service 'PHSvcDllSvc' binary 'C:\\PHLab\\svcdll\\phsvc.dll' is writable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: replace C:\\PHLab\\svcdll\\phsvc.dll, then (re)start PHSvcDllSvc"
+    },
+      {
+        "check": "SvcBinCrossUser",
+        "severity": "HIGH",
+        "description": "Service 'PHSvcDllSvc' binary 'C:\\PHLab\\svcdll\\phsvc.dll' is writable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: replace C:\\PHLab\\svcdll\\phsvc.dll, then (re)start PHSvcDllSvc"
+    },
+      {
+        "check": "SvcBinCrossUser",
+        "severity": "HIGH",
+        "description": "Service 'PHVulnSvc' binary 'C:\\PHLab\\bin\\vulnsvc.exe' is writable by non-admin user 'PHUser3' (via PHUser3)",
+        "abuse_info": "As PHUser3: replace C:\\PHLab\\bin\\vulnsvc.exe, then (re)start PHVulnSvc"
+    }
+  ],
+    "diagnostics": []
+}

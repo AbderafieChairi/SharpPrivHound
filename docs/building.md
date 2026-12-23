@@ -19,6 +19,19 @@ The executable is written to:
 bin/Release/SharpPriv.exe
 ```
 
+## Target Framework
+
+The project targets **.NET Framework 4.6.1** (`net461`) and builds an x64 image
+(`PlatformTarget=x64`, `Prefer32Bit=false`). This is deliberate: 4.6.1 is present
+by default on supported Windows versions, so the binary runs without pulling in a
+.NET runtime, and the x64 target avoids WOW64 file-system redirection
+(`System32` -> `SysWOW64`) that would otherwise hide real `System32` paths from
+the collectors. The trade-off is that newer C#/runtime and tooling features are
+not available.
+
+Dependencies are merged into the single `SharpPriv.exe` via Costura.Fody, so
+there are no sidecar DLLs to deploy.
+
 ## Validate the Catalog
 
 ```powershell

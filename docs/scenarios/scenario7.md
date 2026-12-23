@@ -39,6 +39,7 @@ The setup must print `SETUP_OK` with the positive and negative CLSIDs.
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 7
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 7 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

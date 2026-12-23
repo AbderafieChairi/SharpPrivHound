@@ -1,0 +1,18 @@
+{
+    "TaskNodePresent":  true,
+    "PHUser2_ChangeRunAs":  true,
+    "PHUser2_ChangeActions":  true,
+    "PHUser2_ChangeSettings":  true,
+    "PHUser4_ChangeTaskACL":  true,
+    "PHUser1_TakeTaskOwnership":  true,
+    "PHUser3_WriteTaskBinary":  true,
+    "RunsAsSystemEdge":  true,
+    "AdminTaskNodePresent":  true,
+    "PHUser3_WriteAdminTaskBin":  true,
+    "AdminTaskRunsAsNonSystem":  true,
+    "AdminTaskRunsAsEdge":  true,
+    "ComTaskNodePresent":  true,
+    "PHUser1_PlantComHandler":  true,
+    "PHUser1_HijackComHandler":  true,
+    "Pass":  true
+}

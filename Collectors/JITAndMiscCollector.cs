@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Win32;
@@ -76,12 +76,9 @@ namespace SharpPrivHound.Collectors
 
                 if (!found) continue;
 
-                string nid = graph.NewId("jit", ToolName);
-                graph.AddNode(nid, new[] { "PHJITAdminTool" }, new Dictionary<string, object>
+                string nid = graph.AddNode("jit", ToolName, new[] { "PHJITAdminTool" }, new Dictionary<string, object>
                 {
-                    { "name", $"JIT:{ToolName}@{graph.Hostname}" },
                     { "tool_name", ToolName },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, nid, "PHCanRequestJIT",
@@ -133,18 +130,15 @@ namespace SharpPrivHound.Collectors
                 bool vulnerable = spoolerRunning && (noWarning || updatePrompt) && !driverRestrict;
                 if (!vulnerable) return;
 
-                string nid = graph.NewId("spooler", "PrintNightmare");
                 string currentUserId = graph.NewId("user", Environment.UserName);
                 string systemNodeId = graph.NewId("target", "SYSTEM");
 
-                graph.AddNode(nid, new[] { "PHPrintSpooler" }, new Dictionary<string, object>
+                string nid = graph.AddNode("spooler", "PrintNightmare", new[] { "PHPrintSpooler" }, new Dictionary<string, object>
                 {
-                    { "name", $"SPOOLER:PrintNightmare@{graph.Hostname}" },
                     { "spooler_running", spoolerRunning },
                     { "no_warning_no_elevation", noWarning },
                     { "update_prompt_disabled", updatePrompt },
                     { "driver_restriction_disabled", !driverRestrict },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, nid, "PHCanExploitSpooler",
@@ -174,15 +168,13 @@ namespace SharpPrivHound.Collectors
                                      Directory.Exists(@"C:\Windows\ccmcache");
                 if (!sccmInstalled) return;
 
-                string nid = graph.NewId("sccm", "NAA");
                 string currentUserId = graph.NewId("user", Environment.UserName);
 
-                graph.AddNode(nid, new[] { "PHSCCMCredential" }, new Dictionary<string, object>
+                string nid = graph.AddNode("sccm", "NAA", new[] { "PHCredential" }, new Dictionary<string, object>
                 {
-                    { "name", $"SCCM:NAA@{graph.Hostname}" },
+                    { "cred_type", "sccm" },
                     { "description", "SCCM Network Access Account credential (DPAPI-protected)" },
                     { "wmi_path", @"root\ccm\policy\Machine\ActualConfig:CCM_NetworkAccessAccount" },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, nid, "PHCanReadNAA",

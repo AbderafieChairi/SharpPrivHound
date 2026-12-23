@@ -1,0 +1,27 @@
+
+  SharpPrivHound v1.4.0 (C# Port) - Windows PrivEsc -> BloodHound OpenGraph
+  Target: DESKTOP-6H5K57J | User: DESKTOP-6H5K57J\PHUser1
+
+  [i] Creating core nodes...
+  [i] Checking scheduled tasks...
+  [i] Enumerating tasks via COM API...
+  [f] Unquoted task path: \Microsoft\Windows\Windows Defender\Windows Defender Cache Maintenance -> C:\ProgramData\Microsoft\Windows Defender\platform\4.18.26110.10-0\MpCmdRun.exe
+  [f] Unquoted task path: \Microsoft\Windows\Windows Defender\Windows Defender Cleanup -> C:\ProgramData\Microsoft\Windows Defender\platform\4.18.26110.10-0\MpCmdRun.exe
+  [f] Unquoted task path: \Microsoft\Windows\Windows Defender\Windows Defender Scheduled Scan -> C:\ProgramData\Microsoft\Windows Defender\platform\4.18.26110.10-0\MpCmdRun.exe
+  [f] Unquoted task path: \Microsoft\Windows\Windows Defender\Windows Defender Verification -> C:\ProgramData\Microsoft\Windows Defender\platform\4.18.26110.10-0\MpCmdRun.exe
+  [i] Supplementary file scan: 9 action(s) from tasks not seen by COM
+  [f] Unquoted task path: \MicrosoftEdgeUpdateTaskMachineCore -> C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+  [f] Unquoted task path: \MicrosoftEdgeUpdateTaskMachineUA -> C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+  [f] Writable task script: \PHPipeServer4 -> C:\PHLab4\Start-PipeServer.ps1
+  [f] Hijackable task COM handler: \PHVulnTaskCom -> {b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40}
+  [f] Writable task COM module: \PHVulnTaskCom -> C:\PHLab2\phcom.dll
+  [i] Supplementary scan found 9 additional privileged task(s)
+  [f] Found 56 task privilege finding(s) (157 tasks, 83 targets inspected in 1956ms)
+  [w] Skipping LoginPaths
+  [w] Skipping CrossUserPrivileges
+
+  === COLLECTION COMPLETE ===
+  [i] Nodes: 19 | Edges: 55 | Findings: 56
+
+  Output: privhound.json
+  [i] Exported custom nodes to privhound_customnodes.json

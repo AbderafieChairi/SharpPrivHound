@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Principal;
@@ -93,13 +93,11 @@ namespace SharpPrivHound.Collectors
 
                             if (AclHelpers.TestWritableAcl(binPath, identity))
                             {
-                                string svcNodeId = graph.NewId("service", svcName);
-                                graph.AddNode(svcNodeId, new[] { "PHService" }, new Dictionary<string, object>
+                                string svcNodeId = graph.AddNode("service", svcName, new[] { "PHService" }, new Dictionary<string, object>
                                 {
-                                    { "name", $"SVC:{svcName}@{graph.Hostname}" },
                                     { "service_name", svcName },
                                     { "binary_path", binPath }
-                                });
+                                }, includeHostname: false);
 
                                 graph.AddEdge(userNodeId, svcNodeId, "PHCanModifyService", new Dictionary<string, object>
                                 {
@@ -147,12 +145,10 @@ namespace SharpPrivHound.Collectors
                             if (File.Exists(cmd) && AclHelpers.TestWritableAcl(cmd, identity))
                             {
                                 string taskName = Path.GetFileName(file);
-                                string taskId = graph.NewId("task", taskName);
-                                graph.AddNode(taskId, new[] { "PHScheduledTask" }, new Dictionary<string, object>
+                                string taskId = graph.AddNode("task", taskName, new[] { "PHScheduledTask" }, new Dictionary<string, object>
                                 {
-                                    { "name", $"TASK:{taskName}@{graph.Hostname}" },
                                     { "executable", cmd }
-                                });
+                                }, includeHostname: false);
 
                                 graph.AddEdge(userNodeId, taskId, "PHCanWriteTaskBinary", new Dictionary<string, object>
                                 {
@@ -181,12 +177,12 @@ namespace SharpPrivHound.Collectors
                 if (string.IsNullOrEmpty(dir) || dir.StartsWith("C:\\Windows", StringComparison.OrdinalIgnoreCase)) continue;
                 if (Directory.Exists(dir) && AclHelpers.TestWritableAcl(dir, identity))
                 {
-                    string dirId = graph.NewId("pathdir", dir);
-                    graph.AddNode(dirId, new[] { "PHWritablePath" }, new Dictionary<string, object>
+                    string dirId = graph.AddNode("pathdir", dir, new[] { "PHDirectory" }, new Dictionary<string, object>
                     {
-                        { "name", $"PATH:{dir}@{graph.Hostname}" },
-                        { "directory", dir }
-                    });
+                        { "directory", dir },
+                        { "is_service_dir", false },
+                        { "is_writable", true }
+                    }, includeHostname: false);
 
                     graph.AddEdge(userNodeId, dirId, "PHCanWriteTo", new Dictionary<string, object>
                     {
@@ -213,12 +209,10 @@ namespace SharpPrivHound.Collectors
                         string bin = ParseBinaryPath(cmd);
                         if (!string.IsNullOrEmpty(bin) && File.Exists(bin) && AclHelpers.TestWritableAcl(bin, identity))
                         {
-                            string arId = graph.NewId("autorun", valName);
-                            graph.AddNode(arId, new[] { "PHAutoRun" }, new Dictionary<string, object>
+                            string arId = graph.AddNode("autorun", valName, new[] { "PHAutoRun" }, new Dictionary<string, object>
                             {
-                                { "name", $"AUTORUN:{valName}@{graph.Hostname}" },
                                 { "binary", bin }
-                            });
+                            }, includeHostname: false);
                             graph.AddEdge(userNodeId, arId, "PHCanWriteAutorun", new Dictionary<string, object>
                             {
                                 { "discovered_via", "credential" }
@@ -241,12 +235,13 @@ namespace SharpPrivHound.Collectors
                     {
                         if (AclHelpers.TestWritableAcl(dir, identity))
                         {
-                            string pdId = graph.NewId("progdir", dir);
-                            graph.AddNode(pdId, new[] { "PHWritableProgramDir" }, new Dictionary<string, object>
+                            string pdId = graph.AddNode("progdir", dir, new[] { "PHDirectory" }, new Dictionary<string, object>
                             {
-                                { "name", $"PROGDIR:{Path.GetFileName(dir)}@{graph.Hostname}" },
-                                { "directory", dir }
-                            });
+                                { "directory", dir },
+                                { "is_service_dir", false },
+                                { "is_program_dir", true },
+                                { "is_writable", true }
+                            }, $"{Path.GetFileName(dir)}", includeHostname: false);
                             graph.AddEdge(userNodeId, pdId, "PHCanWriteProgDir", new Dictionary<string, object>
                             {
                                 { "discovered_via", "credential" }

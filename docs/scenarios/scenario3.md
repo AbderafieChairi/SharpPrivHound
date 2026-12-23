@@ -40,6 +40,7 @@ The setup must print `SETUP_OK runner=<PHUser1 SID>` and create
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 3
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 3 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:
@@ -50,7 +51,7 @@ SharpPriv.exe -M GPPPasswords,UnattendedInstall,InterestingFiles -f console
 
 ## Findings
 
-- `PHGPPPassword` with read and extracted-credential evidence.
+- `PHCredential` with read and extracted-credential evidence (the GPP `cpassword`).
 - `PHUnattendedFile` with password elements.
 - `PHRegistryHiveBackup` for readable `SAM`/`SYSTEM`/`SECURITY` data.
 - Optional `PHRecycledFile` evidence, which depends on batch-logon COM access.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
@@ -104,11 +104,9 @@ namespace SharpPrivHound.Collectors
                         bool passwordRequired =
                             Convert.ToBoolean(user["PasswordRequired"] ?? false);
 
-                        string nodeId = graph.NewId("localuser", sid ?? name);
-                        graph.AddNode(nodeId, new[] { "PHLocalUser" },
+                        string nodeId = graph.AddNode("localuser", sid ?? name, new[] { "PHLocalUser" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"USER:{name}@{graph.Hostname}" },
                                 { "username", name },
                                 { "sid", sid },
                                 { "disabled", disabled },
@@ -116,8 +114,7 @@ namespace SharpPrivHound.Collectors
                                 { "password_changeable", passwordChangeable },
                                 { "password_expires", passwordExpires },
                                 { "password_required", passwordRequired },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{name}");
                         graph.AddEdge(currentUserId, nodeId, "PHCanObserveLocalUser");
 
                         if (disabled || locked)
@@ -150,18 +147,15 @@ namespace SharpPrivHound.Collectors
                         string accountName = SidToName(sid);
                         if (string.IsNullOrEmpty(accountName)) continue;
 
-                        string nodeId = graph.NewId("profile", sid);
-                        graph.AddNode(nodeId, new[] { "PHUserProfile" },
+                        string nodeId = graph.AddNode("profile", sid, new[] { "PHUserProfile" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"PROFILE:{accountName}@{graph.Hostname}" },
                                 { "account", accountName },
                                 { "sid", sid },
                                 { "profile_path", path },
                                 { "loaded", loaded },
                                 { "ever_logged", true },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{accountName}");
                         graph.AddEdge(currentUserId, nodeId,
                             loaded ? "PHCanObserveLoadedProfile" : "PHCanObserveEverLoggedProfile");
                         graph.AddFinding("UserProfile", loaded ? "MEDIUM" : "LOW",
@@ -197,16 +191,12 @@ namespace SharpPrivHound.Collectors
                         string member = line.Trim().TrimStart('*');
                         if (member.Length == 0) continue;
 
-                        string nodeId = graph.NewId("localgroup",
-                            $"{groupName}|{member}");
-                        graph.AddNode(nodeId, new[] { "PHLocalGroupMembership" },
+                        string nodeId = graph.AddNode("localgroup", $"{groupName}|{member}", new[] { "PHLocalGroupMembership" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"GROUP:{groupName}:{member}@{graph.Hostname}" },
                                 { "group", groupName },
                                 { "member", member },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{groupName}:{member}");
                         graph.AddEdge(currentUserId, nodeId, "PHCanObserveGroupMembership");
                         graph.AddFinding("LocalGroupMembership", "LOW",
                             $"Local group '{groupName}' contains '{member}'",
@@ -226,14 +216,11 @@ namespace SharpPrivHound.Collectors
             if (policyLines.Count > 0)
             {
                 string policyText = string.Join(" | ", policyLines);
-                string nodeId = graph.NewId("passwordpolicy", "local");
-                graph.AddNode(nodeId, new[] { "PHPasswordPolicy" },
+                string nodeId = graph.AddNode("passwordpolicy", "local", new[] { "PHPasswordPolicy" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"PASSWORDPOLICY:{graph.Hostname}" },
                         { "policy_summary", policyText },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{graph.Hostname}");
                 graph.AddEdge(currentUserId, nodeId, "PHHasPasswordPolicy");
                 count++;
             }
@@ -248,14 +235,11 @@ namespace SharpPrivHound.Collectors
                         object limitBlank = key.GetValue("LimitBlankPasswordUse");
                         if (limitBlank != null)
                         {
-                            string nodeId = graph.NewId("lacpolicy", "LimitBlankPasswordUse");
-                            graph.AddNode(nodeId, new[] { "PHLsaPolicy" },
+                            string nodeId = graph.AddNode("lacpolicy", "LimitBlankPasswordUse", new[] { "PHLsaPolicy" },
                                 new Dictionary<string, object>
                                 {
-                                    { "name", $"LSA:LimitBlankPasswordUse@{graph.Hostname}" },
                                     { "setting", "LimitBlankPasswordUse" },
                                     { "value", limitBlank.ToString() },
-                                    { "hostname", graph.Hostname }
                                 });
                             graph.AddEdge(currentUserId, nodeId, "PHHasLSAPolicy");
                             count++;
@@ -298,20 +282,16 @@ namespace SharpPrivHound.Collectors
                     if (string.IsNullOrEmpty(session.UserName)) continue;
 
                     string account = session.DomainName + "\\" + session.UserName;
-                    string nodeId = graph.NewId("wtssession",
-                        $"{session.SessionId}|{session.UserName}|{session.State}");
-                    graph.AddNode(nodeId, new[] { "PHWTSSession", "PHRDPSession" },
+                    string nodeId = graph.AddNode("wtssession", $"{session.SessionId}|{session.UserName}|{session.State}", new[] { "PHWTSSession", "PHRDPSession" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"SESSION:{account}@{graph.Hostname}" },
                             { "session_id", session.SessionId },
                             { "session_name", session.SessionName },
                             { "account", account },
                             { "domain", session.DomainName },
                             { "username", session.UserName },
                             { "state", session.State },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{account}");
                     graph.AddEdge(currentUserId, nodeId, "PHCanObserveWTSSession");
 
                     if (session.State == 0 || session.State == 4)
@@ -355,15 +335,12 @@ namespace SharpPrivHound.Collectors
                         string startTime = session["StartTime"]?.ToString();
                         if (string.IsNullOrEmpty(logonId)) continue;
 
-                        string nodeId = graph.NewId("logonsession", logonId);
-                        graph.AddNode(nodeId, new[] { "PHLogonSession" },
+                        string nodeId = graph.AddNode("logonsession", logonId, new[] { "PHLogonSession" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"LOGON:{logonId}@{graph.Hostname}" },
                                 { "logon_id", logonId },
                                 { "logon_type", logonType },
                                 { "start_time", startTime },
-                                { "hostname", graph.Hostname }
                             });
                         graph.AddEdge(graph.NewId("user", Environment.UserName),
                             nodeId, "PHCanObserveLogonSession");
@@ -435,12 +412,9 @@ namespace SharpPrivHound.Collectors
                                 }
                                 catch { }
 
-                                string nodeId = graph.NewId("event",
-                                    $"{query.Key}|{record.Id}|{record.RecordId}|{record.TimeCreated}");
-                                graph.AddNode(nodeId, new[] { "PHWindowsEvent" },
+                                string nodeId = graph.AddNode("event", $"{query.Key}|{record.Id}|{record.RecordId}|{record.TimeCreated}", new[] { "PHWindowsEvent" },
                                     new Dictionary<string, object>
                                     {
-                                        { "name", $"EVENT:{query.Key}:{record.Id}@{graph.Hostname}" },
                                         { "log", query.Key },
                                         { "event_id", record.Id },
                                         { "record_id", record.RecordId },
@@ -448,8 +422,7 @@ namespace SharpPrivHound.Collectors
                                         { "account", account },
                                         { "process", process },
                                         { "script_indicator", scriptIndicator },
-                                        { "hostname", graph.Hostname }
-                                    });
+                                    }, $"{query.Key}:{record.Id}");
                                 graph.AddEdge(currentUserId, nodeId, "PHCanObserveEvent");
 
                                 if (record.Id == 6005)
@@ -514,16 +487,13 @@ namespace SharpPrivHound.Collectors
                         catch { }
                         if (!readable) continue;
 
-                        string nodeId = graph.NewId("registryhive", path);
-                        graph.AddNode(nodeId, new[] { "PHRegistryHiveBackup" },
+                        string nodeId = graph.AddNode("registryhive", path, new[] { "PHRegistryHiveBackup" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"HIVE:{hiveName}@{graph.Hostname}" },
                                 { "hive", hiveName },
                                 { "file_path", path },
                                 { "readable", true },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{hiveName}");
                         graph.AddEdge(currentUserId, nodeId, "PHCanReadRegistryHive");
                         graph.AddFinding("RegistryHiveExposure", "HIGH",
                             $"Readable registry hive exposure: {path}",
@@ -544,15 +514,12 @@ namespace SharpPrivHound.Collectors
                     foreach (string folder in new[] { desktop, documents })
                     {
                         if (!Directory.Exists(folder)) continue;
-                        string nodeId = graph.NewId("homefolder", folder);
-                        graph.AddNode(nodeId, new[] { "PHUserProfile" },
+                        string nodeId = graph.AddNode("homefolder", folder, new[] { "PHUserProfile" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"HOME:{Path.GetFileName(profile)}:{Path.GetFileName(folder)}@{graph.Hostname}" },
                                 { "profile_path", profile },
                                 { "folder", folder },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{Path.GetFileName(profile)}:{Path.GetFileName(folder)}");
                         graph.AddEdge(currentUserId, nodeId, "PHCanObserveHomeFolder");
                         count++;
                     }

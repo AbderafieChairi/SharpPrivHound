@@ -16,6 +16,7 @@
 #>
 [CmdletBinding()]
 param(
+    [switch]$SkipTeardown,
     [string]$ExePath        = 'C:\Users\user\Desktop\SharpPriv.exe',
     [string]$RunnerUser     = 'PHUser1',
     [string]$RunnerPassword = 'PHl@b-9f3K-2025!',
@@ -155,9 +156,13 @@ if (Test-Path $log) {
 }
 }
 finally {
-    # 7. Teardown always runs (artifacts were already copied to $ResultsDir).
-    & "$here\Set-TearDownLab.ps1" -RunnerUser $RunnerUser -PrivUser $PrivUser `
-        -ServiceName $ServiceName -LabDir $LabDir -TaskName $TaskName
+    # 7. Teardown runs unless -SkipTeardown (artifacts were already copied to $ResultsDir).
+    if ($SkipTeardown) {
+        Write-Host "[teardown] skipped (-SkipTeardown) - lab left standing." -ForegroundColor Yellow
+    } else {
+        & "$here\Set-TearDownLab.ps1" -RunnerUser $RunnerUser -PrivUser $PrivUser `
+            -ServiceName $ServiceName -LabDir $LabDir -TaskName $TaskName
+    }
 }
 
 Write-Host "`nArtifacts in $ResultsDir" -ForegroundColor Green

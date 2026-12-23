@@ -17,6 +17,7 @@
 #>
 [CmdletBinding()]
 param(
+    [switch]$SkipTeardown,
     [string]$ExePath        = 'C:\Users\user\Desktop\SharpPriv.exe',
     [string]$RunnerUser     = 'PHUser1',
     [string]$RunnerPassword = 'PHl@b-9f3K-2025!',

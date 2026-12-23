@@ -1,0 +1,15 @@
+
+  SharpPrivHound v1.4.0 (C# Port) - Windows PrivEsc -> BloodHound OpenGraph
+  Target: DESKTOP-6H5K57J | User: DESKTOP-6H5K57J\PHUser1
+
+  [i] Creating core nodes...
+  [i] Checking for process DLL hijacking (sideloading)...
+  [f] Found 2 process(es) vulnerable to DLL sideloading
+  [w] Skipping LoginPaths
+  [w] Skipping CrossUserPrivileges
+
+  === COLLECTION COMPLETE ===
+  [i] Nodes: 6 | Edges: 5 | Findings: 2
+
+  Output: privhound.json
+  [i] Exported custom nodes to privhound_customnodes.json

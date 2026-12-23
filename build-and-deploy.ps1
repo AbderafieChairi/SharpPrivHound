@@ -27,7 +27,9 @@
 .EXAMPLE
     .\build-and-deploy.ps1
     .\build-and-deploy.ps1 -RunAsScenario
+    .\build-and-deploy.ps1 -RunAsScenario -SkipTeardown   # leave the lab standing
     .\build-and-deploy.ps1 -SkipRemote   # build only
+    .\build-and-deploy.ps1 -SaveJson C:\scans\host1.json   # save the scan JSON locally
 #>
 [CmdletBinding()]
 param(
@@ -37,6 +39,7 @@ param(
     [pscredential]$Credential,
     [string]$RemoteExePath = 'C:\Users\user\Desktop\SharpPriv.exe',
     [string]$ResultsDir    = "$PSScriptRoot\vm_results",
+    [string]$SaveJson,
     [switch]$SkipRemote,
     [switch]$RunAsScenario,
     [ValidateSet(
@@ -45,7 +48,8 @@ param(
         '21','22','23','24','25','26','27','28','29','30',
         '31','32','33','34','35','36','37','38','39','40'
     )][string]$Scenario = '1',
-    [switch]$TearDown
+    [switch]$TearDown,
+    [switch]$SkipTeardown
 )
 $ErrorActionPreference = 'Stop'
 $ScriptRoot = $PSScriptRoot
@@ -146,7 +150,9 @@ try {
                 (Join-Path $localScen 'Run-Scenario.ps1')
             )
             Invoke-Command -Session $session -ScriptBlock {
-                powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $using:vmScenDir 'Run-Scenario.ps1') -ExePath $using:RemoteExePath
+                $psArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $using:vmScenDir 'Run-Scenario.ps1'),'-ExePath',$using:RemoteExePath)
+                if ($using:SkipTeardown) { $psArgs += '-SkipTeardown' }
+                powershell @psArgs
             }
         } else {
             $commonScen = Join-Path $ScriptRoot 'tests\scenarios\common'
@@ -157,11 +163,28 @@ try {
                 (Join-Path $ScriptRoot 'tests\scenarios\scenario-manifest.json')
             )
             Invoke-Command -Session $session -ScriptBlock {
-                powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $using:vmScenDir 'Run-CoverageScenario.ps1') -ScenarioId $using:Scenario -ExePath $using:RemoteExePath
+                $psArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $using:vmScenDir 'Run-CoverageScenario.ps1'),'-ScenarioId',$using:Scenario,'-ExePath',$using:RemoteExePath)
+                if ($using:SkipTeardown) { $psArgs += '-SkipTeardown' }
+                powershell @psArgs
             }
         }
         Info "Pulling scenario artifacts back to $ResultsDir ..."
         Copy-Item -FromSession $session -Path $vmTempDir -Destination $ResultsDir -Recurse -Force
+
+        # -SaveJson: also save the scenario's JSON graph to an explicit local path.
+        if ($SaveJson) {
+            $scenJson = Join-Path $ResultsDir (Join-Path "ph_scenario$Scenario" 'privhound.json')
+            if (Test-Path $scenJson) {
+                $saveParent = Split-Path -Parent $SaveJson
+                if ($saveParent -and -not (Test-Path $saveParent)) {
+                    New-Item -ItemType Directory -Path $saveParent -Force | Out-Null
+                }
+                Copy-Item -Path $scenJson -Destination $SaveJson -Force
+                Info "Saved JSON to $SaveJson"
+            } else {
+                Write-Warning "SaveJson: scenario JSON not found at $scenJson"
+            }
+        }
     }
     else {
         # 3b. Plain scan: run as the current (admin) LAB user and fetch the JSON
@@ -173,6 +196,16 @@ try {
         }
         Info "Pulling JSON back to $ResultsDir ..."
         Copy-Item -FromSession $session -Path $vmJson -Destination $ResultsDir -Force
+
+        # -SaveJson: also save the JSON to an explicit path on this (local) machine.
+        if ($SaveJson) {
+            $saveParent = Split-Path -Parent $SaveJson
+            if ($saveParent -and -not (Test-Path $saveParent)) {
+                New-Item -ItemType Directory -Path $saveParent -Force | Out-Null
+            }
+            Copy-Item -FromSession $session -Path $vmJson -Destination $SaveJson -Force
+            Info "Saved JSON to $SaveJson"
+        }
     }
 
     Info "Done. Results in $ResultsDir"

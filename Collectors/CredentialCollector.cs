@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -64,16 +64,14 @@ namespace SharpPrivHound.Collectors
                 {
                     if (currentTarget == null) return;
                     string label = Regex.Replace(currentTarget, @"[^a-zA-Z0-9_\-]", "_");
-                    string nid = graph.NewId("cred", $"cmdkey_{label}");
-                    graph.AddNode(nid, new[] { "PHStoredCredential" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("cred", $"cmdkey_{label}", new[] { "PHCredential" }, new Dictionary<string, object>
                     {
-                        { "name", $"STOREDCREDS:{currentTarget}@{graph.Hostname}" },
+                        { "cred_type", "stored" },
                         { "source", "cmdkey" },
                         { "target", currentTarget },
-                        { "cred_type", currentType },
+                        { "cmdkey_type", currentType },
                         { "cred_user", currentUser },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{currentTarget}");
                     graph.AddEdge(currentUserId, nid, "PHHasStoredCreds");
                     graph.AddFinding("Creds", "MEDIUM", $"Stored credential target: {currentTarget} user: {currentUser}", "runas /savecred /user:");
                     count++;
@@ -122,14 +120,12 @@ namespace SharpPrivHound.Collectors
                         @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
                         "DefaultDomainName", "")?.ToString();
 
-                    string nid = graph.NewId("cred", "autologon");
-                    graph.AddNode(nid, new[] { "PHStoredCredential" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("cred", "autologon", new[] { "PHCredential" }, new Dictionary<string, object>
                     {
-                        { "name", $"AUTOLOGON:{autoUser}@{graph.Hostname}" },
+                        { "cred_type", "stored" },
                         { "source", "WinlogonAutoLogon" },
                         { "username", autoUser },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{autoUser}");
                     graph.AddEdge(currentUserId, nid, "PHCanReadCreds");
                     graph.AddFinding("AutoLogon", "CRITICAL", $"AutoLogon credentials: {autoDomain}\\{autoUser}", "reg query HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon");
 
@@ -173,14 +169,12 @@ namespace SharpPrivHound.Collectors
                             string content = File.ReadAllText(f);
                             if (!content.Contains("cpassword=\"")) continue;
 
-                            string nid = graph.NewId("gpp", f);
-                            graph.AddNode(nid, new[] { "PHGPPPassword" }, new Dictionary<string, object>
+                            string nid = graph.AddNode("gpp", f, new[] { "PHCredential" }, new Dictionary<string, object>
                             {
-                                { "name", $"GPP:{Path.GetFileName(f)}@{graph.Hostname}" },
+                                { "cred_type", "gpp" },
                                 { "file_path", f },
                                 { "file_name", Path.GetFileName(f) },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{Path.GetFileName(f)}");
 
                             graph.AddEdge(currentUserId, nid, "PHCanDecryptGPP",
                                 new Dictionary<string, object> { { "mitre", "T1552.006" } });
@@ -247,13 +241,11 @@ namespace SharpPrivHound.Collectors
                 if (!Regex.IsMatch(content, @"<Password>|<AutoLogon>|<AdministratorPassword>", RegexOptions.IgnoreCase))
                     continue;
 
-                string nid = graph.NewId("unattend", key);
-                graph.AddNode(nid, new[] { "PHUnattendFile" }, new Dictionary<string, object>
+                string nid = graph.AddNode("unattend", key, new[] { "PHUnattendedFile" }, new Dictionary<string, object>
                 {
-                    { "name", $"UNATTEND:{Path.GetFileName(path)}@{graph.Hostname}" },
                     { "file_path", path },
-                    { "hostname", graph.Hostname }
-                });
+                    { "has_passwords", true },  // only emitted when a password element matched
+                }, $"{Path.GetFileName(path)}");
                 graph.AddEdge(currentUserId, nid, "PHCanReadCreds",
                     new Dictionary<string, object> { { "mitre", "T1552.001" } });
                 graph.AddEdge(nid, adminNodeId, "PHEscalatesTo");
@@ -277,13 +269,10 @@ namespace SharpPrivHound.Collectors
 
             if (File.Exists(histPath))
             {
-                string nid = graph.NewId("pshist", "ConsoleHost_history");
-                graph.AddNode(nid, new[] { "PHPSHistory" }, new Dictionary<string, object>
+                string nid = graph.AddNode("pshist", "ConsoleHost_history", new[] { "PHPSHistory" }, new Dictionary<string, object>
                 {
-                    { "name", $"PSHIST:ConsoleHost_history@{graph.Hostname}" },
                     { "file_path", histPath },
                     { "source", "PSReadLine" },
-                    { "hostname", graph.Hostname }
                 });
                 graph.AddEdge(currentUserId, nid, "PHCanReadHistory",
                     new Dictionary<string, object> { { "mitre", "T1552.001" } });
@@ -343,13 +332,10 @@ namespace SharpPrivHound.Collectors
 
                 if (transcriptEnabled == 1 && !string.IsNullOrEmpty(transcriptDir) && Directory.Exists(transcriptDir))
                 {
-                    string nid = graph.NewId("pshist", "Transcripts");
-                    graph.AddNode(nid, new[] { "PHPSHistory" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("pshist", "Transcripts", new[] { "PHPSHistory" }, new Dictionary<string, object>
                     {
-                        { "name", $"PSHIST:Transcripts@{graph.Hostname}" },
                         { "file_path", transcriptDir },
                         { "source", "Transcription" },
-                        { "hostname", graph.Hostname }
                     });
                     graph.AddEdge(currentUserId, nid, "PHCanReadHistory",
                         new Dictionary<string, object> { { "mitre", "T1552.001" } });
@@ -386,14 +372,11 @@ namespace SharpPrivHound.Collectors
             {
                 if (!File.Exists(Path)) continue;
 
-                string nid = graph.NewId("sensfile", Path);
-                graph.AddNode(nid, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                string nid = graph.AddNode("sensfile", Path, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                 {
-                    { "name", $"FILE:{System.IO.Path.GetFileName(Path)}@{graph.Hostname}" },
                     { "file_path", Path },
                     { "description", Desc },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{System.IO.Path.GetFileName(Path)}");
                 graph.AddEdge(currentUserId, nid, "PHCanAccessFile",
                     new Dictionary<string, object> { { "mitre", "T1552.001" } });
                 graph.AddFinding("SensFile", "MEDIUM", $"{Desc}: {Path}", $"copy \"{Path}\" C:\\temp\\");

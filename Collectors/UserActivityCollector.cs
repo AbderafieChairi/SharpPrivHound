@@ -43,11 +43,11 @@ namespace SharpPrivHound.Collectors
                                     "Current clipboard contains text: " + (clipboardText.Length > 50 ? clipboardText.Substring(0, 50) + "..." : clipboardText),
                                     "Clipboard often contains passwords, keys, or sensitive commands.");
                                 
-                                graph.AddNode(graph.NewId("activity", "Clipboard"), new[] { "PHStoredCredential" }, new Dictionary<string, object>
+                                graph.AddNode("activity", "Clipboard", new[] { "PHCredential" }, new Dictionary<string, object>
                                 {
-                                    { "name", "Current Clipboard" },
+                                    { "cred_type", "stored" },
                                     { "text_preview", clipboardText.Length > 100 ? clipboardText.Substring(0, 100) : clipboardText }
-                                });
+                                }, "Current Clipboard", includeHostname: false);
                             }
                         }
                     }
@@ -95,12 +95,11 @@ namespace SharpPrivHound.Collectors
                             string cmd = data.ToString().TrimEnd('\\', '1');
                             if (!string.IsNullOrWhiteSpace(cmd))
                             {
-                                graph.AddNode(graph.NewId("activity", $"RunMRU_{source}_{valName}"), new[] { "PHPSHistory" }, new Dictionary<string, object>
+                                graph.AddNode("activity", $"RunMRU_{source}_{valName}", new[] { "PHPSHistory" }, new Dictionary<string, object>
                                 {
-                                    { "name", $"RunMRU: {cmd}" },
                                     { "source", source },
                                     { "command", cmd }
-                                });
+                                }, $"RunMRU: {cmd}", includeHostname: false);
                             }
                         }
                     }

@@ -1,0 +1,18 @@
+{
+    "GPP_NodePresent":  true,
+    "GPP_HasUsername":  false,
+    "GPP_ReadEdge":  true,
+    "GPP_ExtractedCred":  true,
+    "Unattend_NodePresent":  true,
+    "Unattend_HasPasswords":  true,
+    "Unattend_ReadEdge":  true,
+    "Unattend_CredEdge":  true,
+    "Unattend_ExtractedCred":  true,
+    "HiveBackup_NodePresent":  true,
+    "HiveBackup_ReadEdge":  true,
+    "HiveBackup_CredEdge":  true,
+    "RecycleBin_NodePresent":  false,
+    "RecycleBin_RecoverEdge":  false,
+    "LinuxShell_NodePresent":  true,
+    "Pass":  true
+}

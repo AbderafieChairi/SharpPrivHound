@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.AccessControl;
@@ -39,6 +39,10 @@ namespace SharpPrivHound.Collectors
             CheckWritableServiceRegistryKeys(graph, services);
             AttributeServicePrivsToLowPrivUsers(graph, services);
             AttributeWritableBinariesToUsers(graph, services);
+            AttributeWritableRegistryKeysToUsers(graph, services);
+            // Emit deferred start/stop edges last, once every non-admin takeover of a
+            // service is known, so they only attach to genuinely exploitable services.
+            FlushLowServiceEdges(graph);
         }
 
         // ── Per-user attribution ─────────────────────────────────────
@@ -48,6 +52,37 @@ namespace SharpPrivHound.Collectors
         private static readonly HashSet<string> _broadLowPrivAliases =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "BU", "AU", "IU", "SU", "WD", "AN", "LG" }; // Users, Auth Users, Interactive, Service, Everyone, Anonymous, Logon
+
+        // Start/stop (PHCanStartService / PHCanStopService) are NOT escalation
+        // primitives on their own — launching an unmodified service only runs its
+        // existing (benign) binary as the run account. We therefore defer these edges:
+        // buffer them here and only emit (FlushLowServiceEdges) the ones whose service a
+        // non-admin local user can actually take over (recorded in the set below). This
+        // stops a non-admin's broad "can start service X" rights from forming a bogus
+        // PHLocalUser -> service -> SYSTEM path in shortest-path queries.
+        private struct PendingLowServiceEdge
+        {
+            public string UserNodeId;
+            public string SvcNodeId;
+            public string Kind;          // PHCanStartService / PHCanStopService
+            public string Rights;
+            public string ViaPrincipal;
+            public PendingLowServiceEdge(string userNodeId, string svcNodeId, string kind,
+                string rights, string viaPrincipal)
+            {
+                UserNodeId = userNodeId; SvcNodeId = svcNodeId; Kind = kind;
+                Rights = rights; ViaPrincipal = viaPrincipal;
+            }
+        }
+
+        private readonly List<PendingLowServiceEdge> _pendingLowServiceEdges =
+            new List<PendingLowServiceEdge>();
+
+        // Service node ids that at least one NON-admin local user can take over
+        // (change config / rewrite DACL / replace the binary). Only these services'
+        // buffered start/stop edges are emitted.
+        private readonly HashSet<string> _nonAdminExploitableSvcNodeIds =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private void AttributeServicePrivsToLowPrivUsers(GraphBuilder graph, List<ServiceInfo> services)
         {
@@ -148,25 +183,19 @@ namespace SharpPrivHound.Collectors
         private bool AddUserWritableBinary(GraphBuilder graph, LocalAccountHelper.LocalUser user,
             ServiceInfo svc, string bin, string via, string systemNodeId)
         {
-            string userNodeId = graph.NewId("user", user.Name);
-            graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
             {
-                { "name", $"USER:{user.Name}@{graph.Hostname}" },
                 { "username", user.Name },
                 { "sid", user.SID },
                 { "is_admin", false },
-                { "hostname", graph.Hostname }
             });
 
-            string svcNodeId = graph.NewId("service", svc.Name);
-            graph.AddNode(svcNodeId, new[] { "PHService" }, new Dictionary<string, object>
+            string svcNodeId = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
             {
-                { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
                 { "service_name", svc.Name },
                 { "display_name", svc.DisplayName },
                 { "start_name", svc.StartName },
                 { "binary_path", svc.PathName },
-                { "hostname", graph.Hostname }
             });
 
             if (IsSystemAccount(svc.StartName))
@@ -180,6 +209,10 @@ namespace SharpPrivHound.Collectors
                 { "severity", "HIGH" },
                 { "mitre", "T1574.010" }
             });
+
+            // A non-admin can replace this service's binary => genuine takeover, so its
+            // buffered start/stop edges are allowed through in FlushLowServiceEdges.
+            _nonAdminExploitableSvcNodeIds.Add(svcNodeId);
 
             graph.AddFinding("SvcBinCrossUser", "HIGH",
                 $"Service '{svc.Name}' binary '{bin}' is writable by non-admin user '{user.Name}' (via {via})",
@@ -227,25 +260,19 @@ namespace SharpPrivHound.Collectors
         private bool AddUserServicePrivilege(GraphBuilder graph, LocalAccountHelper.LocalUser user,
             ServiceInfo svc, string rights, List<ServicePrivEdge> privEdges, string viaPrincipal, string systemNodeId)
         {
-            string userNodeId = graph.NewId("user", user.Name);
-            graph.AddNode(userNodeId, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
             {
-                { "name", $"USER:{user.Name}@{graph.Hostname}" },
                 { "username", user.Name },
                 { "sid", user.SID },
                 { "is_admin", false },
-                { "hostname", graph.Hostname }
             });
 
-            string svcNodeId = graph.NewId("service", svc.Name);
-            graph.AddNode(svcNodeId, new[] { "PHService" }, new Dictionary<string, object>
+            string svcNodeId = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
             {
-                { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
                 { "service_name", svc.Name },
                 { "display_name", svc.DisplayName },
                 { "start_name", svc.StartName },
                 { "binary_path", svc.PathName },
-                { "hostname", graph.Hostname }
             });
 
             if (IsSystemAccount(svc.StartName))
@@ -255,15 +282,29 @@ namespace SharpPrivHound.Collectors
             bool anyHigh = false;
             foreach (var pe in privEdges)
             {
-                if (pe.IsHigh) anyHigh = true;
-                graph.AddEdge(userNodeId, svcNodeId, pe.Kind, new Dictionary<string, object>
+                if (pe.IsHigh)
                 {
-                    { "rights", rights },
-                    { "granted_via", viaPrincipal },
-                    { "severity", pe.IsHigh ? "HIGH" : "LOW" },
-                    { "mitre", pe.IsHigh ? "T1574.011" : "T1569.002" }
-                });
+                    anyHigh = true;
+                    graph.AddEdge(userNodeId, svcNodeId, pe.Kind, new Dictionary<string, object>
+                    {
+                        { "rights", rights },
+                        { "granted_via", viaPrincipal },
+                        { "severity", "HIGH" },
+                        { "mitre", "T1574.011" }
+                    });
+                }
+                else
+                {
+                    // Low (start/stop): defer — only kept if some non-admin can take
+                    // this service over (see FlushLowServiceEdges).
+                    _pendingLowServiceEdges.Add(
+                        new PendingLowServiceEdge(userNodeId, svcNodeId, pe.Kind, rights, viaPrincipal));
+                }
             }
+
+            // A non-admin holds a takeover-grade right here, so this service's buffered
+            // start/stop edges are allowed through.
+            if (anyHigh) _nonAdminExploitableSvcNodeIds.Add(svcNodeId);
 
             // Only the takeover rights (change-config / write) warrant a finding;
             // start/stop edges are graphed but not reported as findings (too noisy).
@@ -274,6 +315,33 @@ namespace SharpPrivHound.Collectors
                     $"As {user.Name}: sc config {svc.Name} binpath= \"cmd /c payload\"");
             }
             return true;
+        }
+
+        // Emit the deferred start/stop (low) service edges, but only for services that
+        // some non-admin local user can actually take over. On a service nobody low-priv
+        // can take over, "can start/stop" is not an escalation step, so the edge is
+        // dropped to keep it out of shortest-path-to-SYSTEM results.
+        private void FlushLowServiceEdges(GraphBuilder graph)
+        {
+            int kept = 0, dropped = 0;
+            foreach (var e in _pendingLowServiceEdges)
+            {
+                if (!_nonAdminExploitableSvcNodeIds.Contains(e.SvcNodeId)) { dropped++; continue; }
+
+                graph.AddEdge(e.UserNodeId, e.SvcNodeId, e.Kind, new Dictionary<string, object>
+                {
+                    { "rights", e.Rights },
+                    { "granted_via", e.ViaPrincipal },
+                    { "severity", "LOW" },
+                    { "mitre", "T1569.002" }
+                });
+                kept++;
+            }
+            _pendingLowServiceEdges.Clear();
+
+            Logger.Status(
+                $"Service start/stop edges: {kept} kept (service is non-admin takeover-able), " +
+                $"{dropped} dropped (no non-admin takeover).", "info");
         }
 
         // sc.exe sdshow is spawned per service by both CanModifyServiceSddl and the
@@ -340,15 +408,12 @@ namespace SharpPrivHound.Collectors
                 if (!canModify && !binWritable) continue;
 
                 bool isSystem = IsSystemAccount(svc.StartName);
-                string nid = graph.NewId("service", svc.Name);
-                graph.AddNode(nid, new[] { "PHService" }, new Dictionary<string, object>
+                string nid = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
                 {
-                    { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
                     { "service_name", svc.Name },
                     { "display_name", svc.DisplayName },
                     { "start_name", svc.StartName },
                     { "binary_path", svc.PathName },
-                    { "hostname", graph.Hostname },
                     { "can_modify", canModify },
                     { "bin_writable", binWritable }
                 });
@@ -424,15 +489,12 @@ namespace SharpPrivHound.Collectors
 
                 if (hijack == null) continue;
 
-                string nid = graph.NewId("unquoted", svc.Name);
-                graph.AddNode(nid, new[] { "PHUnquotedPath" }, new Dictionary<string, object>
+                string nid = graph.AddNode("unquoted", svc.Name, new[] { "PHUnquotedPath" }, new Dictionary<string, object>
                 {
-                    { "name", $"UNQUOTED:{svc.Name}@{graph.Hostname}" },
                     { "service_name", svc.Name },
                     { "original_path", svc.PathName },
                     { "hijack_path", hijack },
                     { "start_name", svc.StartName },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, nid, "PHCanHijackPath",
@@ -466,12 +528,11 @@ namespace SharpPrivHound.Collectors
 
                 if (AclHelpers.TestWritableAcl(dir))
                 {
-                    string nid = graph.NewId("pathdir", dir);
-                    graph.AddNode(nid, new[] { "PHWritablePath" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("pathdir", dir, new[] { "PHDirectory" }, new Dictionary<string, object>
                     {
-                        { "name", $"PATH:{dir}@{graph.Hostname}" },
                         { "directory", dir },
-                        { "hostname", graph.Hostname }
+                        { "is_service_dir", false },
+                        { "is_writable", true },
                     });
                     graph.AddEdge(currentUserId, nid, "PHCanWriteTo",
                         new Dictionary<string, object> { { "mitre", "T1574.001" } });
@@ -519,14 +580,13 @@ namespace SharpPrivHound.Collectors
                     string reason = AclHelpers.GetWritableTargetReason(probe, unprivSids);
                     if (string.IsNullOrEmpty(reason)) continue;
 
-                    string nid = graph.NewId("svcdir", dir);
-                    graph.AddNode(nid, new[] { "PHWritableServiceDir" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("svcdir", dir, new[] { "PHDirectory" }, new Dictionary<string, object>
                     {
-                        { "name", $"SVCDIR:{dir}@{graph.Hostname}" },
                         { "directory", dir },
+                        { "is_service_dir", true },
+                        { "is_writable", true },
                         { "service_name", svc.Name },
                         { "start_name", svc.StartName },
-                        { "hostname", graph.Hostname }
                     });
 
                     graph.AddEdge(currentUserId, nid, "PHCanWriteTo",
@@ -587,16 +647,13 @@ namespace SharpPrivHound.Collectors
                     if (!string.IsNullOrEmpty(recoveryReason))
                     {
                         bool isSystem = IsSystemAccount(svc.StartName);
-                        string nid = graph.NewId("service", svc.Name);
-                        graph.AddNode(nid, new[] { "PHService" }, new Dictionary<string, object>
+                        string nid = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
                         {
-                            { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
                             { "service_name", svc.Name },
                             { "start_name", svc.StartName },
                             { "binary_path", svc.PathName },
                             { "recovery_command", cmdLine },
                             { "recovery_binary", recoveryBin },
-                            { "hostname", graph.Hostname }
                         });
 
                         if (isSystem)
@@ -661,15 +718,12 @@ namespace SharpPrivHound.Collectors
                     if (string.IsNullOrEmpty(trustee)) continue;
 
                     bool isSystem = IsSystemAccount(svc.StartName);
-                    string nid = graph.NewId("service", svc.Name);
-                    graph.AddNode(nid, new[] { "PHService" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
                     {
-                        { "name", $"SVC:{svc.Name}@{graph.Hostname}" },
                         { "service_name", svc.Name },
                         { "display_name", svc.DisplayName },
                         { "start_name", svc.StartName },
                         { "binary_path", svc.PathName },
-                        { "hostname", graph.Hostname },
                         { "regkey_writable", true }
                     });
 
@@ -695,6 +749,95 @@ namespace SharpPrivHound.Collectors
             }
 
             Logger.Status($"Found {count} writable service registry key(s)", count > 0 ? "finding" : "info");
+        }
+
+        // ── Cross-user writable service registry keys ─────────────────
+        // CheckWritableServiceRegistryKeys attributes the writable key to the current
+        // (foothold) user as PHUser. This pass additionally attributes it to every
+        // NON-admin local user the key's DACL actually grants write to — directly by
+        // SID or via a broad low-priv group — so the PHCanWriteServiceRegistry edge
+        // starts at the real PHLocalUser trustee and participates in cross-user
+        // (PHLocalUser -> service -> SYSTEM) paths, exactly like the writable-binary pass.
+        private void AttributeWritableRegistryKeysToUsers(GraphBuilder graph, List<ServiceInfo> services)
+        {
+            Logger.Status("Checking service registry keys writable by other local users...", "info");
+            var lowPrivUsers = LocalAccountHelper.GetLocalUsers().FindAll(u => !u.IsAdmin);
+            if (lowPrivUsers.Count == 0)
+            {
+                Logger.Status("No non-admin local users to attribute writable registry keys to.", "info");
+                return;
+            }
+
+            int count = 0;
+            string systemNodeId = graph.NewId("target", "SYSTEM");
+
+            foreach (var svc in services)
+            {
+                try
+                {
+                    using var key = Registry.LocalMachine.OpenSubKey(
+                        $@"SYSTEM\CurrentControlSet\Services\{svc.Name}",
+                        RegistryKeyPermissionCheck.ReadSubTree,
+                        RegistryRights.ReadPermissions);
+                    if (key == null) continue;
+
+                    byte[] sdBin = key.GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner)
+                        .GetSecurityDescriptorBinaryForm();
+                    if (sdBin == null || sdBin.Length == 0) continue;
+
+                    var desc = new RawSecurityDescriptor(sdBin, 0);
+                    foreach (var w in AclHelpers.GetNonAdminRegistryWriters(desc, lowPrivUsers, svc.StartName))
+                    {
+                        if (AddUserWritableRegistryKey(graph, w.Item1, svc, w.Item2, systemNodeId))
+                            count++;
+                    }
+                }
+                catch { }
+            }
+
+            Logger.Status($"Found {count} cross-user writable service registry key edge(s).",
+                count > 0 ? "finding" : "info");
+        }
+
+        private bool AddUserWritableRegistryKey(GraphBuilder graph, LocalAccountHelper.LocalUser user,
+            ServiceInfo svc, string via, string systemNodeId)
+        {
+            string userNodeId = graph.AddNode("user", user.Name, new[] { "PHLocalUser" }, new Dictionary<string, object>
+            {
+                { "username", user.Name },
+                { "sid", user.SID },
+                { "is_admin", false },
+            });
+
+            string svcNodeId = graph.AddNode("service", svc.Name, new[] { "PHService" }, new Dictionary<string, object>
+            {
+                { "service_name", svc.Name },
+                { "display_name", svc.DisplayName },
+                { "start_name", svc.StartName },
+                { "binary_path", svc.PathName },
+                { "regkey_writable", true }
+            });
+
+            if (IsSystemAccount(svc.StartName))
+                graph.AddEdge(svcNodeId, systemNodeId, "PHRunsAs",
+                    new Dictionary<string, object> { { "run_account", svc.StartName } });
+
+            graph.AddEdge(userNodeId, svcNodeId, "PHCanWriteServiceRegistry", new Dictionary<string, object>
+            {
+                { "technique", "Set ImagePath value on service registry key" },
+                { "granted_via", via },
+                { "severity", "HIGH" },
+                { "mitre", "T1574.011" }
+            });
+
+            // A non-admin can repoint this service's ImagePath => genuine takeover, so
+            // its buffered start/stop edges are allowed through in FlushLowServiceEdges.
+            _nonAdminExploitableSvcNodeIds.Add(svcNodeId);
+
+            graph.AddFinding("SvcRegKeyCrossUser", "HIGH",
+                $"Service '{svc.Name}' registry key is writable by non-admin user '{user.Name}' (via {via})",
+                $"As {user.Name}: reg add HKLM\\SYSTEM\\CurrentControlSet\\Services\\{svc.Name} /v ImagePath /t REG_EXPAND_SZ /d \"cmd /c payload\" /f, then (re)start {svc.Name}");
+            return true;
         }
 
         // ── HELPERS ──────────────────────────────────────────────────

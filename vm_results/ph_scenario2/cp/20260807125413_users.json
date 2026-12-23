@@ -1,0 +1,3179 @@
+{
+    "data": [
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "OSCP.EXAM-S-1-5-20",
+            "PrimaryGroupSID": null,
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "name": "NT AUTHORITY@OSCP.EXAM"
+            },
+            "Aces": [],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1129",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "SVC_MSSQL@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=SVC_MSSQL,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077365,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [
+                    "MSSQLSvc/srv22.oscp.exam:1433"
+                ],
+                "hasspn": true,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": "Backup Service Account",
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077365,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "svc_mssql",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1127",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "V.SKINNER@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=V.SKINNER,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "v.skinner",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1128",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "W.BYRD@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=W.BYRD,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "w.byrd",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1125",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "U.GREGORY@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=U.GREGORY,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "u.gregory",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1126",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "V.PERRY@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=V.PERRY,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "v.perry",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1123",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "S.TUCKER@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=S.TUCKER,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "s.tucker",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1124",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "T.FUCHS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=T.FUCHS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "t.fuchs",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1122",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "S.FISCHER@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=S.FISCHER,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "s.fischer",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1121",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "R.GALLAGHER@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=R.GALLAGHER,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "r.gallagher",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1120",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "R.ANDREWS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=R.ANDREWS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 1786120980,
+                "lastlogontimestamp": 1786119612,
+                "pwdlastset": 1769077358,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077358,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "r.andrews",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1119",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "P.GETHIN@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=P.GETHIN,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "p.gethin",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1118",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "O.HUGHES@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=O.HUGHES,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "o.hughes",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1117",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "M.NEWMAN@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=M.NEWMAN,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 1777691372,
+                "lastlogontimestamp": 1777691372,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "m.newman",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1115",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "K.FREEMAN@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=K.FREEMAN,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "k.freeman",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1114",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "J.KOLE@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=J.KOLE,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "j.kole",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1116",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "L.EVGENY@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=L.EVGENY,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": 1769614322,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "l.evgeny",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1112",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "F.HATFIELD@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=F.HATFIELD,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "f.hatfield",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1113",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "G.JARVIS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=G.JARVIS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "g.jarvis",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1110",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "D.HALL@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=D.HALL,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "d.hall",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1111",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "E.DDWARDS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=E.DDWARDS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "e.ddwards",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1109",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "C.ROGERS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=C.ROGERS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "c.rogers",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1108",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "C.DEAN@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=C.DEAN,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "c.dean",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1107",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "B.WILLIAMS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=B.WILLIAMS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "b.williams",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1106",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "B.MARTIN@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=B.MARTIN,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "b.martin",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1104",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "A.BETTY@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=A.BETTY,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 1769078556,
+                "lastlogontimestamp": 1769078194,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": true,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "a.betty",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "ForceChangePassword",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-1117",
+                    "PrincipalType": "User"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": true
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1105",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "B.CROSS@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=B.CROSS,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077357,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077357,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "b.cross",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1103",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "A.BAILEY@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=A.BAILEY,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769077356,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": null,
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769077356,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "a.bailey",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-502",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "KRBTGT@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=KRBTGT,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": false,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 1769076713,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [
+                    "kadmin/changepw"
+                ],
+                "hasspn": true,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": "Key Distribution Center Service Account",
+                "userpassword": null,
+                "admincount": true,
+                "sidhistory": [],
+                "whencreated": 1769076713,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "krbtgt",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": true
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-500",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-513",
+            "Properties": {
+                "name": "ADMINISTRATOR@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=ADMINISTRATOR,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": false,
+                "enabled": true,
+                "lastlogon": 1786121576,
+                "lastlogontimestamp": 1786118732,
+                "pwdlastset": 1769076417,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": "Built-in account for administering the computer/domain",
+                "userpassword": null,
+                "admincount": true,
+                "sidhistory": [],
+                "whencreated": 1769076654,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "Administrator",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": true
+        },
+        {
+            "AllowedToDelegate": [],
+            "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-501",
+            "PrimaryGroupSID": "S-1-5-21-1736451962-3410312051-2106720722-514",
+            "Properties": {
+                "name": "GUEST@OSCP.EXAM",
+                "domain": "OSCP.EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "distinguishedname": "CN=GUEST,CN=USERS,DC=OSCP,DC=EXAM",
+                "unconstraineddelegation": false,
+                "trustedtoauth": false,
+                "passwordnotreqd": true,
+                "enabled": false,
+                "lastlogon": 0,
+                "lastlogontimestamp": -1,
+                "pwdlastset": 0,
+                "dontreqpreauth": false,
+                "pwdneverexpires": true,
+                "sensitive": false,
+                "serviceprincipalnames": [],
+                "hasspn": false,
+                "displayname": null,
+                "email": null,
+                "title": null,
+                "homedirectory": null,
+                "description": "Built-in account for guest access to the computer/domain",
+                "userpassword": null,
+                "admincount": false,
+                "sidhistory": [],
+                "whencreated": 1769076654,
+                "unixpassword": null,
+                "unicodepassword": null,
+                "logonscript": null,
+                "samaccountname": "Guest",
+                "sfupassword": null
+            },
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-548",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AddKeyCredentialLink",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericWrite",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "AllExtendedRights",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "SPNTargets": [],
+            "HasSIDHistory": [],
+            "IsDeleted": false,
+            "IsACLProtected": false
+        }
+    ],
+    "meta": {
+        "methods": 0,
+        "type": "users",
+        "count": 31,
+        "version": 5
+    }
+}

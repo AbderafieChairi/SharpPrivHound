@@ -43,6 +43,7 @@ The setup must print `SETUP_OK runner=<SID> pipeuser=<SID> pipe=CustomVulnPipe`.
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 4
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 4 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

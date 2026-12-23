@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -79,14 +79,11 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                     if (!readable) continue;
 
                     string hiveName = Path.GetFileName(path);
-                    string nid = graph.NewId("hiveback", path);
-                    graph.AddNode(nid, new[] { "PHRegistryHiveBackup" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("hiveback", path, new[] { "PHRegistryHiveBackup" }, new Dictionary<string, object>
                     {
-                        { "name", $"HIVEBACK:{hiveName}@{graph.Hostname}" },
                         { "file_path", path },
                         { "hive_name", hiveName },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{hiveName}");
 
                     graph.AddEdge(currentUserId, nid, "PHCanReadHiveBackup", new Dictionary<string, object>
                     {
@@ -140,14 +137,11 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                         string path = Path.Combine(dir, fileName);
                         if (!File.Exists(path)) continue;
 
-                        string nid = graph.NewId("linuxshell", path);
-                        graph.AddNode(nid, new[] { "PHLinuxShell" }, new Dictionary<string, object>
+                        string nid = graph.AddNode("linuxshell", path, new[] { "PHLinuxShell" }, new Dictionary<string, object>
                         {
-                            { "name", $"SHELL:{fileName}@{graph.Hostname}" },
                             { "file_path", path },
                             { "shell_type", Path.GetFileNameWithoutExtension(fileName) },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{fileName}");
 
                         graph.AddEdge(currentUserId, nid, "PHCanExecute", new Dictionary<string, object>
                         {
@@ -288,10 +282,8 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 }
             }
 
-            string nodeId = graph.NewId("apacheroot", root);
             var properties = new Dictionary<string, object>
             {
-                { "name", $"APACHE:{layout}:{root}@{graph.Hostname}".ToUpperInvariant() },
                 { "layout", layout },
                 { "root", root },
                 { "config", configPath },
@@ -301,7 +293,6 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 { "matching_deny", assessment.MatchingDeny },
                 { "acl_reason", assessment.Reason },
                 { "reparse_point", assessment.ReparsePoint },
-                { "hostname", graph.Hostname }
             };
             EvidenceProperties.Add(properties,
                 Directory.Exists(root),
@@ -309,8 +300,8 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 writable,
                 File.Exists(executable),
                 string.IsNullOrEmpty(serviceName));
-            graph.AddNode(nodeId, new[] { "PHWebServedRoot" },
-                properties);
+            string nodeId = graph.AddNode("apacheroot", root, new[] { "PHWebServedRoot" },
+                properties, $"{layout}:{root}".ToUpperInvariant());
             graph.AddEdge(currentUserId, nodeId, writable
                 ? "PHCanWriteServedRoot" : "PHCanReadServedRoot",
                 new Dictionary<string, object>
@@ -379,16 +370,13 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             bool dbReadable = CanReadFile(database);
             if (!iniReadable && !dbReadable) return;
 
-            string nodeId = graph.NewId("hmail", install);
             var properties = new Dictionary<string, object>
             {
-                { "name", $"HMAILSERVER:{install}@{graph.Hostname}".ToUpperInvariant() },
                 { "ini", ini },
                 { "database", database },
                 { "ini_readable", iniReadable },
                 { "database_readable", dbReadable },
                 { "administrator_password_present", adminHash },
-                { "hostname", graph.Hostname }
             };
             EvidenceProperties.Add(properties,
                 iniReadable || dbReadable,
@@ -396,8 +384,8 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                 false,
                 false,
                 !iniReadable && dbReadable);
-            graph.AddNode(nodeId, new[] { "PHSensitiveApplication" },
-                properties);
+            string nodeId = graph.AddNode("hmail", install, new[] { "PHSensitiveApplication" },
+                properties, $"{install}".ToUpperInvariant());
             graph.AddEdge(currentUserId, nodeId, "PHCanReadSensitiveConfig",
                 new Dictionary<string, object>
                 {
@@ -492,14 +480,11 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                             }
                             if (string.IsNullOrWhiteSpace(target)) continue;
 
-                            string nodeId = graph.NewId("recentfile", target + "|" + link);
                             var properties = new Dictionary<string, object>
                             {
-                                { "name", $"RECENT:{Path.GetFileName(target)}@{graph.Hostname}".ToUpperInvariant() },
                                 { "target", target },
                                 { "shortcut", link },
                                 { "last_accessed", File.GetLastAccessTime(link).ToString("yyyy-MM-dd HH:mm:ss") },
-                                { "hostname", graph.Hostname }
                             };
                             AclHelpers.EffectiveWriteAssessment assessment =
                                 AclHelpers.AssessEffectiveWrite(link);
@@ -512,7 +497,7 @@ namespace SharpPrivHound.Collectors.InterestingFiles
                             properties["matching_allow"] = assessment.MatchingAllow;
                             properties["matching_deny"] = assessment.MatchingDeny;
                             properties["acl_reason"] = assessment.Reason;
-                            graph.AddNode(nodeId, new[] { "PHRecentFile" }, properties);
+                            string nodeId = graph.AddNode("recentfile", target + "|" + link, new[] { "PHRecentFile" }, properties, $"{Path.GetFileName(target)}".ToUpperInvariant());
                             graph.AddEdge(currentUserId, nodeId, "PHHasRecentFile",
                                 new Dictionary<string, object>
                                 {
@@ -614,13 +599,10 @@ namespace SharpPrivHound.Collectors.InterestingFiles
         private void AddRecentOrDownloadNode(GraphBuilder graph, string currentUserId,
             string source, string path, string mitre, ref int count)
         {
-            string nodeId = graph.NewId(source.ToLowerInvariant(), path);
             var properties = new Dictionary<string, object>
             {
-                { "name", $"{source}:{Path.GetFileName(path)}@{graph.Hostname}".ToUpperInvariant() },
                 { "path", path },
                 { "source", source },
-                { "hostname", graph.Hostname }
             };
             AclHelpers.EffectiveWriteAssessment assessment =
                 AclHelpers.AssessEffectiveWrite(path);
@@ -633,10 +615,10 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             properties["matching_allow"] = assessment.MatchingAllow;
             properties["matching_deny"] = assessment.MatchingDeny;
             properties["acl_reason"] = assessment.Reason;
-            graph.AddNode(nodeId,
+            string nodeId = graph.AddNode(source.ToLowerInvariant(), path,
                 source == "OutlookDownload" ? new[] { "PHOutlookDownload" }
                     : new[] { "PHHiddenItem" },
-                properties);
+                properties, $"{source}:{Path.GetFileName(path)}".ToUpperInvariant());
             graph.AddEdge(currentUserId, nodeId, "PHCanAccess",
                 new Dictionary<string, object>
                 {
@@ -874,16 +856,13 @@ namespace SharpPrivHound.Collectors.InterestingFiles
 
                             if (sensitiveExtensions.Any(e => e == ext))
                             {
-                                string nid = graph.NewId("recycled", path.ToString());
-                                graph.AddNode(nid, new[] { "PHRecycledFile" }, new Dictionary<string, object>
+                                string nid = graph.AddNode("recycled", path.ToString(), new[] { "PHRecycledFile" }, new Dictionary<string, object>
                                 {
-                                    { "name", $"RECYCLED:{fileName}@{graph.Hostname}" },
                                     { "file_name", fileName },
                                     { "original_path", deletedFrom.ToString() },
                                     { "size", size.ToString() },
                                     { "date_deleted", dateDeleted.ToString() },
-                                    { "hostname", graph.Hostname }
-                                });
+                                }, $"{fileName}");
 
                                 graph.AddEdge(currentUserId, nid, "PHCanRecover", new Dictionary<string, object>
                                 {

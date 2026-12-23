@@ -62,6 +62,7 @@ The setup must print `SETUP_OK` with all four SIDs and the task name.
 
 ```powershell
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 2
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 2 -SkipTeardown   # leave the lab standing
 ```
 
 Manual LAB run:

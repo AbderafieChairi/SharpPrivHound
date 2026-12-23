@@ -1,0 +1,34 @@
+
+  SharpPrivHound v1.4.0 (C# Port) - Windows PrivEsc -> BloodHound OpenGraph
+  Target: DESKTOP-6H5K57J | User: DESKTOP-6H5K57J\PHUser1
+
+  [i] Creating core nodes...
+  [i] Checking weak service permissions...
+  [f] Found 1 service permission issue(s)
+  [i] Checking unquoted service paths...
+  [f] Found 1 unquoted path(s)
+  [i] Checking writable PATH dirs for DLL hijacking...
+  [f] Writable PATH dir: C:\Users\PHUser1.DESKTOP-6H5K57J.001\AppData\Local\Microsoft\WindowsApps
+  [f] Found 1 writable PATH dir(s)
+  [i] Checking service binary directories for DLL planting...
+  [f] Writable service dir: PHDirSvc -> C:\PHLab\dirsvc
+  [f] Writable service dir: PHSvcDllSvc -> C:\PHLab\svcdll
+  [f] Found 2 writable service binary director(ies)
+  [i] Checking service failure recovery commands...
+  [i] Found 0 writable service recovery binary(ies)
+  [i] Checking service registry keys for unprivileged write access...
+  [f] Writable service registry key: PHRegSvc (via S-1-5-32-545)
+  [f] Found 1 writable service registry key(s)
+  [i] Attributing service privileges to low-privilege local users...
+  [f] Attributed 301 low-priv userservice privilege edge(s).
+  [i] Checking service binaries writable by other local users...
+  [f] Found 5 cross-user writable service binary edge(s).
+  [i] Checking service registry keys writable by other local users...
+  [f] Found 4 cross-user writable service registry key edge(s).
+  [i] Service start/stop edges: 2 kept (service is non-admin takeover-able), 304 dropped (no non-admin takeover).
+
+  === COLLECTION COMPLETE ===
+  [i] Nodes: 54 | Edges: 45 | Findings: 15
+
+  Output: privhound.json
+  [i] Exported custom nodes to privhound_customnodes.json

@@ -49,12 +49,11 @@ namespace SharpPrivHound.Collectors
                             "Use mimikatz 'sekurlsa::logonpasswords' or 'procdump' to extract credentials.");
                     }
 
-                    graph.AddNode(graph.NewId("config", "LSAProtection"), new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
+                    graph.AddNode("config", "LSAProtection", new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
                     {
-                        { "name", "LSA Protection" },
                         { "status", status },
                         { "vulnerable", vulnerable }
-                    });
+                    }, "LSA Protection", includeHostname: false);
                 }
             }
             catch (Exception ex)
@@ -89,12 +88,11 @@ namespace SharpPrivHound.Collectors
                             "Enable Credential Guard via GPO or registry.");
                     }
 
-                    graph.AddNode(graph.NewId("config", "CredentialGuard"), new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
+                    graph.AddNode("config", "CredentialGuard", new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
                     {
-                        { "name", "Credential Guard" },
                         { "status", status },
                         { "vulnerable", flagsValue <= 0 }
-                    });
+                    }, "Credential Guard", includeHostname: false);
                 }
             }
             catch { }
@@ -117,12 +115,11 @@ namespace SharpPrivHound.Collectors
                             "WDigest is configured to store plaintext credentials in memory.",
                             "Mimikatz can extract cleartext passwords from LSASS memory.");
 
-                        graph.AddNode(graph.NewId("config", "WDigest"), new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
+                        graph.AddNode("config", "WDigest", new[] { "PHRegistryMisconfig" }, new Dictionary<string, object>
                         {
-                            { "name", "WDigest Settings" },
                             { "status", "Plaintext storage enabled" },
                             { "vulnerable", true }
-                        });
+                        }, "WDigest Settings", includeHostname: false);
                     }
                 }
             }

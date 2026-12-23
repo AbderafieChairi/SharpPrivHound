@@ -40,11 +40,11 @@ namespace SharpPrivHound.Collectors
                         $"Remote Desktop Connection Manager settings found at {path}",
                         "RDCMan files often contain encrypted credentials that can be decrypted if the user's master key is obtained.");
 
-                    graph.AddNode(graph.NewId("app", "RDCMan"), new[] { "PHStoredCredential" }, new Dictionary<string, object>
+                    graph.AddNode("app", "RDCMan", new[] { "PHCredential" }, new Dictionary<string, object>
                     {
-                        { "name", "RDCMan Settings" },
+                        { "cred_type", "stored" },
                         { "path", path }
-                    });
+                    }, "RDCMan Settings", includeHostname: false);
                 }
             }
             catch (Exception ex)
@@ -67,7 +67,7 @@ namespace SharpPrivHound.Collectors
                     {
                         Logger.Status("WinVNC Password found in Registry!", "success");
                         graph.AddFinding("WinVNC Password Found", "HIGH", "WinVNC password found in HKCU registry.", "VNC passwords use weak encryption.");
-                        graph.AddNode(graph.NewId("app", "WinVNC"), new[] { "PHStoredCredential" }, new Dictionary<string, object> { { "name", "WinVNC Password" } });
+                        graph.AddNode("app", "WinVNC", new[] { "PHCredential" }, new Dictionary<string, object> { { "cred_type", "stored" } }, "WinVNC Password", includeHostname: false);
                     }
                 }
 
@@ -80,15 +80,13 @@ namespace SharpPrivHound.Collectors
                         string encodedPassword = ConvertValueToString(password);
                         if (!string.IsNullOrEmpty(encodedPassword))
                         {
-                            string credentialId = graph.NewId("app", "RealVNC_WinVNC4");
                             var properties = new Dictionary<string, object>
                             {
-                                { "name", "RealVNC WinVNC4 password" },
+                                { "cred_type", "stored" },
                                 { "source", "HKLM\\SOFTWARE\\RealVNC\\WinVNC4" },
-                                { "hostname", graph.Hostname }
                             };
                             EvidenceProperties.Add(properties, true, true, false, false, false);
-                            graph.AddNode(credentialId, new[] { "PHStoredCredential" }, properties);
+                            string credentialId = graph.AddNode("app", "RealVNC_WinVNC4", new[] { "PHCredential" }, properties, "RealVNC WinVNC4 password");
                             graph.AddExtractedCredential(new Dictionary<string, string>
                             {
                                 { "source", "RealVNC" },
@@ -110,7 +108,7 @@ namespace SharpPrivHound.Collectors
                     {
                         Logger.Status("TightVNC Password found in Registry!", "success");
                         graph.AddFinding("TightVNC Password Found", "HIGH", "TightVNC server password found in HKCU registry.", "VNC passwords use weak encryption.");
-                        graph.AddNode(graph.NewId("app", "TightVNC"), new[] { "PHStoredCredential" }, new Dictionary<string, object> { { "name", "TightVNC Password" } });
+                        graph.AddNode("app", "TightVNC", new[] { "PHCredential" }, new Dictionary<string, object> { { "cred_type", "stored" } }, "TightVNC Password", includeHostname: false);
                     }
                 }
 
@@ -119,15 +117,13 @@ namespace SharpPrivHound.Collectors
                     object password = key?.GetValue("Password");
                     if (password != null)
                     {
-                        string credentialId = graph.NewId("app", "TightVNC_Server_HKLM");
                         var properties = new Dictionary<string, object>
                         {
-                            { "name", "TightVNC server password" },
+                            { "cred_type", "stored" },
                             { "source", "HKLM\\SOFTWARE\\TightVNC\\Server" },
-                            { "hostname", graph.Hostname }
                         };
                         EvidenceProperties.Add(properties, true, true, false, false, false);
-                        graph.AddNode(credentialId, new[] { "PHStoredCredential" }, properties);
+                        string credentialId = graph.AddNode("app", "TightVNC_Server_HKLM", new[] { "PHCredential" }, properties, "TightVNC server password");
                         graph.AddExtractedCredential(new Dictionary<string, string>
                         {
                             { "source", "TightVNC" },
@@ -161,16 +157,14 @@ namespace SharpPrivHound.Collectors
                         string[] communities = key.GetValueNames();
                         foreach (string community in communities)
                         {
-                            string communityId = graph.NewId("app", $"SNMP_{community}");
                             var properties = new Dictionary<string, object>
                             {
-                                { "name", $"SNMP Community: {community}" },
+                                { "cred_type", "stored" },
                                 { "permission", key.GetValue(community) },
                                 { "source", "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SNMP\\Parameters\\ValidCommunities" },
-                                { "hostname", graph.Hostname }
                             };
                             EvidenceProperties.Add(properties, true, true, false, false, true);
-                            graph.AddNode(communityId, new[] { "PHStoredCredential" }, properties);
+                            string communityId = graph.AddNode("app", $"SNMP_{community}", new[] { "PHCredential" }, properties, $"SNMP Community: {community}");
                             graph.AddExtractedCredential(new Dictionary<string, string>
                             {
                                 { "source", "SNMP" },
@@ -223,16 +217,13 @@ namespace SharpPrivHound.Collectors
                         autoAdmin != "1")
                         return;
 
-                    string credentialId = graph.NewId("app",
-                        $"Winlogon_{account}_{autoAdmin}");
                     var properties = new Dictionary<string, object>
                     {
-                        { "name", $"Winlogon autologon: {account}" },
+                        { "cred_type", "stored" },
                         { "source", "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon" },
                         { "username", account },
                         { "auto_admin_logon", autoAdmin },
                         { "credential_recovered", !string.IsNullOrEmpty(selectedPassword) },
-                        { "hostname", graph.Hostname }
                     };
                     EvidenceProperties.Add(properties,
                         !string.IsNullOrEmpty(selectedPassword),
@@ -240,7 +231,7 @@ namespace SharpPrivHound.Collectors
                         false,
                         false,
                         autoAdmin == "1" && string.IsNullOrEmpty(selectedPassword));
-                    graph.AddNode(credentialId, new[] { "PHStoredCredential" }, properties);
+                    string credentialId = graph.AddNode("app", $"Winlogon_{account}_{autoAdmin}", new[] { "PHCredential" }, properties, $"Winlogon autologon: {account}");
 
                     if (!string.IsNullOrEmpty(selectedPassword))
                     {
@@ -298,19 +289,16 @@ namespace SharpPrivHound.Collectors
                                 string.IsNullOrEmpty(host))
                                 continue;
 
-                            string credentialId = graph.NewId("app",
-                                $"PuTTY_{sessionName}_{host}_{user}");
-                            graph.AddNode(credentialId, new[] { "PHStoredCredential" },
+                            string credentialId = graph.AddNode("app", $"PuTTY_{sessionName}_{host}_{user}", new[] { "PHCredential" },
                                 new Dictionary<string, object>
                                 {
-                                    { "name", $"PuTTY session: {sessionName}" },
+                                    { "cred_type", "stored" },
                                     { "source", "HKCU\\Software\\SimonTatham\\PuTTY\\Sessions" },
                                     { "session", sessionName },
                                     { "host", host },
                                     { "username", user },
                                     { "public_key", publicKey },
-                                    { "hostname", graph.Hostname }
-                                });
+                                }, $"PuTTY session: {sessionName}");
 
                             if (!string.IsNullOrEmpty(proxyPassword))
                             {
@@ -379,16 +367,14 @@ namespace SharpPrivHound.Collectors
                                     byte[] decrypted = CryptoUtils.Unprotect(encryptedData, entropy);
                                     string creds = Encoding.Unicode.GetString(decrypted);
 
-                                    string credentialId = graph.NewId("app", $"OpenVPN_{config}");
                                     graph.AddFinding("OpenVPN Credentials Recovered", "HIGH", $"Recovered credentials from OpenVPN config: {config}", "Stored credentials extracted from DPAPI.");
-                                    graph.AddNode(credentialId, new[] { "PHStoredCredential" }, new Dictionary<string, object>
+                                    string credentialId = graph.AddNode("app", $"OpenVPN_{config}", new[] { "PHCredential" }, new Dictionary<string, object>
                                     {
-                                        { "name", $"OpenVPN: {config}" },
+                                        { "cred_type", "stored" },
                                         { "source", "OpenVPN-GUI" },
                                         { "config", config },
                                         { "credentials_recovered", true },
-                                        { "hostname", graph.Hostname }
-                                    });
+                                    }, $"OpenVPN: {config}");
                                     graph.AddExtractedCredential(new Dictionary<string, string>
                                     {
                                         { "source", "OpenVPN" },
@@ -428,11 +414,10 @@ namespace SharpPrivHound.Collectors
                 if (File.Exists(stickyPath))
                 {
                     graph.AddFinding("Sticky Notes Database Found", "MEDIUM", $"Sticky notes database found at {stickyPath}", "Sticky notes often contain plaintext passwords or secrets.");
-                    graph.AddNode(graph.NewId("app", "StickyNotes"), new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    graph.AddNode("app", "StickyNotes", new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                     {
-                        { "name", "Sticky Notes DB" },
                         { "path", stickyPath }
-                    });
+                    }, "Sticky Notes DB", includeHostname: false);
                 }
             }
             catch (Exception ex)

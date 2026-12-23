@@ -1,0 +1,19 @@
+{
+    "VulnSvc_Present":  true,
+    "PHUser2_ChangeServiceConf":  true,
+    "PHUser2_StartService":  true,
+    "PHUser2_StopService":  true,
+    "PHUser3_CanWriteBinary":  true,
+    "Runner_No_VulnSvc_Access":  true,
+    "VulnSvc_RunsAsSystem":  true,
+    "RegSvc_Present":  true,
+    "RegSvc_WritableRegKey":  true,
+    "RegSvc_RunsAsSystem":  true,
+    "DirSvc_WritableDirNode":  true,
+    "DirSvc_CanWriteTo":  true,
+    "DirSvc_DllHijackToSystem":  true,
+    "DllSvc_Present":  true,
+    "DllSvc_ServiceDllWritable":  true,
+    "DllSvc_RunsAsSystem":  true,
+    "Pass":  true
+}

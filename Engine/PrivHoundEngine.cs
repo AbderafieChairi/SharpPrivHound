@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using SharpPrivHound.Interfaces;
@@ -93,47 +93,49 @@ namespace SharpPrivHound.Engine
 
             string currentDomain = Environment.UserDomainName;
             string currentUsername = Environment.UserName;
-            
+
+            // A LOCAL account reports its "domain" as the computer's own (NetBIOS) name;
+            // a DOMAIN account reports the AD domain. Used to gate PHHasSessionOn below.
+            bool isDomainUser = !string.Equals(currentDomain, Environment.MachineName,
+                StringComparison.OrdinalIgnoreCase);
+
             // Current User
             string currentUserId = _graph.NewId("user", currentUsername);
-            _graph.AddNode(currentUserId, new[] { "PHUser" }, new Dictionary<string, object>
+            _graph.AddNode("user", currentUsername, new[] { "PHUser" }, new Dictionary<string, object>
             {
-                { "name", $"{currentDomain}\\{currentUsername}@{_graph.Hostname}".ToUpper() },
                 { "username", currentUsername },
                 { "domain", currentDomain },
-                { "hostname", _graph.Hostname }
-            });
+                { "is_domain_user", isDomainUser },
+            }, $"{currentDomain}\\{currentUsername}".ToUpper());
 
             // SYSTEM
             string systemNodeId = _graph.NewId("target", "SYSTEM");
-            _graph.AddNode(systemNodeId, new[] { "PHPrivTarget" }, new Dictionary<string, object>
+            _graph.AddNode("target", "SYSTEM", new[] { "PHPrivTarget" }, new Dictionary<string, object>
             {
-                { "name", $"NT AUTHORITY\\SYSTEM@{_graph.Hostname}".ToUpper() },
-                { "hostname", _graph.Hostname },
                 { "account", "NT AUTHORITY\\SYSTEM" }
-            });
+            }, "NT AUTHORITY\\SYSTEM".ToUpper());
 
             // Local Admin
             string adminNodeId = _graph.NewId("target", "LocalAdmin");
-            _graph.AddNode(adminNodeId, new[] { "PHPrivTarget" }, new Dictionary<string, object>
+            _graph.AddNode("target", "LocalAdmin", new[] { "PHPrivTarget" }, new Dictionary<string, object>
             {
-                { "name", $"LOCAL ADMINISTRATOR@{_graph.Hostname}".ToUpper() },
-                { "hostname", _graph.Hostname },
                 { "account", "BUILTIN\\Administrators" }
-            });
+            }, "LOCAL ADMINISTRATOR".ToUpper());
 
             // Computer
             string computerNodeId = _graph.NewId("computer", _graph.Hostname);
-            _graph.AddNode(computerNodeId, new[] { "PHEndpoint" }, new Dictionary<string, object>
+            _graph.AddNode("computer", _graph.Hostname, new[] { "PHEndpoint" }, new Dictionary<string, object>
             {
-                { "name", _graph.Hostname },
-                { "hostname", _graph.Hostname },
                 { "os_version", Environment.OSVersion.Version.ToString() }
             });
 
             _graph.AddEdge(computerNodeId, systemNodeId, "PHHosts");
             _graph.AddEdge(computerNodeId, adminNodeId, "PHHosts");
-            _graph.AddEdge(currentUserId, computerNodeId, "PHHasSessionOn");
+            // Only a domain-joined user "has a session on" the endpoint as a distinct
+            // principal; for a purely local account the edge is noise (the account IS
+            // the machine's own), so it is omitted.
+            if (isDomainUser)
+                _graph.AddEdge(currentUserId, computerNodeId, "PHHasSessionOn");
         }
     }
 }

@@ -1,0 +1,1474 @@
+{
+    "metadata": {
+      "source_kind": ""
+  },
+    "graph": {
+      "nodes": [
+        {
+          "id": "39F534FA768D446017442CF7A5A79391",
+          "kinds": [
+            "PHUser"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J\\PHUSER1@DESKTOP-6H5K57J",
+            "username": "PHUser1",
+            "domain": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "39F534FA768D446017442CF7A5A79391"
+        }
+      },
+        {
+          "id": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "NT AUTHORITY\\SYSTEM@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "NT AUTHORITY\\SYSTEM",
+            "objectid": "80E0056D6E3C3EF9785B2BC35AD7AA20"
+        }
+      },
+        {
+          "id": "D78F84119ED1801E08C8AE7873B9FCE5",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "LOCAL ADMINISTRATOR@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "BUILTIN\\Administrators",
+            "objectid": "D78F84119ED1801E08C8AE7873B9FCE5"
+        }
+      },
+        {
+          "id": "8FF0A3A300E4DA64BE197366598FDCFB",
+          "kinds": [
+            "PHEndpoint"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "os_version": "6.2.9200.0",
+            "objectid": "8FF0A3A300E4DA64BE197366598FDCFB"
+        }
+      },
+        {
+          "id": "D9F755CB671ECFAB12A716FBC62950BC",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFT\\WINDOWS\\APPLICATION EXPERIENCE\\MAREBACKUP@DESKTOP-6H5K57J",
+            "task_name": "Microsoft\\Windows\\Application Experience\\MareBackup",
+            "executable": "",
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "run_as": "SYSTEM",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "D9F755CB671ECFAB12A716FBC62950BC"
+        }
+      },
+        {
+          "id": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+          "kinds": [
+            "PHLocalUser"
+        ],
+          "properties": {
+            "name": "USER:PHUSER2@DESKTOP-6H5K57J",
+            "username": "PHUser2",
+            "sid": "S-1-5-21-2933515106-3225434609-1686949737-1055",
+            "is_admin": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "59EE0DAF5852E6FEBC845BA7EAC16A69"
+        }
+      },
+        {
+          "id": "A29A8134DF7AC16AFE563372C45F1F8A",
+          "kinds": [
+            "PHLocalUser"
+        ],
+          "properties": {
+            "name": "USER:PHUSER3@DESKTOP-6H5K57J",
+            "username": "PHUser3",
+            "sid": "S-1-5-21-2933515106-3225434609-1686949737-1056",
+            "is_admin": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "A29A8134DF7AC16AFE563372C45F1F8A"
+        }
+      },
+        {
+          "id": "935BFE51475030552DFEE940C5BF10CC",
+          "kinds": [
+            "PHLocalUser"
+        ],
+          "properties": {
+            "name": "USER:PHUSER4@DESKTOP-6H5K57J",
+            "username": "PHUser4",
+            "sid": "S-1-5-21-2933515106-3225434609-1686949737-1057",
+            "is_admin": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "935BFE51475030552DFEE940C5BF10CC"
+        }
+      },
+        {
+          "id": "124958EFFE96C2E19BB708268C458EE7",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFT\\WINDOWS\\WINDOWS DEFENDER\\WINDOWS DEFENDER CACHE MAINTENANCE@DESKTOP-6H5K57J",
+            "task_name": "Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+            "executable": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+            "run_as": "SYSTEM",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "124958EFFE96C2E19BB708268C458EE7"
+        }
+      },
+        {
+          "id": "0270073D003532CC949D9E64053E1A63",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFT\\WINDOWS\\WINDOWS DEFENDER\\WINDOWS DEFENDER CLEANUP@DESKTOP-6H5K57J",
+            "task_name": "Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+            "executable": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+            "run_as": "SYSTEM",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0270073D003532CC949D9E64053E1A63"
+        }
+      },
+        {
+          "id": "97A2F401D6707E2D4F71868DF11122E6",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFT\\WINDOWS\\WINDOWS DEFENDER\\WINDOWS DEFENDER SCHEDULED SCAN@DESKTOP-6H5K57J",
+            "task_name": "Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
+            "executable": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
+            "run_as": "SYSTEM",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "97A2F401D6707E2D4F71868DF11122E6"
+        }
+      },
+        {
+          "id": "BADF67D47C88BCE1884DDD520C61AC0A",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFT\\WINDOWS\\WINDOWS DEFENDER\\WINDOWS DEFENDER VERIFICATION@DESKTOP-6H5K57J",
+            "task_name": "Microsoft\\Windows\\Windows Defender\\Windows Defender Verification",
+            "executable": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Windows Defender\\Windows Defender Verification",
+            "run_as": "SYSTEM",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "BADF67D47C88BCE1884DDD520C61AC0A"
+        }
+      },
+        {
+          "id": "E0B89269A5087BE5D71A092D97DF886F",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFTEDGEUPDATETASKMACHINECORE@DESKTOP-6H5K57J",
+            "task_name": "MicrosoftEdgeUpdateTaskMachineCore",
+            "executable": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\MicrosoftEdgeUpdateTaskMachineCore",
+            "run_as": "S-1-5-18",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "E0B89269A5087BE5D71A092D97DF886F"
+        }
+      },
+        {
+          "id": "8140CA19F075E7EEE5E7D3154E9076DB",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:MICROSOFTEDGEUPDATETASKMACHINEUA@DESKTOP-6H5K57J",
+            "task_name": "MicrosoftEdgeUpdateTaskMachineUA",
+            "executable": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\MicrosoftEdgeUpdateTaskMachineUA",
+            "run_as": "S-1-5-18",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "8140CA19F075E7EEE5E7D3154E9076DB"
+        }
+      },
+        {
+          "id": "0EB3E8ABCC71F476326B11D907137861",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:PHPIPESERVER4@DESKTOP-6H5K57J",
+            "task_name": "PHPipeServer4",
+            "executable": "powershell.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHPipeServer4",
+            "run_as": "S-1-5-18",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0EB3E8ABCC71F476326B11D907137861"
+        }
+      },
+        {
+          "id": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:PHVULNTASK@DESKTOP-6H5K57J",
+            "task_name": "PHVulnTask",
+            "executable": "C:\\PHLab2\\vulntask.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "run_as": "S-1-5-18",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "C76AD38E056DBC9CDDFB184F9BE0FC63"
+        }
+      },
+        {
+          "id": "620294E1A0ADB7699B69E05ED8B3159E",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:PHVULNTASKADMIN@DESKTOP-6H5K57J",
+            "task_name": "PHVulnTaskAdmin",
+            "executable": "C:\\PHLab2\\vulntask_admin.exe",
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTaskAdmin",
+            "run_as": "DESKTOP-6H5K57J\\PHAdmin",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "620294E1A0ADB7699B69E05ED8B3159E"
+        }
+      },
+        {
+          "id": "8FCDC668DCCB1F2A0DAB1C2C07C7A2BA",
+          "kinds": [
+            "PHTarget"
+        ],
+          "properties": {
+            "name": "TARGET:PHADMIN@DESKTOP-6H5K57J",
+            "label": "PHAdmin",
+            "run_as": "DESKTOP-6H5K57J\\PHAdmin",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "8FCDC668DCCB1F2A0DAB1C2C07C7A2BA"
+        }
+      },
+        {
+          "id": "4722902C1E38621ECD1E22EBC452F4F5",
+          "kinds": [
+            "PHScheduledTask"
+        ],
+          "properties": {
+            "name": "TASK:PHVULNTASKCOM@DESKTOP-6H5K57J",
+            "task_name": "PHVulnTaskCom",
+            "executable": "C:\\PHLab2\\phcom.dll",
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTaskCom",
+            "run_as": "S-1-5-18",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "4722902C1E38621ECD1E22EBC452F4F5"
+        }
+      }
+    ],
+      "edges": [
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D78F84119ED1801E08C8AE7873B9FCE5",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "kind": "PHHasSessionOn",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskDefinition",
+          "properties": {
+            "reason": "task definition is writable by S-1-5-32-545",
+            "mitre": "T1053.005",
+            "severity": "HIGH"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskRunAs",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskActions",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskSettings",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskACL",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanTakeTaskOwnership",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskRunAs",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskActions",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskSettings",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskACL",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanTakeTaskOwnership",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskRunAs",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskActions",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskSettings",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskACL",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanTakeTaskOwnership",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskRunAs",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskActions",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskSettings",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskACL",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D9F755CB671ECFAB12A716FBC62950BC",
+            "match_by": "id"
+        },
+          "kind": "PHCanTakeTaskOwnership",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup",
+            "granted_via": "Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "124958EFFE96C2E19BB708268C458EE7",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "124958EFFE96C2E19BB708268C458EE7",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "0270073D003532CC949D9E64053E1A63",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0270073D003532CC949D9E64053E1A63",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "97A2F401D6707E2D4F71868DF11122E6",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "97A2F401D6707E2D4F71868DF11122E6",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "BADF67D47C88BCE1884DDD520C61AC0A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "BADF67D47C88BCE1884DDD520C61AC0A",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "E0B89269A5087BE5D71A092D97DF886F",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "E0B89269A5087BE5D71A092D97DF886F",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "8140CA19F075E7EEE5E7D3154E9076DB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8140CA19F075E7EEE5E7D3154E9076DB",
+            "match_by": "id"
+        },
+          "kind": "PHUnquotedTaskPath",
+          "properties": {
+            "path": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+            "mitre": "T1574.009"
+        }
+      },
+        {
+          "start": {
+            "value": "0EB3E8ABCC71F476326B11D907137861",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EB3E8ABCC71F476326B11D907137861",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskScript",
+          "properties": {
+            "script": "C:\\PHLab4\\Start-PipeServer.ps1",
+            "reason": "file is writable by S-1-5-11",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EB3E8ABCC71F476326B11D907137861",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskScript",
+          "properties": {
+            "script": "C:\\PHLab4\\Start-PipeServer.ps1",
+            "granted_via": "Authenticated Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EB3E8ABCC71F476326B11D907137861",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskScript",
+          "properties": {
+            "script": "C:\\PHLab4\\Start-PipeServer.ps1",
+            "granted_via": "Authenticated Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0EB3E8ABCC71F476326B11D907137861",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskScript",
+          "properties": {
+            "script": "C:\\PHLab4\\Start-PipeServer.ps1",
+            "granted_via": "Authenticated Users",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanTakeTaskOwnership",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "granted_via": "PHUser1",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskRunAs",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "granted_via": "PHUser2",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskActions",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "granted_via": "PHUser2",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "59EE0DAF5852E6FEBC845BA7EAC16A69",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskSettings",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "granted_via": "PHUser2",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "935BFE51475030552DFEE940C5BF10CC",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanChangeTaskACL",
+          "properties": {
+            "task_file": "C:\\Windows\\System32\\Tasks\\PHVulnTask",
+            "granted_via": "PHUser4",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "C76AD38E056DBC9CDDFB184F9BE0FC63",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskBinary",
+          "properties": {
+            "binary": "C:\\PHLab2\\vulntask.exe",
+            "granted_via": "PHUser3",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "620294E1A0ADB7699B69E05ED8B3159E",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8FCDC668DCCB1F2A0DAB1C2C07C7A2BA",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "A29A8134DF7AC16AFE563372C45F1F8A",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "620294E1A0ADB7699B69E05ED8B3159E",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskBinary",
+          "properties": {
+            "binary": "C:\\PHLab2\\vulntask_admin.exe",
+            "granted_via": "PHUser3",
+            "severity": "HIGH",
+            "mitre": "T1053.005"
+        }
+      },
+        {
+          "start": {
+            "value": "4722902C1E38621ECD1E22EBC452F4F5",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHRunsAs",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4722902C1E38621ECD1E22EBC452F4F5",
+            "match_by": "id"
+        },
+          "kind": "PHCanHijackTaskComHandler",
+          "properties": {
+            "clsid": "b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40",
+            "reason": "CLSID key writable by S-1-5-21-2933515106-3225434609-1686949737-1054",
+            "mitre": "T1546.015",
+            "severity": "HIGH"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4722902C1E38621ECD1E22EBC452F4F5",
+            "match_by": "id"
+        },
+          "kind": "PHCanWriteTaskComHandler",
+          "properties": {
+            "module": "C:\\PHLab2\\phcom.dll",
+            "clsid": "b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40",
+            "reason": "missing target can be created by S-1-5-21-2933515106-3225434609-1686949737-1054",
+            "mitre": "T1546.015",
+            "severity": "HIGH"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "4722902C1E38621ECD1E22EBC452F4F5",
+            "match_by": "id"
+        },
+          "kind": "PHCanPlantTaskComHandler",
+          "properties": {
+            "module": "C:\\PHLab2\\phcom.dll",
+            "clsid": "b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40",
+            "reason": "missing target can be created by S-1-5-21-2933515106-3225434609-1686949737-1054",
+            "mitre": "T1546.015",
+            "severity": "HIGH"
+        }
+      }
+    ]
+  },
+    "extracted_credentials": [],
+    "validated_credentials": [],
+    "findings": [
+      {
+        "check": "TaskSddl",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' SDDL: task definition is writable by S-1-5-32-545",
+        "abuse_info": "Modify the SYSTEM task definition/permissions to execute arbitrary code."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser1' (via Users)",
+        "abuse_info": "As PHUser1: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser2' (via Users)",
+        "abuse_info": "As PHUser2: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser3' (via Users)",
+        "abuse_info": "As PHUser3: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' definition 'C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup' is writable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: rewrite the task (RunAs/Actions/Settings); task runs as SYSTEM."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ACL is changeable by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: grant yourself write on C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, then rewrite the task."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\Microsoft\\Windows\\Application Experience\\MareBackup' ownership can be taken by non-admin user 'PHUser4' (via Users)",
+        "abuse_info": "As PHUser4: take ownership of C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\Application Experience\\MareBackup, rewrite the task action."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance' has unquoted path with spaces: C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as SYSTEM."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup' has unquoted path with spaces: C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as SYSTEM."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan' has unquoted path with spaces: C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as SYSTEM."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Verification' has unquoted path with spaces: C:\\ProgramData\\Microsoft\\Windows Defender\\platform\\4.18.26110.10-0\\MpCmdRun.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as SYSTEM."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\MicrosoftEdgeUpdateTaskMachineCore' has unquoted path with spaces: C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as S-1-5-18."
+    },
+      {
+        "check": "TaskUnquotedPath",
+        "severity": "MEDIUM",
+        "description": "Task '\\MicrosoftEdgeUpdateTaskMachineUA' has unquoted path with spaces: C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+        "abuse_info": "Place executable at an intermediate path segment. Task runs as S-1-5-18."
+    },
+      {
+        "check": "TaskScript",
+        "severity": "HIGH",
+        "description": "Writable task script '\\PHPipeServer4': C:\\PHLab4\\Start-PipeServer.ps1 (file is writable by S-1-5-11)",
+        "abuse_info": "Replace/modify C:\\PHLab4\\Start-PipeServer.ps1. Task runs as S-1-5-18 and invokes this script."
+    },
+      {
+        "check": "TaskScriptCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHPipeServer4' script 'C:\\PHLab4\\Start-PipeServer.ps1' is writable by non-admin user 'PHUser1' (via Authenticated Users)",
+        "abuse_info": "As PHUser1: replace/modify C:\\PHLab4\\Start-PipeServer.ps1; task runs as S-1-5-18 and invokes it."
+    },
+      {
+        "check": "TaskScriptCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHPipeServer4' script 'C:\\PHLab4\\Start-PipeServer.ps1' is writable by non-admin user 'PHUser2' (via Authenticated Users)",
+        "abuse_info": "As PHUser2: replace/modify C:\\PHLab4\\Start-PipeServer.ps1; task runs as S-1-5-18 and invokes it."
+    },
+      {
+        "check": "TaskScriptCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHPipeServer4' script 'C:\\PHLab4\\Start-PipeServer.ps1' is writable by non-admin user 'PHUser3' (via Authenticated Users)",
+        "abuse_info": "As PHUser3: replace/modify C:\\PHLab4\\Start-PipeServer.ps1; task runs as S-1-5-18 and invokes it."
+    },
+      {
+        "check": "TaskScriptCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHPipeServer4' script 'C:\\PHLab4\\Start-PipeServer.ps1' is writable by non-admin user 'PHUser4' (via Authenticated Users)",
+        "abuse_info": "As PHUser4: replace/modify C:\\PHLab4\\Start-PipeServer.ps1; task runs as S-1-5-18 and invokes it."
+    },
+      {
+        "check": "TaskOwnerCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTask' ownership can be taken by non-admin user 'PHUser1' (via PHUser1)",
+        "abuse_info": "As PHUser1: take ownership of C:\\Windows\\System32\\Tasks\\PHVulnTask, rewrite the task action."
+    },
+      {
+        "check": "TaskConfCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTask' definition 'C:\\Windows\\System32\\Tasks\\PHVulnTask' is writable by non-admin user 'PHUser2' (via PHUser2)",
+        "abuse_info": "As PHUser2: rewrite the task (RunAs/Actions/Settings); task runs as S-1-5-18."
+    },
+      {
+        "check": "TaskAclCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTask' ACL is changeable by non-admin user 'PHUser4' (via PHUser4)",
+        "abuse_info": "As PHUser4: grant yourself write on C:\\Windows\\System32\\Tasks\\PHVulnTask, then rewrite the task."
+    },
+      {
+        "check": "TaskBinCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTask' binary 'C:\\PHLab2\\vulntask.exe' is writable by non-admin user 'PHUser3' (via PHUser3)",
+        "abuse_info": "As PHUser3: replace C:\\PHLab2\\vulntask.exe; task runs as S-1-5-18."
+    },
+      {
+        "check": "TaskBinCrossUser",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTaskAdmin' binary 'C:\\PHLab2\\vulntask_admin.exe' is writable by non-admin user 'PHUser3' (via PHUser3)",
+        "abuse_info": "As PHUser3: replace C:\\PHLab2\\vulntask_admin.exe; task runs as DESKTOP-6H5K57J\\PHAdmin."
+    },
+      {
+        "check": "TaskComHandler",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTaskCom' COM-handler CLSID {b7a9f3e1-5c42-4d8a-9e21-7f3c6a1d2b40} registration is writable (S-1-5-21-2933515106-3225434609-1686949737-1054)",
+        "abuse_info": "Repoint the CLSID server to a payload DLL/EXE. Task runs as S-1-5-18."
+    },
+      {
+        "check": "TaskComHandler",
+        "severity": "HIGH",
+        "description": "Writable COM-handler module for task '\\PHVulnTaskCom': C:\\PHLab2\\phcom.dll (missing target can be created by S-1-5-21-2933515106-3225434609-1686949737-1054)",
+        "abuse_info": "Replace C:\\PHLab2\\phcom.dll; task runs as S-1-5-18 and loads this COM server."
+    },
+      {
+        "check": "TaskComHandlerMissing",
+        "severity": "HIGH",
+        "description": "Task '\\PHVulnTaskCom' COM-handler module missing: C:\\PHLab2\\phcom.dll (missing target can be created by S-1-5-21-2933515106-3225434609-1686949737-1054)",
+        "abuse_info": "Plant a payload at C:\\PHLab2\\phcom.dll. Task runs as S-1-5-18."
+    }
+  ],
+    "diagnostics": []
+}

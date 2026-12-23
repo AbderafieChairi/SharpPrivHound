@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -25,15 +25,12 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             {
                 var passwords = ExtractUnattendedPwd(file);
 
-                string nid = graph.NewId("unattend", file);
-                graph.AddNode(nid, new[] { "PHUnattendedFile" }, new Dictionary<string, object>
+                string nid = graph.AddNode("unattend", file, new[] { "PHUnattendedFile" }, new Dictionary<string, object>
                 {
-                    { "name", $"UNATTEND:{Path.GetFileName(file)}@{graph.Hostname}" },
                     { "file_path", file },
                     { "has_passwords", passwords.Count > 0 },
                     { "password_count", passwords.Count },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{Path.GetFileName(file)}");
 
                 string severity = passwords.Count > 0 ? "CRITICAL" : "MEDIUM";
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -67,13 +67,10 @@ namespace SharpPrivHound.Collectors
 
                 var (technique, abuseInfo) = GetPrivilegeAbuse(priv);
 
-                string nid = graph.NewId("priv", priv);
-                graph.AddNode(nid, new[] { "PHTokenPrivilege" }, new Dictionary<string, object>
+                string nid = graph.AddNode("priv", priv, new[] { "PHTokenPrivilege" }, new Dictionary<string, object>
                 {
-                    { "name", $"{priv}@{graph.Hostname}" },
                     { "privilege", priv },
                     { "enabled", enabled },
-                    { "hostname", graph.Hostname }
                 });
 
                 graph.AddEdge(currentUserId, nid, "PHHasPrivilege",
@@ -89,23 +86,17 @@ namespace SharpPrivHound.Collectors
                 // Sub-chain edges for specific privileges
                 if (priv == "SeBackupPrivilege")
                 {
-                    string samNid = graph.NewId("sensfile", "SAM_hive");
-                    graph.AddNode(samNid, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    string samNid = graph.AddNode("sensfile", "SAM_hive", new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                     {
-                        { "name", $"FILE:SAM@{graph.Hostname}" },
                         { "file_path", @"HKLM\SAM" },
                         { "description", "SAM registry hive (local account hashes)" },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, "SAM");
 
-                    string sysHiveNid = graph.NewId("sensfile", "SYSTEM_hive");
-                    graph.AddNode(sysHiveNid, new[] { "PHSensitiveFile" }, new Dictionary<string, object>
+                    string sysHiveNid = graph.AddNode("sensfile", "SYSTEM_hive", new[] { "PHSensitiveFile" }, new Dictionary<string, object>
                     {
-                        { "name", $"FILE:SYSTEM@{graph.Hostname}" },
                         { "file_path", @"HKLM\SYSTEM" },
                         { "description", "SYSTEM registry hive (boot key)" },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, "SYSTEM");
 
                     graph.AddEdge(nid, samNid, "PHCanReadProtected",
                         new Dictionary<string, object> { { "technique", @"reg save HKLM\SAM" } });

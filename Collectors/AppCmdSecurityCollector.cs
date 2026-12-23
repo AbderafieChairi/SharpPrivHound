@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -55,13 +55,10 @@ namespace SharpPrivHound.Collectors
             if (!File.Exists(appCmd)) return 0;
 
             string currentUserId = graph.NewId("user", Environment.UserName);
-            string appCmdNode = graph.NewId("appcmd", appCmd);
-            graph.AddNode(appCmdNode, new[] { "PHIISCredentialSource" },
+            string appCmdNode = graph.AddNode("appcmd", appCmd, new[] { "PHIISCredentialSource" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"APPCMD:{appCmd}@{graph.Hostname}" },
                     { "file_path", appCmd },
-                    { "hostname", graph.Hostname }
                 });
             graph.AddEdge(currentUserId, appCmdNode, "PHCanInspectIISCredentials",
                 new Dictionary<string, object>
@@ -152,19 +149,17 @@ namespace SharpPrivHound.Collectors
                             SimpleJsonParser.Get(row, "vdir"));
                         string appPool = SimpleJsonParser.AsString(
                             SimpleJsonParser.Get(row, "apppool"));
-                        string credentialId = graph.NewId("iiscred",
-                            $"{type}|{vdir}|{appPool}|{username}");
-                        graph.AddNode(credentialId, new[] { "PHIISCredential" },
+                        string credentialId = graph.AddNode("iiscred",
+                            $"{type}|{vdir}|{appPool}|{username}", new[] { "PHCredential" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"IISCRED:{username ?? "UNKNOWN"}@{graph.Hostname}" },
+                                { "cred_type", "iis" },
                                 { "source", "IIS AppCmd" },
                                 { "credential_type", type },
                                 { "username", username },
                                 { "virtual_directory", vdir },
                                 { "application_pool", appPool },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{username ?? "UNKNOWN"}");
                         graph.AddEdge(appCmdNode, credentialId, "PHContainsIISCredential");
 
                         if (!string.IsNullOrEmpty(username))
@@ -232,16 +227,13 @@ namespace SharpPrivHound.Collectors
                         : Marshal.PtrToStringUni(package.Comment);
                     if (string.IsNullOrEmpty(packageName)) continue;
 
-                    string nodeId = graph.NewId("securitypackage", packageName);
-                    graph.AddNode(nodeId, new[] { "PHSecurityPackage" },
+                    string nodeId = graph.AddNode("securitypackage", packageName, new[] { "PHSecurityPackage" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"SECPKG:{packageName}@{graph.Hostname}" },
                             { "package_name", packageName },
                             { "package_comment", packageComment },
                             { "rpc_id", package.RpcId },
                             { "max_token", package.MaxToken },
-                            { "hostname", graph.Hostname }
                         });
                     graph.AddEdge(currentUserId, nodeId, "PHCanUseSecurityPackage");
 

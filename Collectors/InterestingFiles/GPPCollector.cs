@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
@@ -25,16 +25,14 @@ namespace SharpPrivHound.Collectors.InterestingFiles
             {
                 string file = info["File"];
 
-                string nid = graph.NewId("gpp", info["IdKey"]);
-                graph.AddNode(nid, new[] { "PHGPPPassword" }, new Dictionary<string, object>
+                string nid = graph.AddNode("gpp", info["IdKey"], new[] { "PHCredential" }, new Dictionary<string, object>
                 {
-                    { "name", $"GPP:{Path.GetFileName(file)}@{graph.Hostname}" },
+                    { "cred_type", "gpp" },
                     { "file_path", file },
                     { "username", info["UserName"] },
                     { "new_name", info["NewName"] },
                     { "changed", info["Changed"] },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{Path.GetFileName(file)}");
 
                 graph.AddEdge(currentUserId, nid, "PHCanReadGPPPassword", new Dictionary<string, object>
                 {

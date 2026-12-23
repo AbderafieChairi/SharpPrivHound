@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -44,14 +44,11 @@ namespace SharpPrivHound.Collectors
                 HashSet<string> hotfixes = GetInstalledHotfixes();
 
                 string currentUserId = graph.NewId("user", Environment.UserName);
-                string buildNode = graph.NewId("osbuild", build);
-                graph.AddNode(buildNode, new[] { "PHOSBuild" },
+                string buildNode = graph.AddNode("osbuild", build, new[] { "PHOSBuild" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"BUILD:{build}@{graph.Hostname}" },
                         { "os_caption", caption },
                         { "build", build },
-                        { "hostname", graph.Hostname }
                     });
                 graph.AddEdge(currentUserId, buildNode, "PHCanObserveOSBuild");
 
@@ -78,20 +75,17 @@ namespace SharpPrivHound.Collectors
                             hotfixes.Contains("KB" + kb))
                             continue;
 
-                        string cveNode = graph.NewId("cve",
-                            $"{cve}|{kb}|{productName}");
-                        graph.AddNode(cveNode, new[] { "PHWindowsCVE" },
+                        string cveNode = graph.AddNode("cve",
+                            $"{cve}|{kb}|{productName}", new[] { "PHWindowsCVE" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"CVE:{cve ?? kb}@{graph.Hostname}" },
                                 { "cve", cve },
                                 { "kb", kb == null ? null : "KB" + kb },
                                 { "severity", severity },
                                 { "impact", impact },
                                 { "product", productName },
                                 { "installed_kb", false },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{cve ?? kb}");
                         graph.AddEdge(buildNode, cveNode, "PHHasCandidateCVE",
                             new Dictionary<string, object>
                             {

@@ -1,0 +1,13 @@
+{
+    "PipeNode_Present":  false,
+    "PipeNode_HasSddl":  false,
+    "Impersonate_Edge":  false,
+    "RunsAs_Edge":  false,
+    "PipeUser_NodePresent":  false,
+    "PipeUser_WritePipe":  false,
+    "PipeServer_NodePresent":  false,
+    "PipeServer_ServesEdge":  false,
+    "TotalPipeNodes":  16,
+    "TotalWritePipeEdges":  9,
+    "Pass":  false
+}

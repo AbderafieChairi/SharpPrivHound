@@ -102,11 +102,11 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## Writable PATH directories (DLL hijack)
-MATCH (u:PHUser)-[r1:PHCanWriteTo]->(d:PHWritablePath)-[r2:PHDLLHijackTo]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanWriteTo]->(d:PHDirectory)-[r2:PHDLLHijackTo]->(t:PHPrivTarget)
 RETURN *
 
 ## List writable PATH dirs
-MATCH (u:PHUser)-[r1:PHCanWriteTo]->(d:PHWritablePath)
+MATCH (u:PHUser)-[r1:PHCanWriteTo]->(d:PHDirectory {is_service_dir: false})
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -228,11 +228,11 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## Stored/cached credentials
-MATCH (u:PHUser)-[r1:PHHasStoredCreds|PHCanReadCreds]->(c:PHStoredCredential)
+MATCH (u:PHUser)-[r1:PHHasStoredCreds|PHCanReadCreds]->(c:PHCredential)
 RETURN *
 
 ## cmdkey → runas /savecred → local user → admin
-MATCH (u:PHUser)-[r1:PHHasStoredCreds]->(c:PHStoredCredential)-[r2:PHCanLoginViaRunas]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHHasStoredCreds]->(c:PHCredential)-[r2:PHCanLoginViaRunas]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -240,19 +240,19 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## GPP cached password files → credential pipeline → admin
-MATCH (u:PHUser)-[r1:PHCanDecryptGPP]->(g:PHGPPPassword)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanDecryptGPP]->(g:PHCredential)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
 RETURN *
 
 ## List GPP password files (legacy edge)
-MATCH (u:PHUser)-[r1:PHCanDecryptGPP]->(g:PHGPPPassword)
+MATCH (u:PHUser)-[r1:PHCanDecryptGPP]->(g:PHCredential)
 RETURN *
 
 ## Readable GPP password files (InterestingFiles collector)
-MATCH (u)-[r1:PHCanReadGPPPassword]->(g:PHGPPPassword)
+MATCH (u)-[r1:PHCanReadGPPPassword]->(g:PHCredential)
 RETURN *
 
 ## GPP password files → any credential path
-MATCH (u)-[r1:PHCanReadGPPPassword|PHCanDecryptGPP]->(g:PHGPPPassword)
+MATCH (u)-[r1:PHCanReadGPPPassword|PHCanDecryptGPP]->(g:PHCredential)
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -285,15 +285,15 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## Writable program dir → service binary → SYSTEM
-MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHWritableProgramDir)-[r2:PHHostsBinaryFor]->(s:PHService)-[r3:PHRunsAs]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHDirectory)-[r2:PHHostsBinaryFor]->(s:PHService)-[r3:PHRunsAs]->(t:PHPrivTarget)
 RETURN *
 
 ## Writable program dir → scheduled task binary → SYSTEM
-MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHWritableProgramDir)-[r2:PHHostsBinaryFor]->(task:PHScheduledTask)-[r3:PHRunsAs]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHDirectory)-[r2:PHHostsBinaryFor]->(task:PHScheduledTask)-[r3:PHRunsAs]->(t:PHPrivTarget)
 RETURN *
 
 ## Writable directories in Program Files (all)
-MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHWritableProgramDir)
+MATCH (u:PHUser)-[r1:PHCanWriteProgDir]->(d:PHDirectory)
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -323,11 +323,11 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## Unattend files with credentials → credential pipeline → admin (legacy edge)
-MATCH (u:PHUser)-[r1:PHCanReadCreds]->(f:PHUnattendFile)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanReadCreds]->(f:PHUnattendedFile)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
 RETURN *
 
 ## List unattend files (legacy edge)
-MATCH (u:PHUser)-[r1:PHCanReadCreds]->(f:PHUnattendFile)
+MATCH (u:PHUser)-[r1:PHCanReadCreds]->(f:PHUnattendedFile)
 RETURN *
 
 ## Readable unattended install files (InterestingFiles collector)
@@ -340,7 +340,7 @@ RETURN *
 
 ## Unattended files (both legacy and new node kinds)
 MATCH (u)-[r1:PHCanReadCreds|PHCanReadUnattended]->(f)
-WHERE any(k IN labels(f) WHERE k IN ["PHUnattendFile", "PHUnattendedFile"])
+WHERE any(k IN labels(f) WHERE k IN ["PHUnattendedFile"])
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -434,11 +434,11 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## SCCM NAA → credential pipeline → admin
-MATCH (u:PHUser)-[r1:PHCanReadNAA]->(sccm:PHSCCMCredential)-[r2:PHContainsCreds]->(sccm)
+MATCH (u:PHUser)-[r1:PHCanReadNAA]->(sccm:PHCredential)-[r2:PHContainsCreds]->(sccm)
 RETURN *
 
 ## SCCM NAA → login → admin (full chain)
-MATCH (u:PHUser)-[r1:PHCanReadNAA]->(sccm:PHSCCMCredential)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHCanReadNAA]->(sccm:PHCredential)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
 RETURN *
 
 # ─────────────────────────────────────────────────
@@ -483,11 +483,11 @@ RETURN *
 # ─────────────────────────────────────────────────
 
 ## Cached credential sources
-MATCH (u:PHUser)-[r1:PHHasCachedCreds]->(cc:PHCachedCreds)
+MATCH (u:PHUser)-[r1:PHHasCachedCreds]->(cc:PHCredential)
 RETURN *
 
 ## Cached creds with embedded passwords → login → admin
-MATCH (u:PHUser)-[r1:PHHasCachedCreds]->(cc:PHCachedCreds)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
+MATCH (u:PHUser)-[r1:PHHasCachedCreds]->(cc:PHCredential)-[r2:PHCanLoginAs]->(lu:PHLocalUser)-[r3:PHMemberOf]->(t:PHPrivTarget)
 RETURN *
 
 # ─────────────────────────────────────────────────

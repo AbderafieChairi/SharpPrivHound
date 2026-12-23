@@ -19,6 +19,7 @@
 #>
 [CmdletBinding()]
 param(
+    [switch]$SkipTeardown,
     [string]$ExePath        = 'C:\Users\user\Desktop\SharpPriv.exe',
     [string]$RunnerUser     = 'PHUser1',
     [string]$RunnerPassword = 'PHl@b-9f3K-2025!',
@@ -202,10 +203,14 @@ if (Test-Path $log) {
 }
 }
 finally {
-    # 7. Teardown always runs
-    & "$here\Set-TearDownLab.ps1" -RunnerUser $RunnerUser -LabDir $LabDir `
-        -VulnProcName $VulnProcName -SafeProcName $SafeProcName `
-        -RunTaskName $RunTaskName -VulnTaskName $VulnTaskName -SafeTaskName $SafeTaskName
+    # 7. Teardown runs unless -SkipTeardown
+    if ($SkipTeardown) {
+        Write-Host "[teardown] skipped (-SkipTeardown) - lab left standing." -ForegroundColor Yellow
+    } else {
+        & "$here\Set-TearDownLab.ps1" -RunnerUser $RunnerUser -LabDir $LabDir `
+            -VulnProcName $VulnProcName -SafeProcName $SafeProcName `
+            -RunTaskName $RunTaskName -VulnTaskName $VulnTaskName -SafeTaskName $SafeTaskName
+    }
 }
 
 Write-Host "`nArtifacts in $ResultsDir" -ForegroundColor Green

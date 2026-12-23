@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -153,10 +153,8 @@ namespace SharpPrivHound.Collectors
                     foreach (var h in hijacks) { methods.Add(h.Method); dllNames.Add(h.Module); }
                     string first = hijacks[0].Module;
 
-                    string nid = graph.NewId("process", proc.Id.ToString());
-                    graph.AddNode(nid, new[] { "PHProcess" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("process", proc.Id.ToString(), new[] { "PHProcess" }, new Dictionary<string, object>
                     {
-                        { "name", $"{proc.ProcessName}.exe @ {graph.Hostname}" },
                         { "process_id", proc.Id },
                         { "executable_path", procPath },
                         { "writable_base_path", basePath },
@@ -168,8 +166,7 @@ namespace SharpPrivHound.Collectors
                         { "runs_as_current_user", runsAsSelf },
                         { "owner_privileged", ownerPrivileged },
                         { "owner_unknown", ownerUnknown },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{proc.ProcessName}.exe");
 
                     graph.AddEdge(currentUserId, nid, "PHCanSideload", new Dictionary<string, object>
                     {

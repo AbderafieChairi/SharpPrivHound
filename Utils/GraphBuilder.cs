@@ -107,6 +107,29 @@ namespace SharpPrivHound.Utils
             }
         }
 
+        /// <summary>
+        /// Convenience overload: derives the node id from (idType, idName) via
+        /// <see cref="NewId"/>, injects the standard "name" and "hostname"
+        /// properties, then delegates to the low-level overload. This centralizes
+        /// the node-naming convention so collectors no longer hand-build the id,
+        /// the "name" entry and the "hostname" entry at every call site.
+        /// Pass <paramref name="displayName"/> when the display name differs from
+        /// the id-name (e.g. a decorated or upper-cased label); otherwise idName
+        /// is used. Set <paramref name="includeHostname"/> to false for the few
+        /// node kinds that deliberately carry no "hostname" property (or supply
+        /// their own); when true the current host is injected.
+        /// </summary>
+        public string AddNode(string idType, string idName, string[] kinds,
+            Dictionary<string, object> properties, string displayName = null,
+            bool includeHostname = true)
+        {
+            properties ??= new Dictionary<string, object>();
+            properties["name"] = displayName ?? idName;
+            if (includeHostname)
+                properties["hostname"] = Hostname;
+            return AddNode(NewId(idType, idName), kinds, properties);
+        }
+
         public string AddNode(string id, string[] kinds, Dictionary<string, object> properties)
         {
             if (_nodeIds.Contains(id)) return id;

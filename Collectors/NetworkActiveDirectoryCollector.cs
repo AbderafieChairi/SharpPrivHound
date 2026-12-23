@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.DirectoryServices;
@@ -43,17 +43,14 @@ namespace SharpPrivHound.Collectors
                 string address = match.Groups[1].Value;
                 string port = match.Groups[2].Value;
                 string pid = match.Groups[4].Success ? match.Groups[4].Value : "0";
-                string nodeId = graph.NewId("udp", $"{address}|{port}|{pid}");
-                graph.AddNode(nodeId, new[] { "PHNetworkListener" },
+                string nodeId = graph.AddNode("udp", $"{address}|{port}|{pid}", new[] { "PHNetworkListener" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"UDP:{address}:{port}@{graph.Hostname}" },
                         { "protocol", "UDP" },
                         { "address", address },
                         { "port", port },
                         { "pid", pid },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{address}:{port}");
                 graph.AddEdge(currentUserId, nodeId, "PHCanObserveListener");
                 count++;
             }
@@ -92,14 +89,11 @@ namespace SharpPrivHound.Collectors
             string ruleName, bool enabled)
         {
             if (!enabled) return 0;
-            string nodeId = graph.NewId("firewall", ruleName);
-            graph.AddNode(nodeId, new[] { "PHFirewallRule" },
+            string nodeId = graph.AddNode("firewall", ruleName, new[] { "PHFirewallRule" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"FW:{ruleName}@{graph.Hostname}" },
                     { "rule_name", ruleName },
                     { "enabled", true },
-                    { "hostname", graph.Hostname }
                 });
             graph.AddEdge(currentUserId, nodeId, "PHCanObserveFirewallRule");
             return 1;
@@ -121,15 +115,12 @@ namespace SharpPrivHound.Collectors
                     continue;
 
                 string sharePath = match.Groups[2].Value.Trim();
-                string nodeId = graph.NewId("share", $"{shareName}|{sharePath}");
-                graph.AddNode(nodeId, new[] { "PHNetworkShare" },
+                string nodeId = graph.AddNode("share", $"{shareName}|{sharePath}", new[] { "PHNetworkShare" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"SHARE:{shareName}@{graph.Hostname}" },
                         { "share_name", shareName },
                         { "share_path", sharePath },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{shareName}");
                 graph.AddEdge(currentUserId, nodeId, "PHCanObserveShare");
                 graph.AddFinding("NetworkShare", "LOW",
                     $"Network share: {shareName} -> {sharePath}",
@@ -159,16 +150,13 @@ namespace SharpPrivHound.Collectors
                 }
                 if (unusualEntries == 0) return 0;
 
-                string nodeId = graph.NewId("hosts", hosts);
                 string currentUserId = graph.NewId("user", Environment.UserName);
-                graph.AddNode(nodeId, new[] { "PHSensitiveFile" },
+                string nodeId = graph.AddNode("hosts", hosts, new[] { "PHSensitiveFile" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"HOSTS:{graph.Hostname}" },
                         { "file_path", hosts },
                         { "entry_count", unusualEntries },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{graph.Hostname}");
                 graph.AddEdge(currentUserId, nodeId, "PHCanReadSensitiveFile");
                 count = 1;
             }
@@ -193,14 +181,12 @@ namespace SharpPrivHound.Collectors
                     string namingContext = rootDse.Properties["defaultNamingContext"].Value?.ToString();
                     if (string.IsNullOrEmpty(namingContext)) return 0;
 
-                    string domainNodeId = graph.NewId("domain", domain);
-                    graph.AddNode(domainNodeId, new[] { "PHDomain" },
+                    string domainNodeId = graph.AddNode("domain", domain, new[] { "PHDomain" },
                         new Dictionary<string, object>
                         {
-                            { "name", domain.ToUpperInvariant() },
                             { "domain", domain },
                             { "naming_context", namingContext }
-                        });
+                        }, domain.ToUpperInvariant(), includeHostname: false);
                     graph.AddEdge(currentUserId, domainNodeId, "PHCanEnumerateAD");
 
                     using (DirectoryEntry domainEntry =
@@ -215,14 +201,13 @@ namespace SharpPrivHound.Collectors
                         {
                             int quota = Convert.ToInt32(
                                 result.Properties["ms-DS-MachineAccountQuota"][0]);
-                            graph.AddNode(graph.NewId("adpolicy", $"MAQ:{domain}"),
+                            graph.AddNode("adpolicy", $"MAQ:{domain}",
                                 new[] { "PHADPolicy" },
                                 new Dictionary<string, object>
                                 {
-                                    { "name", $"AD MAQ:{domain}" },
                                     { "machine_account_quota", quota },
                                     { "domain", domain }
-                                });
+                                }, $"{domain}", includeHostname: false);
                             graph.AddFinding("MachineAccountQuota",
                                 quota > 0 ? "MEDIUM" : "LOW",
                                 $"AD machine-account quota is {quota}",
@@ -248,14 +233,11 @@ namespace SharpPrivHound.Collectors
                                 : candidate.Properties["cn"][0]?.ToString();
                             if (string.IsNullOrEmpty(name)) continue;
 
-                            string templateId = graph.NewId("adcs", name);
-                            graph.AddNode(templateId, new[] { "PHADCSCandidate" },
+                            string templateId = graph.AddNode("adcs", name, new[] { "PHADCSCandidate" },
                                 new Dictionary<string, object>
                                 {
-                                    { "name", $"ADCS:{name}@{domain}" },
                                     { "template", name },
                                     { "domain", domain },
-                                    { "hostname", graph.Hostname }
                                 });
                             graph.AddEdge(domainNodeId, templateId, "PHOffersCertificateTemplate");
                             graph.AddFinding("AdcsTemplateCandidate", "LOW",

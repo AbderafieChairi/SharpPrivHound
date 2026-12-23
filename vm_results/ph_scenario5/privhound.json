@@ -1,0 +1,195 @@
+{
+    "metadata": {
+      "source_kind": ""
+  },
+    "graph": {
+      "nodes": [
+        {
+          "id": "39F534FA768D446017442CF7A5A79391",
+          "kinds": [
+            "PHUser"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J\\PHUSER1@DESKTOP-6H5K57J",
+            "username": "PHUser1",
+            "domain": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "39F534FA768D446017442CF7A5A79391"
+        }
+      },
+        {
+          "id": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "NT AUTHORITY\\SYSTEM@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "NT AUTHORITY\\SYSTEM",
+            "objectid": "80E0056D6E3C3EF9785B2BC35AD7AA20"
+        }
+      },
+        {
+          "id": "D78F84119ED1801E08C8AE7873B9FCE5",
+          "kinds": [
+            "PHPrivTarget"
+        ],
+          "properties": {
+            "name": "LOCAL ADMINISTRATOR@DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "account": "BUILTIN\\Administrators",
+            "objectid": "D78F84119ED1801E08C8AE7873B9FCE5"
+        }
+      },
+        {
+          "id": "8FF0A3A300E4DA64BE197366598FDCFB",
+          "kinds": [
+            "PHEndpoint"
+        ],
+          "properties": {
+            "name": "DESKTOP-6H5K57J",
+            "hostname": "DESKTOP-6H5K57J",
+            "os_version": "6.2.9200.0",
+            "objectid": "8FF0A3A300E4DA64BE197366598FDCFB"
+        }
+      },
+        {
+          "id": "0BDDD52DEF8D9089FC3A9DB16C5B0D8E",
+          "kinds": [
+            "PHProcess"
+        ],
+          "properties": {
+            "name": "SHARPPRIV.EXE @ DESKTOP-6H5K57J",
+            "process_id": 1952,
+            "executable_path": "C:\\PHLab5\\SharpPriv.exe",
+            "writable_base_path": "C:\\PHLab5",
+            "hijackable_dll": "ntdll.dll",
+            "hijackable_dlls": "ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, System.ni.dll, System.Core.ni.dll, secur32.dll, SSPICLI.DLL, windows.storage.dll, Wldp.dll, profapi.dll",
+            "hijackable_dll_count": 25,
+            "hijack_methods": "shadow",
+            "process_owner_sid": "S-1-5-21-2933515106-3225434609-1686949737-1054",
+            "runs_as_current_user": true,
+            "owner_privileged": false,
+            "owner_unknown": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "0BDDD52DEF8D9089FC3A9DB16C5B0D8E"
+        }
+      },
+        {
+          "id": "04D7D7A63FB4833AA9C96B4D0A7E4252",
+          "kinds": [
+            "PHProcess"
+        ],
+          "properties": {
+            "name": "PH_VULNPROC.EXE @ DESKTOP-6H5K57J",
+            "process_id": 4432,
+            "executable_path": "C:\\PHLab5\\WritableProc\\ph_vulnproc.exe",
+            "writable_base_path": "C:\\PHLab5\\WritableProc",
+            "hijackable_dll": "ntdll.dll",
+            "hijackable_dlls": "ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, winhttp.dll, phnative.dll",
+            "hijackable_dll_count": 20,
+            "hijack_methods": "shadow, overwrite",
+            "process_owner_sid": "S-1-5-21-2933515106-3225434609-1686949737-1054",
+            "runs_as_current_user": true,
+            "owner_privileged": false,
+            "owner_unknown": false,
+            "hostname": "DESKTOP-6H5K57J",
+            "objectid": "04D7D7A63FB4833AA9C96B4D0A7E4252"
+        }
+      }
+    ],
+      "edges": [
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "80E0056D6E3C3EF9785B2BC35AD7AA20",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "D78F84119ED1801E08C8AE7873B9FCE5",
+            "match_by": "id"
+        },
+          "kind": "PHHosts",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "8FF0A3A300E4DA64BE197366598FDCFB",
+            "match_by": "id"
+        },
+          "kind": "PHHasSessionOn",
+          "properties": {}
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "0BDDD52DEF8D9089FC3A9DB16C5B0D8E",
+            "match_by": "id"
+        },
+          "kind": "PHCanSideload",
+          "properties": {
+            "module": "ntdll.dll",
+            "modules": "ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, System.ni.dll, System.Core.ni.dll, secur32.dll, SSPICLI.DLL, windows.storage.dll, Wldp.dll, profapi.dll",
+            "methods": "shadow",
+            "technique": "DLL Sideloading",
+            "mitre": "T1574.002",
+            "severity": "LOW"
+        }
+      },
+        {
+          "start": {
+            "value": "39F534FA768D446017442CF7A5A79391",
+            "match_by": "id"
+        },
+          "end": {
+            "value": "04D7D7A63FB4833AA9C96B4D0A7E4252",
+            "match_by": "id"
+        },
+          "kind": "PHCanSideload",
+          "properties": {
+            "module": "ntdll.dll",
+            "modules": "ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, winhttp.dll, phnative.dll",
+            "methods": "shadow, overwrite",
+            "technique": "DLL Sideloading",
+            "mitre": "T1574.002",
+            "severity": "LOW"
+        }
+      }
+    ]
+  },
+    "extracted_credentials": [],
+    "validated_credentials": [],
+    "findings": [
+      {
+        "check": "ProcHijack",
+        "severity": "LOW",
+        "description": "DLL sideloading in 'SharpPriv' (PID 1952, runs as current user (no privilege gain)): ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, System.ni.dll, System.Core.ni.dll, secur32.dll, SSPICLI.DLL, windows.storage.dll, Wldp.dll, profapi.dll via shadow in C:\\PHLab5",
+        "abuse_info": "Place/overwrite the DLL in C:\\PHLab5; it loads into a process that runs as current user (no privilege gain)."
+    },
+      {
+        "check": "ProcHijack",
+        "severity": "LOW",
+        "description": "DLL sideloading in 'ph_vulnproc' (PID 4432, runs as current user (no privilege gain)): ntdll.dll, MSCOREE.DLL, KERNELBASE.dll, bcrypt.dll, mscoreei.dll, kernel.appcore.dll, VERSION.dll, clr.dll, win32u.dll, gdi32full.dll, msvcp_win.dll, ucrtbase.dll, VCRUNTIME140_1_CLR0400.dll, VCRUNTIME140_CLR0400.dll, ucrtbase_clr0400.dll, mscorlib.ni.dll, bcryptPrimitives.dll, clrjit.dll, winhttp.dll, phnative.dll via shadow/overwrite in C:\\PHLab5\\WritableProc",
+        "abuse_info": "Place/overwrite the DLL in C:\\PHLab5\\WritableProc; it loads into a process that runs as current user (no privilege gain)."
+    }
+  ],
+    "diagnostics": []
+}

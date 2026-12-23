@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.IO;
@@ -50,18 +50,15 @@ namespace SharpPrivHound.Collectors
                                 seen++;
                                 if (seen > 100) break;
 
-                                string nodeId = graph.NewId("event",
-                                    $"{query.Key}|{record.Id}|{record.RecordId}|{record.TimeCreated}");
-                                graph.AddNode(nodeId, new[] { "PHWindowsEvent" },
+                                string nodeId = graph.AddNode("event",
+                                    $"{query.Key}|{record.Id}|{record.RecordId}|{record.TimeCreated}", new[] { "PHWindowsEvent" },
                                     new Dictionary<string, object>
                                     {
-                                        { "name", $"EVENT:{query.Key}:{record.Id}@{graph.Hostname}" },
                                         { "log", query.Key },
                                         { "event_id", record.Id },
                                         { "record_id", record.RecordId },
                                         { "time_created", record.TimeCreated?.ToUniversalTime().ToString("o") },
-                                        { "hostname", graph.Hostname }
-                                    });
+                                    }, $"{query.Key}:{record.Id}");
                                 graph.AddEdge(currentUserId, nodeId, "PHCanObserveEvent");
 
                                 if (record.Id == 4648)
@@ -120,15 +117,13 @@ namespace SharpPrivHound.Collectors
                         string file = Path.Combine(profile, relPath);
                         if (!File.Exists(file)) continue;
 
-                        string nodeId = graph.NewId("cloudcred", file);
-                        graph.AddNode(nodeId, new[] { "PHCloudCredential" },
+                        string nodeId = graph.AddNode("cloudcred", file, new[] { "PHCredential" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"CLOUD:{Path.GetFileName(file)}@{graph.Hostname}" },
+                                { "cred_type", "cloud" },
                                 { "file_path", file },
                                 { "profile_path", profile },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{Path.GetFileName(file)}");
                         graph.AddEdge(currentUserId, nodeId, "PHCanReadCloudCredential",
                             new Dictionary<string, object>
                             {
@@ -194,15 +189,12 @@ namespace SharpPrivHound.Collectors
         private int AddConfigNode(GraphBuilder graph, string currentUserId,
             string category, string name, string path, string severity)
         {
-            string nodeId = graph.NewId("config", $"{category}|{path}");
-            graph.AddNode(nodeId, new[] { "PHSensitiveFile" },
+            string nodeId = graph.AddNode("config", $"{category}|{path}", new[] { "PHSensitiveFile" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"{category}:{name}@{graph.Hostname}" },
                     { "category", category },
                     { "file_path", path },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{category}:{name}");
             graph.AddEdge(currentUserId, nodeId, "PHCanReadSensitiveFile");
             graph.AddFinding(category, severity,
                 $"{category} item found: {path}",

@@ -1,0 +1,1161 @@
+{
+    "data": [
+        {
+            "ObjectIdentifier": "9AE3229A-F5DD-4A95-A830-D47049914AEA",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "WMIGPO@OSCP.EXAM",
+                "distinguishedname": "CN=WMIGPO,CN=WMIPOLICY,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "AEF46CAC-6895-49F2-80A2-C08B28040C50",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "POLICYTYPE@OSCP.EXAM",
+                "distinguishedname": "CN=POLICYTYPE,CN=WMIPOLICY,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "DA552E5B-66BD-430A-9D9C-EC9BFBD21403",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "SOM@OSCP.EXAM",
+                "distinguishedname": "CN=SOM,CN=WMIPOLICY,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": true,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "D93D6E8B-FB05-4AB0-938A-79F110F14CFE",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "POLICYTEMPLATE@OSCP.EXAM",
+                "distinguishedname": "CN=POLICYTEMPLATE,CN=WMIPOLICY,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "DA318C48-7D03-466E-8566-3001CA8BE128",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "WMIPOLICY@OSCP.EXAM",
+                "distinguishedname": "CN=WMIPOLICY,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": true,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "C431E129-71C6-4E28-988E-DF959B39FAED",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "COMPARTITIONSETS@OSCP.EXAM",
+                "distinguishedname": "CN=COMPARTITIONSETS,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "BD8F7E34-0D4D-4C76-9ED6-981B3D218155",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "COMPARTITIONS@OSCP.EXAM",
+                "distinguishedname": "CN=COMPARTITIONS,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "69D56E78-266C-4867-8E28-089283565165",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "ADMINSDHOLDER@OSCP.EXAM",
+                "distinguishedname": "CN=ADMINSDHOLDER,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": true,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "4171A0D4-06B1-4722-85C5-81DAF3F47904",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "RAS AND IAS SERVERS ACCESS CHECK@OSCP.EXAM",
+                "distinguishedname": "CN=RAS AND IAS SERVERS ACCESS CHECK,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-553",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-553",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "8C2B91DD-0506-4DC0-9BDD-CCA438BDD02A",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "POLICIES@OSCP.EXAM",
+                "distinguishedname": "CN=POLICIES,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "2D5E0325-49C2-4B3F-8C0D-229E10041551",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "MEETINGS@OSCP.EXAM",
+                "distinguishedname": "CN=MEETINGS,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "FEC5E8EF-EDAF-4878-A7D3-DFBAC108008F",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "WINSOCKSERVICES@OSCP.EXAM",
+                "distinguishedname": "CN=WINSOCKSERVICES,CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "E746C0CF-9F47-4BC8-AF76-4F32C91CE200",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "MANAGED SERVICE ACCOUNTS@OSCP.EXAM",
+                "distinguishedname": "CN=MANAGED SERVICE ACCOUNTS,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default container for managed service accounts",
+                "whencreated": 1769076654
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "158E3E44-C399-4B6A-89F8-71352A51E903",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "MICROSOFT@OSCP.EXAM",
+                "distinguishedname": "CN=MICROSOFT,CN=PROGRAM DATA,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default location for storage of Microsoft application data.",
+                "whencreated": 1769076654
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "3A2AF0A7-2F70-4908-AD21-25AC1E008145",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "PROGRAM DATA@OSCP.EXAM",
+                "distinguishedname": "CN=PROGRAM DATA,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default location for storage of application data.",
+                "whencreated": 1769076654
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "EA3A2EBC-EE75-4E1D-BD24-9F27341CFEC9",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "FOREIGNSECURITYPRINCIPALS@OSCP.EXAM",
+                "distinguishedname": "CN=FOREIGNSECURITYPRINCIPALS,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default container for security identifiers (SIDs) associated with objects from external, trusted domains",
+                "whencreated": 1769076654
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "1B8F5D97-B998-4ECE-9671-E2CB028A8E9C",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "SYSTEM@OSCP.EXAM",
+                "distinguishedname": "CN=SYSTEM,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Builtin system settings",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": []
+        },
+        {
+            "ObjectIdentifier": "2DD7E444-4AB9-4661-8124-8EF45CE23D8E",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "COMPUTERS@OSCP.EXAM",
+                "distinguishedname": "CN=COMPUTERS,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default container for upgraded computer accounts",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-2101",
+                    "ObjectType": "Computer"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1130",
+                    "ObjectType": "Computer"
+                }
+            ]
+        },
+        {
+            "ObjectIdentifier": "BCBE4FCF-DD37-4B42-843F-6EA6A9ACEFF8",
+            "Properties": {
+                "domain": "OSCP.EXAM",
+                "name": "USERS@OSCP.EXAM",
+                "distinguishedname": "CN=USERS,DC=OSCP,DC=EXAM",
+                "domainsid": "S-1-5-21-1736451962-3410312051-2106720722",
+                "highvalue": false,
+                "description": "Default container for upgraded user accounts",
+                "whencreated": 1769076653
+            },
+            "IsDeleted": false,
+            "IsACLProtected": false,
+            "Aces": [
+                {
+                    "RightName": "Owns",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": false,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "GenericAll",
+                    "IsInherited": true,
+                    "PrincipalSID": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteOwner",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                },
+                {
+                    "RightName": "WriteDacl",
+                    "IsInherited": true,
+                    "PrincipalSID": "OSCP.EXAM-S-1-5-32-544",
+                    "PrincipalType": "Group"
+                }
+            ],
+            "ChildObjects": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1128",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1127",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1126",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1125",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1124",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1129",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-518",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1123",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1122",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-521",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-553",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1121",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1120",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-525",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1119",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1118",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1117",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1116",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-502",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-526",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1115",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1114",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-501",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-520",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1113",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1112",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-498",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-527",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-519",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1111",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-513",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-514",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-516",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-515",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-512",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1102",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1101",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-572",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1110",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-522",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-517",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1109",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1108",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1107",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1106",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1105",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-571",
+                    "ObjectType": "Group"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-500",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1104",
+                    "ObjectType": "User"
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1736451962-3410312051-2106720722-1103",
+                    "ObjectType": "User"
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "methods": 0,
+        "type": "containers",
+        "count": 19,
+        "version": 5
+    }
+}

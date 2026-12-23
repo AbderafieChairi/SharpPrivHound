@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SharpPrivHound.Interfaces;
 using SharpPrivHound.Utils;
@@ -69,12 +69,11 @@ namespace SharpPrivHound.Collectors
                 bool privilegedTarget = IsPrivilegedTarget(serviceClass);
                 bool delegationRelevant = HasDelegationFlag(ticket.TicketFlags);
 
-                string ticketId = graph.NewId("kerberos-ticket",
-                    key);
-                graph.AddNode(ticketId, new[] { "PHKerberosTicket" },
+                string ticketId = graph.AddNode("kerberos-ticket",
+                    key, new[] { "PHCredential" },
                     new Dictionary<string, object>
                     {
-                        { "name", $"KERBEROS:{ticket.ServerName}@{ticket.RealmName}".ToUpperInvariant() },
+                        { "cred_type", "kerberos" },
                         { "user", user },
                         { "server_name", ticket.ServerName },
                         { "realm", ticket.RealmName },
@@ -87,8 +86,7 @@ namespace SharpPrivHound.Collectors
                         { "privileged_target", privilegedTarget },
                         { "delegation_relevant", delegationRelevant },
                         { "ticket_material_export", _metadataExportRequested ? "metadata-only" : "disabled" },
-                        { "hostname", graph.Hostname }
-                    });
+                    }, $"{ticket.ServerName}".ToUpperInvariant());
                 graph.AddEdge(currentUserId, ticketId, "PHHasKerberosTicket",
                     new Dictionary<string, object>
                     {

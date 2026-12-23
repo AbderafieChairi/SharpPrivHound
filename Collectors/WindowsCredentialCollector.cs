@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections;
 using System.Reflection;
@@ -109,19 +109,17 @@ namespace SharpPrivHound.Collectors
                     string password = ReadCredentialBlob(
                         credential.CredentialBlob, (int)credential.CredentialBlobSize);
 
-                    string credentialId = graph.NewId("wincred",
-                        $"{target}|{username}|{credential.TargetAlias}|{credential.Type}");
-                    graph.AddNode(credentialId, new[] { "PHStoredCredential" },
+                    string credentialId = graph.AddNode("wincred",
+                        $"{target}|{username}|{credential.TargetAlias}|{credential.Type}", new[] { "PHCredential" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"WINCRED:{target ?? "UNKNOWN"}@{graph.Hostname}" },
+                            { "cred_type", "stored" },
                             { "source", "Windows Credential Manager" },
                             { "target", target },
                             { "username", username },
                             { "credential_type", credential.Type },
                             { "persist", credential.Persist },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{target ?? "UNKNOWN"}");
                     graph.AddEdge(currentUserId, credentialId, "PHHasStoredCreds",
                         new Dictionary<string, object>
                         {
@@ -187,17 +185,15 @@ namespace SharpPrivHound.Collectors
                     retrievePassword?.Invoke(credential, null);
                     string password = GetPropertyText(credentialType, credential, "Password");
 
-                    string credentialId = graph.NewId("uwpcred",
-                        $"{resource}|{username}");
-                    graph.AddNode(credentialId, new[] { "PHStoredCredential" },
+                    string credentialId = graph.AddNode("uwpcred",
+                        $"{resource}|{username}", new[] { "PHCredential" },
                         new Dictionary<string, object>
                         {
-                            { "name", $"UWPVAULT:{resource ?? "UNKNOWN"}@{graph.Hostname}" },
+                            { "cred_type", "stored" },
                             { "source", "UWP PasswordVault" },
                             { "resource", resource },
                             { "username", username },
-                            { "hostname", graph.Hostname }
-                        });
+                        }, $"{resource ?? "UNKNOWN"}");
                     graph.AddEdge(currentUserId, credentialId, "PHHasStoredCreds",
                         new Dictionary<string, object>
                         {
@@ -314,18 +310,16 @@ namespace SharpPrivHound.Collectors
                         string identity = ReadVaultElement(identityPointer);
                         string password = ReadVaultElement(passwordPointer);
 
-                        string credentialId = graph.NewId("vaultcred",
-                            $"{vaultGuid}|{schemaId}|{resource}|{identity}");
-                        graph.AddNode(credentialId, new[] { "PHStoredCredential" },
+                        string credentialId = graph.AddNode("vaultcred",
+                            $"{vaultGuid}|{schemaId}|{resource}|{identity}", new[] { "PHCredential" },
                             new Dictionary<string, object>
                             {
-                                { "name", $"VAULT:{resource ?? "UNKNOWN"}@{graph.Hostname}" },
+                                { "cred_type", "stored" },
                                 { "source", "Windows Vault" },
                                 { "resource", resource },
                                 { "username", identity },
                                 { "vault_guid", vaultGuid.ToString() },
-                                { "hostname", graph.Hostname }
-                            });
+                            }, $"{resource ?? "UNKNOWN"}");
                         graph.AddEdge(currentUserId, credentialId, "PHHasStoredCreds",
                             new Dictionary<string, object>
                             {

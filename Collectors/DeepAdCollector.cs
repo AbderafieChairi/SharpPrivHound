@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.DirectoryServices.ActiveDirectory;
@@ -185,18 +185,15 @@ namespace SharpPrivHound.Collectors
             string kind, string name, string dn, string domain,
             string severity, string description)
         {
-            string nodeId = graph.NewId("adcandidate",
-                $"{category}|{dn}|{name}");
-            graph.AddNode(nodeId, new[] { kind, "PHADCandidate" },
+            string nodeId = graph.AddNode("adcandidate",
+                $"{category}|{dn}|{name}", new[] { kind, "PHADCandidate" },
                 new Dictionary<string, object>
                 {
-                    { "name", $"AD:{category}:{name}@{domain}" },
                     { "category", category },
                     { "object_name", name },
                     { "distinguished_name", dn },
                     { "domain", domain },
-                    { "hostname", graph.Hostname }
-                });
+                }, $"{category}:{name}");
 
             string currentUserId = graph.NewId("user", Environment.UserName);
             graph.AddEdge(currentUserId, nodeId, "PHCanObserveADCandidate",

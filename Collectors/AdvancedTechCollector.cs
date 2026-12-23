@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -78,15 +78,12 @@ namespace SharpPrivHound.Collectors
                     if (targetPath == null || !File.Exists(targetPath)) continue;
                     if (!AclHelpers.TestWritableAcl(targetPath)) continue;
 
-                    string nid = graph.NewId("wmi", name);
-                    graph.AddNode(nid, new[] { "PHWMISubscription" }, new Dictionary<string, object>
+                    string nid = graph.AddNode("wmi", name, new[] { "PHWMISubscription" }, new Dictionary<string, object>
                     {
-                        { "name", $"WMI:{name}@{graph.Hostname}" },
                         { "consumer_name", name },
                         { "command_line", cmdLine },
                         { "script_file", scriptFile },
                         { "writable_path", targetPath },
-                        { "hostname", graph.Hostname }
                     });
 
                     graph.AddEdge(currentUserId, nid, "PHCanModifyWMI",
@@ -146,18 +143,15 @@ namespace SharpPrivHound.Collectors
                 // 2 = Required (safer), 1 = negotiate, 0 = none
                 string severity = ldapSigning >= 2 ? "MEDIUM" : "HIGH";
 
-                string nid = graph.NewId("webclient", "WebClientRelay");
                 string currentUserId = graph.NewId("user", Environment.UserName);
                 string systemNodeId = graph.NewId("target", "SYSTEM");
 
-                graph.AddNode(nid, new[] { "PHWebClientRelay" }, new Dictionary<string, object>
+                string nid = graph.AddNode("webclient", "WebClientRelay", new[] { "PHWebClientRelay" }, new Dictionary<string, object>
                 {
-                    { "name", $"WEBCLIENT:Relay@{graph.Hostname}" },
                     { "webclient_start_type", webClientPresent ? "enabled" : "disabled" },
                     { "domain_joined", isDomainJoined },
                     { "ldap_signing", ldapSigning },
-                    { "hostname", graph.Hostname }
-                });
+                }, "Relay");
 
                 graph.AddEdge(currentUserId, nid, "PHCanRelayWebClient",
                     new Dictionary<string, object>

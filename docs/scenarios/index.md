@@ -10,11 +10,20 @@ Run a scenario from the repository host:
 .\build-and-deploy.ps1 -RunAsScenario -Scenario 1
 ```
 
+Leave the lab standing after the run (skip teardown) for manual inspection:
+
+```powershell
+.\build-and-deploy.ps1 -RunAsScenario -Scenario 1 -SkipTeardown
+```
+
 Tear down a scenario explicitly:
 
 ```powershell
 .\build-and-deploy.ps1 -TearDown -Scenario 1
 ```
+
+`-SkipTeardown` forwards to the scenario harness (`Run-Scenario.ps1`), so the
+seeded users, services, tasks, and files remain until you run `-TearDown`.
 
 | Scenario | Module | Tested finding |
 |---|---|---|
