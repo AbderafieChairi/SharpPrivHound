@@ -13,6 +13,7 @@ param(
     [string]$PrivUser    = 'PHUser2',
     [string]$BinUser     = 'PHUser3',
     [string]$ServiceName = 'PHVulnSvc',
+    [string[]]$ExtraServices = @('PHRegSvc', 'PHDirSvc', 'PHSvcDllSvc'),
     [string]$LabDir      = 'C:\PHLab',
     [string]$TaskName    = 'PHLabRun'
 )
@@ -22,9 +23,11 @@ function Info($m) { Write-Host "[teardown] $m" -ForegroundColor Yellow }
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
 Info "Removed scheduled task $TaskName"
 
-sc.exe stop   $ServiceName 2>$null | Out-Null
-sc.exe delete $ServiceName 2>$null | Out-Null
-Info "Removed service $ServiceName"
+foreach ($svc in @($ServiceName) + $ExtraServices) {
+    sc.exe stop   $svc 2>$null | Out-Null
+    sc.exe delete $svc 2>$null | Out-Null
+    Info "Removed service $svc"
+}
 
 foreach ($u in @($RunnerUser, $PrivUser, $BinUser)) {
     Remove-LocalUser -Name $u -ErrorAction SilentlyContinue
